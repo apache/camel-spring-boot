@@ -24,5 +24,4 @@ log-camel-lsp.out
 *.code-workspace
 components/camel-cxf/activemq-data
 *.swp
-.flattened-pom.xml
 .java-version

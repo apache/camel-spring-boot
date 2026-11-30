@@ -194,13 +194,6 @@
                     <encoding>UTF-8</encoding>
                 </configuration>
             </plugin>
-            <!--
-            <plugin>
-                <groupId>org.codehaus.mojo</groupId>
-                <artifactId>flatten-maven-plugin</artifactId>
-                <version>1.10.0</version>
-            </plugin>
-            -->
         </plugins>
 
         <pluginManagement>
@@ -353,34 +346,6 @@
                         <execution>
                             <id>process-resource-bundles</id>
                             <phase>disabled</phase>
-                        </execution>
-                    </executions>
-                </plugin>
-
-                <plugin>
-                    <groupId>org.codehaus.mojo</groupId>
-                    <artifactId>flatten-maven-plugin</artifactId>
-                    <version>1.10.0</version>
-                    <executions>
-                        <execution>
-                            <id>default-cli</id>
-                            <phase>process-resources</phase>
-                            <goals>
-                                <goal>flatten</goal>
-                            </goals>
-                            <configuration>
-                                <updatePomFile>true</updatePomFile>
-                                <pomElements>
-                                    <build>keep</build>
-                                    <dependencyManagement>keep</dependencyManagement>
-                                    <description>keep</description>
-                                    <name>keep</name>
-                                    <parent>expand</parent>
-                                    <pluginManagement>keep</pluginManagement>
-                                    <profiles>remove</profiles>
-                                    <properties>keep</properties>
-                                </pomElements>
-                            </configuration>
                         </execution>
                     </executions>
                 </plugin>
