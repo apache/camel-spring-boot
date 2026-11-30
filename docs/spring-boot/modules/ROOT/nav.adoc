@@ -14,7 +14,7 @@
 ** xref:starters/alibaba-eventbridge.adoc[Alibaba EventBridge]
 ** xref:starters/alibaba-fc.adoc[Alibaba Function Compute (FC)]
 ** xref:starters/alibaba-kms.adoc[Alibaba Key Management Service (KMS)]
-** xref:starters/alibaba-mns.adoc[Alibaba Message Service (MNS)]
+** xref:starters/alibaba-mns.adoc[Alibaba Simple Message Queue (SMQ)]
 ** xref:starters/alibaba-oss.adoc[Alibaba Object Storage Service (OSS)]
 ** xref:starters/alibaba-ots.adoc[Alibaba Tablestore (OTS)]
 ** xref:starters/alibaba-sls.adoc[Alibaba Simple Log Service (SLS)]

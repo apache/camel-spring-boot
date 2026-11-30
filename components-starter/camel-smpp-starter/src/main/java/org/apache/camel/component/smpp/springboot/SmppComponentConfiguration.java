@@ -21,6 +21,7 @@ import org.apache.camel.component.smpp.SmppComponent;
 import org.apache.camel.component.smpp.SmppConfiguration;
 import org.apache.camel.component.smpp.SmppSplittingPolicy;
 import org.apache.camel.spring.boot.ComponentConfigurationPropertiesCommon;
+import org.apache.camel.support.jsse.SSLContextParameters;
 import org.jsmpp.session.SessionStateListener;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 
@@ -349,15 +350,27 @@ public class SmppComponentConfiguration
      */
     private String password;
     /**
+     * The SSL context parameters used to configure TLS connections to the SMSC.
+     * This option does not enable TLS by itself; use the smpps scheme or set
+     * usingSSL=true. When not set, the JVM default SSL socket factory is used.
+     * The option is a org.apache.camel.support.jsse.SSLContextParameters type.
+     */
+    private SSLContextParameters sslContextParameters;
+    /**
      * The system_id with which the consumer or producer binds to the SMSC: the
      * user name that the SMSC authenticates. The user info of the URI, as in
      * smpp://userhost, sets it too.
      */
     private String systemId = "smppclient";
     /**
+     * Enable usage of global SSL context parameters.
+     */
+    private Boolean useGlobalSslContextParameters = false;
+    /**
      * Whether to connect to the SMSC with TLS, which the smpps scheme enables.
-     * The certificate of the SMSC must be trusted by the default SSL socket
-     * factory of the JVM. Through an HTTP proxy, TLS runs inside the tunnel.
+     * By default, the JVM default SSL socket factory is used;
+     * sslContextParameters can configure the SSL context instead. Through an
+     * HTTP proxy, TLS runs inside the tunnel.
      */
     private Boolean usingSSL = false;
 
@@ -707,12 +720,30 @@ public class SmppComponentConfiguration
         this.password = password;
     }
 
+    public SSLContextParameters getSslContextParameters() {
+        return sslContextParameters;
+    }
+
+    public void setSslContextParameters(
+            SSLContextParameters sslContextParameters) {
+        this.sslContextParameters = sslContextParameters;
+    }
+
     public String getSystemId() {
         return systemId;
     }
 
     public void setSystemId(String systemId) {
         this.systemId = systemId;
+    }
+
+    public Boolean getUseGlobalSslContextParameters() {
+        return useGlobalSslContextParameters;
+    }
+
+    public void setUseGlobalSslContextParameters(
+            Boolean useGlobalSslContextParameters) {
+        this.useGlobalSslContextParameters = useGlobalSslContextParameters;
     }
 
     public Boolean getUsingSSL() {

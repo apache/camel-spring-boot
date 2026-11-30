@@ -24,7 +24,7 @@ Please refer to the above links for usage and configuration details.
 
 == Spring Boot Auto-Configuration
 
-The starter supports 46 options, which are listed below.
+The starter supports 48 options, which are listed below.
 
 [width="100%",cols="2,5,^1,2",options="header"]
 |===
@@ -70,9 +70,11 @@ The starter supports 46 options, which are listed below.
 | camel.component.smpp.source-addr-npi | The numbering plan indicator (NPI) of the source address that the producer sends with every command: 0 unknown, 1 ISDN (E.163/E.164), 2 data (X.121), 3 telex (F.69), 6 land mobile (E.212), 8 national, 9 private, 10 ERMES, 13 Internet (IP) or 18 WAP client id. The CamelSmppSourceAddrNpi header replaces it; the default is 0. |  | Byte
 | camel.component.smpp.source-addr-ton | The type of number (TON) of the source address that the producer sends with every command: 0 unknown, 1 international, 2 national, 3 network specific, 4 subscriber number, 5 alphanumeric or 6 abbreviated. The CamelSmppSourceAddrTon header replaces it; the default is 0. |  | Byte
 | camel.component.smpp.splitting-policy | What the producer does with a SubmitSm or SubmitMulti whose body does not fit in one short message: ALLOW sends it in several segments, TRUNCATE sends only its first part, and REJECT fails the exchange with an SmppException caused by a NegativeResponseException with status 1. Some carriers drop the segments after the first, which TRUNCATE does not send. The CamelSmppSplittingPolicy header replaces it. | allow | SmppSplittingPolicy
+| camel.component.smpp.ssl-context-parameters | The SSL context parameters used to configure TLS connections to the SMSC. This option does not enable TLS by itself; use the smpps scheme or set usingSSL=true. When not set, the JVM default SSL socket factory is used. The option is a org.apache.camel.support.jsse.SSLContextParameters type. |  | SSLContextParameters
 | camel.component.smpp.system-id | The system_id with which the consumer or producer binds to the SMSC: the user name that the SMSC authenticates. The user info of the URI, as in smpp://userhost, sets it too. | smppclient | String
 | camel.component.smpp.system-type | The system_type of the bind request, which tells the SMSC the type of ESME (External Short Message Entity) that binds. SMPP 3.4 allows at most 13 octets, the NULL terminator included. Empty by default. |  | String
 | camel.component.smpp.transaction-timer | The time in milliseconds that the session waits for the response of the SMSC to a request that it sent, such as a submit_sm or an enquire_link, before the request fails. The bind request waits 60 seconds instead. | 10000 | Integer
 | camel.component.smpp.type-of-number | The type of number (TON) that the producer sends in the addr_ton field of its bind request, with the values of the sourceAddrTon option. The consumer binds with 0 (unknown). The default is 0. |  | Byte
-| camel.component.smpp.using-s-s-l | Whether to connect to the SMSC with TLS, which the smpps scheme enables. The certificate of the SMSC must be trusted by the default SSL socket factory of the JVM. Through an HTTP proxy, TLS runs inside the tunnel. | false | Boolean
+| camel.component.smpp.use-global-ssl-context-parameters | Enable usage of global SSL context parameters. | false | Boolean
+| camel.component.smpp.using-s-s-l | Whether to connect to the SMSC with TLS, which the smpps scheme enables. By default, the JVM default SSL socket factory is used; sslContextParameters can configure the SSL context instead. Through an HTTP proxy, TLS runs inside the tunnel. | false | Boolean
 |===

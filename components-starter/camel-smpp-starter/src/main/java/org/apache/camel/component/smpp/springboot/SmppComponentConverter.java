@@ -42,6 +42,7 @@ public class SmppComponentConverter implements GenericConverter {
         Set<ConvertiblePair> answer = new LinkedHashSet<>();
         answer.add(new ConvertiblePair(String.class, org.apache.camel.component.smpp.SmppConfiguration.class));
         answer.add(new ConvertiblePair(String.class, org.jsmpp.session.SessionStateListener.class));
+        answer.add(new ConvertiblePair(String.class, org.apache.camel.support.jsse.SSLContextParameters.class));
         return answer;
     }
 
