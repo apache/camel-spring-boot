@@ -48,10 +48,9 @@ public class DataSetTestComponentConfiguration
      */
     private Boolean lazyStartProducer = false;
     /**
-     * To turn on logging when the mock receives an incoming message. This will
-     * log only one time at INFO level for the incoming message. For more
-     * detailed logging, then set the logger to DEBUG level for the
-     * org.apache.camel.component.mock.MockEndpoint class.
+     * Whether the endpoints of this component log each received message at INFO
+     * level, as one line formatted by exchangeFormatter. The log option of an
+     * endpoint overrides it.
      */
     private Boolean log = false;
     /**
@@ -64,9 +63,10 @@ public class DataSetTestComponentConfiguration
      */
     private Boolean autowiredEnabled = true;
     /**
-     * To use a custom ExchangeFormatter to format the Exchange into a String
-     * suitable for logging. The option is a
-     * org.apache.camel.spi.ExchangeFormatter type.
+     * The ExchangeFormatter that formats each received message for the log line
+     * of the log option. By default, a DefaultExchangeFormatter that shows the
+     * exchange id, the body type and the body (up to 10000 characters). The
+     * option is a org.apache.camel.spi.ExchangeFormatter type.
      */
     private ExchangeFormatter exchangeFormatter;
 

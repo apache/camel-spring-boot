@@ -27,26 +27,26 @@
     {
       "name": "camel.component.mail.additional-java-mail-properties",
       "type": "java.util.Properties",
-      "description": "Sets additional java mail properties, that will append\/override any default properties that are set based on all the other options. This is useful if you need to add some special options but want to keep the others as is. This is a multi-value option with prefix: mail. The option is a java.util.Properties type.",
+      "description": "Jakarta Mail session properties to add to the ones Camel sets from the other options, replacing them on the same key, for example mail.smtp.starttls.enable=true. In the endpoint URI, each option whose name starts with mail. is such a property. Ignored when javaMailProperties or session is set. This is a multi-value option with prefix: mail. The option is a java.util.Properties type.",
       "sourceType": "org.apache.camel.component.mail.springboot.MailComponentConfiguration"
     },
     {
       "name": "camel.component.mail.alternative-body-header",
       "type": "java.lang.String",
-      "description": "Specifies the key to an IN message header that contains an alternative email body. For example, if you send emails in text\/html format and want to provide an alternative mail body for non-HTML email clients, set the alternative mail body with this key as a header.",
+      "description": "The name of the message header that holds the plain text alternative of the body. When the message has this header, the producer sends a multipart\/alternative mail with that text and the body (in contentType, typically text\/html) as its two parts, and removes the header.",
       "sourceType": "org.apache.camel.component.mail.springboot.MailComponentConfiguration",
       "defaultValue": "CamelMailAlternativeBody"
     },
     {
       "name": "camel.component.mail.attachments-content-transfer-encoding-resolver",
       "type": "org.apache.camel.component.mail.AttachmentsContentTransferEncodingResolver",
-      "description": "To use a custom AttachmentsContentTransferEncodingResolver to resolve what content-type-encoding to use for attachments. The option is a org.apache.camel.component.mail.AttachmentsContentTransferEncodingResolver type.",
+      "description": "A resolver that sets the Content-Transfer-Encoding (for example base64) of each attachment the producer adds. When it returns null, Jakarta Mail chooses the encoding. The option is a org.apache.camel.component.mail.AttachmentsContentTransferEncodingResolver type.",
       "sourceType": "org.apache.camel.component.mail.springboot.MailComponentConfiguration"
     },
     {
       "name": "camel.component.mail.authenticator",
       "type": "org.apache.camel.component.mail.MailAuthenticator",
-      "description": "The authenticator for login. If set then the password and username are ignored. It can be used for tokens which can expire and therefore must be read dynamically. The option is a org.apache.camel.component.mail.MailAuthenticator type.",
+      "description": "A MailAuthenticator (a jakarta.mail.Authenticator) that supplies the user name and password each time Camel connects, instead of the username and password options. Use it for credentials that change, such as OAuth2 access tokens that expire. The option is a org.apache.camel.component.mail.MailAuthenticator type.",
       "sourceType": "org.apache.camel.component.mail.springboot.MailComponentConfiguration"
     },
     {
@@ -59,7 +59,7 @@
     {
       "name": "camel.component.mail.bcc",
       "type": "java.lang.String",
-      "description": "Sets the BCC email address. Separate multiple email addresses with comma.",
+      "description": "The Bcc recipients of the mails the producer sends, separated by comma or semicolon. Ignored when useHeaderRecipients=true and the message has a To, Cc or Bcc header.",
       "sourceType": "org.apache.camel.component.mail.springboot.MailComponentConfiguration"
     },
     {
@@ -72,46 +72,46 @@
     {
       "name": "camel.component.mail.cc",
       "type": "java.lang.String",
-      "description": "Sets the CC email address. Separate multiple email addresses with comma.",
+      "description": "The Cc recipients of the mails the producer sends, separated by comma or semicolon. Ignored when useHeaderRecipients=true and the message has a To, Cc or Bcc header.",
       "sourceType": "org.apache.camel.component.mail.springboot.MailComponentConfiguration"
     },
     {
       "name": "camel.component.mail.close-folder",
       "type": "java.lang.Boolean",
-      "description": "Whether the consumer should close the folder after polling. Setting this option to false and having disconnect=false as well, then the consumer keeps the folder open between polls.",
+      "description": "Whether the consumer closes the folder after each poll. Closing expunges the mails flagged DELETED (by delete or moveTo). With closeFolder=false and disconnect=false the folder stays open between polls, and deleted mails are removed only when the folder is closed, at the latest when the consumer stops. Keep it true for POP3: a POP3 folder that stays open does not see new mails.",
       "sourceType": "org.apache.camel.component.mail.springboot.MailComponentConfiguration",
       "defaultValue": true
     },
     {
       "name": "camel.component.mail.configuration",
       "type": "org.apache.camel.component.mail.MailConfiguration",
-      "description": "Sets the Mail configuration. The option is a org.apache.camel.component.mail.MailConfiguration type.",
+      "description": "A MailConfiguration whose options are the defaults of every endpoint of the component (each endpoint uses a copy of it). The option is a org.apache.camel.component.mail.MailConfiguration type.",
       "sourceType": "org.apache.camel.component.mail.springboot.MailComponentConfiguration"
     },
     {
       "name": "camel.component.mail.connection-timeout",
       "type": "java.lang.Integer",
-      "description": "The connection timeout in milliseconds.",
+      "description": "The timeout in milliseconds for connecting to the mail server and for reading from the connection: Camel sets it as the connectiontimeout and timeout properties of the protocol in the Jakarta Mail session (for example mail.imaps.connectiontimeout and mail.imaps.timeout). 0 or a negative value means no timeout. Not applied when javaMailProperties or session is set.",
       "sourceType": "org.apache.camel.component.mail.springboot.MailComponentConfiguration",
       "defaultValue": 30000
     },
     {
       "name": "camel.component.mail.content-type",
       "type": "java.lang.String",
-      "description": "The mail message content type. Use text\/html for HTML mails.",
+      "description": "The Content-Type of the mail body the producer sends, for example text\/html for an HTML mail. The contentType or Content-Type header of the message overrides it. When a text type has no charset, the charset of the exchange, else the default charset of Jakarta Mail, is added.",
       "sourceType": "org.apache.camel.component.mail.springboot.MailComponentConfiguration",
       "defaultValue": "text\/plain"
     },
     {
       "name": "camel.component.mail.content-type-resolver",
       "type": "org.apache.camel.component.mail.ContentTypeResolver",
-      "description": "Resolver to determine Content-Type for file attachments. The option is a org.apache.camel.component.mail.ContentTypeResolver type.",
+      "description": "A resolver that sets the Content-Type of each attachment the producer adds, from its file name. When it returns null, the content type of the DataHandler of the attachment is used. The option is a org.apache.camel.component.mail.ContentTypeResolver type.",
       "sourceType": "org.apache.camel.component.mail.springboot.MailComponentConfiguration"
     },
     {
       "name": "camel.component.mail.copy-to",
       "type": "java.lang.String",
-      "description": "After processing a mail message, it can be copied to a mail folder with the given name. You can override this configuration value with a header with the key copyTo, allowing you to copy messages to folder names configured at runtime.",
+      "description": "The IMAP folder to copy a mail to once its exchange completed successfully. The folder is created if it does not exist. The CamelMailCopyTo header overrides this option for a mail. Ignored for POP3.",
       "sourceType": "org.apache.camel.component.mail.springboot.MailComponentConfiguration"
     },
     {
@@ -122,28 +122,28 @@
     {
       "name": "camel.component.mail.debug-mode",
       "type": "java.lang.Boolean",
-      "description": "Enable debug mode on the underlying mail framework. The SUN Mail framework logs the debug messages to System.out by default.",
+      "description": "Whether to turn on the debug output of Jakarta Mail (Session.setDebug), which prints the protocol commands and responses to System.out. Not applied when a session is set.",
       "sourceType": "org.apache.camel.component.mail.springboot.MailComponentConfiguration",
       "defaultValue": false
     },
     {
       "name": "camel.component.mail.decode-filename",
       "type": "java.lang.Boolean",
-      "description": "If set to true, the MimeUtility.decodeText method will be used to decode the filename. This is similar to setting JVM system property mail.mime.encodefilename.",
+      "description": "Whether the consumer decodes MIME encoded file names of attachments with MimeUtility.decodeText. This is like setting the system property mail.mime.decodefilename=true.",
       "sourceType": "org.apache.camel.component.mail.springboot.MailComponentConfiguration",
       "defaultValue": false
     },
     {
       "name": "camel.component.mail.delete",
       "type": "java.lang.Boolean",
-      "description": "Deletes the messages after they have been processed. This is done by setting the DELETED flag on the mail message. If false, the SEEN flag is set instead. You can override this configuration option by setting a header with the key delete to determine if the mail should be deleted or not.",
+      "description": "Whether the consumer deletes a mail once its exchange completed successfully: it sets the DELETED flag on the mail instead of the SEEN flag, and the mail is removed from the server when the folder is closed (see closeFolder). The CamelMailDelete header overrides this option for a mail. POP3 keeps no SEEN flag on the server, so with POP3 deleting is how a consumed mail is not consumed again.",
       "sourceType": "org.apache.camel.component.mail.springboot.MailComponentConfiguration",
       "defaultValue": false
     },
     {
       "name": "camel.component.mail.disconnect",
       "type": "java.lang.Boolean",
-      "description": "Whether the consumer should disconnect after polling. If enabled, this forces Camel to connect on each poll.",
+      "description": "Whether the consumer closes the folder and disconnects from the mail server (Store.close) after each poll, so that every poll connects again. By default the connection stays open between polls.",
       "sourceType": "org.apache.camel.component.mail.springboot.MailComponentConfiguration",
       "defaultValue": false
     },
@@ -163,47 +163,47 @@
     {
       "name": "camel.component.mail.fetch-size",
       "type": "java.lang.Integer",
-      "description": "Sets the maximum number of messages to consume during a poll. This can be used to avoid overloading a mail server, if a mailbox folder contains a lot of messages. The default value of -1 means no fetch size and all messages will be consumed. Setting the value to 0 is a special corner case, where Camel will not consume any messages at all.",
+      "description": "The maximum number of mails the consumer consumes per poll, which avoids loading the mail server when a folder holds many mails. -1 (default) sets no limit here, so maxMessagesPerPoll applies. 0 skips every poll, so no mail is consumed. A value of 0 or more takes precedence over maxMessagesPerPoll.",
       "sourceType": "org.apache.camel.component.mail.springboot.MailComponentConfiguration",
       "defaultValue": -1
     },
     {
       "name": "camel.component.mail.folder-name",
       "type": "java.lang.String",
-      "description": "The folder to poll.",
+      "description": "The name of the folder the consumer polls. With POP3, only INBOX exists.",
       "sourceType": "org.apache.camel.component.mail.springboot.MailComponentConfiguration",
       "defaultValue": "INBOX"
     },
     {
       "name": "camel.component.mail.from",
       "type": "java.lang.String",
-      "description": "The from email address",
+      "description": "The From address of the mails the producer sends. The From header of the message is ignored unless useHeaderFrom=true.",
       "sourceType": "org.apache.camel.component.mail.springboot.MailComponentConfiguration",
       "defaultValue": "camel@localhost"
     },
     {
       "name": "camel.component.mail.generate-missing-attachment-names",
       "type": "java.lang.String",
-      "description": "Set this to 'uuid' to set a UUID for the filename of the attachment if no filename was set",
+      "description": "How the consumer names an attachment (a part with the Content-Disposition attachment or inline) that has no file name: never (default) leaves it without a name, so it is not extracted as an attachment; uuid names it with a random UUID.",
       "sourceType": "org.apache.camel.component.mail.springboot.MailComponentConfiguration"
     },
     {
       "name": "camel.component.mail.handle-duplicate-attachment-names",
       "type": "java.lang.String",
-      "description": "Set the strategy to handle duplicate filenames of attachments never: attachments that have a filename which is already present in the attachments will be ignored unless failOnDuplicateFileAttachment is set to true. uuidPrefix: this will prefix the duplicate attachment filenames each with an uuid and underscore (uuid_filename.fileextension). uuidSuffix: this will suffix the duplicate attachment filenames each with an underscore and uuid (filename_uuid.fileextension).",
+      "description": "How the consumer handles attachments of a mail that have the same file name: never (default) keeps the first one and skips the others, or fails with failOnDuplicateFileAttachment=true; uuidPrefix renames them to uuid_filename.ext; uuidSuffix renames them to filename_uuid.ext.",
       "sourceType": "org.apache.camel.component.mail.springboot.MailComponentConfiguration"
     },
     {
       "name": "camel.component.mail.handle-failed-message",
       "type": "java.lang.Boolean",
-      "description": "If the mail consumer cannot retrieve a given mail message, then this option allows handling the caused exception by the consumer's error handler. By enabling the bridge error handler on the consumer, then the Camel routing error handler can handle the exception instead. The default behavior would be the consumer throws an exception and no mails from the batch would be able to be routed by Camel.",
+      "description": "Whether the consumer passes the exception of a mail that it cannot retrieve or map to an exchange to its exception handler (which logs it at WARN, or with bridgeErrorHandler=true routes it to the error handler of the route), and goes on with the next mail. When neither this option nor skipFailedMessage is set, the poll fails and none of its mails is routed.",
       "sourceType": "org.apache.camel.component.mail.springboot.MailComponentConfiguration",
       "defaultValue": false
     },
     {
       "name": "camel.component.mail.header-filter-strategy",
       "type": "org.apache.camel.spi.HeaderFilterStrategy",
-      "description": "To use a custom org.apache.camel.spi.HeaderFilterStrategy to filter header to and from Camel message. The option is a org.apache.camel.spi.HeaderFilterStrategy type.",
+      "description": "A HeaderFilterStrategy for every endpoint of the component, instead of the default MailHeaderFilterStrategy. It decides which headers of the Camel message the producer copies into the mail, and which headers of the mail the consumer maps to Camel headers. The option is a org.apache.camel.spi.HeaderFilterStrategy type.",
       "sourceType": "org.apache.camel.component.mail.springboot.MailComponentConfiguration"
     },
     {
@@ -223,7 +223,7 @@
     {
       "name": "camel.component.mail.ignore-unsupported-charset",
       "type": "java.lang.Boolean",
-      "description": "Option to let Camel ignore unsupported charset in the local JVM when sending mails. If the charset is unsupported, then charset=XXX (where XXX represents the unsupported charset) is removed from the content-type, and it relies on the platform default instead.",
+      "description": "Whether the producer removes a charset that the JVM does not support from the Content-Type (logging a WARN) instead of failing to send the mail. A text body then gets the default charset of Jakarta Mail.",
       "sourceType": "org.apache.camel.component.mail.springboot.MailComponentConfiguration",
       "defaultValue": false
     },
@@ -237,13 +237,13 @@
     {
       "name": "camel.component.mail.java-mail-properties",
       "type": "java.util.Properties",
-      "description": "Sets the java mail options. Will clear any default properties and only use the properties provided for this method. The option is a java.util.Properties type.",
+      "description": "The Jakarta Mail session properties to use instead of the ones Camel creates: Camel then adds neither the JVM system properties nor the properties it sets from the other options (host, port, auth, connectionTimeout, sslContextParameters), and ignores additionalJavaMailProperties. Not applied when session is set. The option is a java.util.Properties type.",
       "sourceType": "org.apache.camel.component.mail.springboot.MailComponentConfiguration"
     },
     {
       "name": "camel.component.mail.java-mail-sender",
       "type": "org.apache.camel.component.mail.JavaMailSender",
-      "description": "To use a custom org.apache.camel.component.mail.JavaMailSender for sending emails. The option is a org.apache.camel.component.mail.JavaMailSender type.",
+      "description": "A custom JavaMailSender that the producer sends the mails with. Camel sets the host, port, username, password, authenticator, protocol and Jakarta Mail session on it where it has none. The default DefaultJavaMailSender connects a Transport for each mail it sends. The consumer does not use it. The option is a org.apache.camel.component.mail.JavaMailSender type.",
       "sourceType": "org.apache.camel.component.mail.springboot.MailComponentConfiguration"
     },
     {
@@ -256,7 +256,7 @@
     {
       "name": "camel.component.mail.map-mail-message",
       "type": "java.lang.Boolean",
-      "description": "Specifies whether Camel should map the received mail message to Camel body\/headers\/attachments. If set to true, the body of the mail message is mapped to the body of the Camel IN message, the mail headers are mapped to IN headers, and the attachments to Camel IN attachment message. If this option is set to false, then the IN message contains a raw jakarta.mail.Message. You can retrieve this raw message by calling exchange.getIn().getBody(jakarta.mail.Message.class).",
+      "description": "Whether the consumer maps the mail to the Camel message: the content of the mail becomes the body (a String for a text mail, a Multipart for a multipart mail) and the attachments become Camel attachments, all read from the server when the mail is polled. When false, the body is the jakarta.mail.Message itself, no attachments are extracted, and the content is read only when the route reads it. In both cases the mail headers become Camel headers.",
       "sourceType": "org.apache.camel.component.mail.springboot.MailComponentConfiguration",
       "defaultValue": true
     },
@@ -270,52 +270,52 @@
     {
       "name": "camel.component.mail.mime-decode-headers",
       "type": "java.lang.Boolean",
-      "description": "This option enables transparent MIME decoding and unfolding for mail headers.",
+      "description": "Whether the consumer unfolds the mail header values and decodes their MIME encoded words (MimeUtility.decodeText, for example =?UTF-8?B?...?=) before it maps them to Camel headers.",
       "sourceType": "org.apache.camel.component.mail.springboot.MailComponentConfiguration",
       "defaultValue": false
     },
     {
       "name": "camel.component.mail.move-to",
       "type": "java.lang.String",
-      "description": "After processing a mail message, it can be moved to a mail folder with the given name. You can override this configuration value with a header with the key moveTo, allowing you to move messages to folder names configured at runtime.",
+      "description": "The IMAP folder to move a mail to once its exchange completed successfully: the mail is copied to that folder and flagged DELETED in the polled folder, from which it is removed when the folder is closed (see closeFolder). The folder is created if it does not exist. The CamelMailMoveTo header overrides this option for a mail. Ignored for POP3.",
       "sourceType": "org.apache.camel.component.mail.springboot.MailComponentConfiguration"
     },
     {
       "name": "camel.component.mail.password",
       "type": "java.lang.String",
-      "description": "The password for login. See also setAuthenticator(MailAuthenticator).",
+      "description": "The password to log in to the mail server. Ignored when an authenticator is set.",
       "sourceType": "org.apache.camel.component.mail.springboot.MailComponentConfiguration"
     },
     {
       "name": "camel.component.mail.peek",
       "type": "java.lang.Boolean",
-      "description": "Will mark the jakarta.mail.Message as peeked before processing the mail message. This applies to IMAPMessage messages types only. By using peek, the mail will not be eagerly marked as SEEN on the mail server, which allows us to roll back the mail message if there is a processing error in Camel. With peek=false the server marks a mail as SEEN once its content is read, which happens for every mail of a poll when it is retrieved (with the default mapMailMessage=true): a mail of the poll that is not routed (the consumer is stopping, routing an earlier mail of the poll failed, or the folder had to be opened again) is then not polled again with unseen=true.",
+      "description": "Whether the consumer sets peek on each IMAP mail (IMAPMessage.setPeek) before reading it, so reading the mail does not set the SEEN flag on the server. The consumer then sets SEEN (or DELETED) only once the exchange completed successfully, so a mail whose exchange failed stays unseen and a later poll consumes it again. With peek=false the server sets SEEN when the content is read, which with mapMailMessage=true happens for every mail of a poll when it is retrieved: a mail that fails or is not routed (the consumer stops, or an earlier mail of the poll failed) is then not polled again with unseen=true. IMAP only.",
       "sourceType": "org.apache.camel.component.mail.springboot.MailComponentConfiguration",
       "defaultValue": true
     },
     {
       "name": "camel.component.mail.reply-to",
       "type": "java.lang.String",
-      "description": "The Reply-To recipients (the receivers of the response mail). Separate multiple email addresses with a comma.",
+      "description": "The Reply-To addresses of the mails the producer sends, separated by comma or semicolon. The Reply-To header of the message is ignored unless useHeaderReplyTo=true.",
       "sourceType": "org.apache.camel.component.mail.springboot.MailComponentConfiguration"
     },
     {
       "name": "camel.component.mail.session",
       "type": "jakarta.mail.Session",
-      "description": "Specifies the mail session that camel should use for all mail interactions. Useful in scenarios where mail sessions are created and managed by some other resource, such as a JavaEE container. When using a custom mail session, then the hostname and port from the mail session will be used (if configured on the session). The option is a jakarta.mail.Session type.",
+      "description": "A jakarta.mail.Session to use instead of the one Camel creates, for example a session managed by an application server. Camel then does not apply javaMailProperties, additionalJavaMailProperties, connectionTimeout, sslContextParameters and debugMode, and the producer takes the host and port from the mail.smtp.host (or mail.smtps.host) and mail.smtp.port (or mail.smtps.port) properties of the session when they are set. The username and password options are still used to connect. The option is a jakarta.mail.Session type.",
       "sourceType": "org.apache.camel.component.mail.springboot.MailComponentConfiguration"
     },
     {
       "name": "camel.component.mail.skip-failed-message",
       "type": "java.lang.Boolean",
-      "description": "If the mail consumer cannot retrieve a given mail message, then this option allows skipping the message and move on to retrieve the next mail message. The default behavior would be the consumer throws an exception and no mails from the batch would be able to be routed by Camel.",
+      "description": "Whether the consumer skips a mail that it cannot retrieve or map to an exchange (for example a malformed mail), logging it at DEBUG, and goes on with the next mail. When neither this option nor handleFailedMessage is set, the poll fails and none of its mails is routed. Takes precedence over handleFailedMessage.",
       "sourceType": "org.apache.camel.component.mail.springboot.MailComponentConfiguration",
       "defaultValue": false
     },
     {
       "name": "camel.component.mail.ssl-context-parameters",
       "type": "org.apache.camel.support.jsse.SSLContextParameters",
-      "description": "To configure security using SSLContextParameters. The option is a org.apache.camel.support.jsse.SSLContextParameters type.",
+      "description": "The SSL\/TLS configuration (key store, trust store, protocols) of the connection to the mail server. Used for imaps, pop3s and smtps, and for imap, pop3 and smtp when STARTTLS is turned on in additionalJavaMailProperties, for example with mail.smtp.starttls.enable=true or mail.smtp.starttls.required=true (mail.imap. or mail.pop3. for the others). Not applied when javaMailProperties or session is set. Without it, the default SSL socket factory of the JVM is used. The option is a org.apache.camel.support.jsse.SSLContextParameters type.",
       "sourceType": "org.apache.camel.component.mail.springboot.MailComponentConfiguration"
     },
     {
@@ -327,13 +327,13 @@
     {
       "name": "camel.component.mail.to",
       "type": "java.lang.String",
-      "description": "Sets the destination email address. Separate multiple email addresses with comma.",
+      "description": "The To recipients of the mails the producer sends, separated by comma or semicolon. Ignored when useHeaderRecipients=true and the message has a To, Cc or Bcc header.",
       "sourceType": "org.apache.camel.component.mail.springboot.MailComponentConfiguration"
     },
     {
       "name": "camel.component.mail.unseen",
       "type": "java.lang.Boolean",
-      "description": "Whether to limit by unseen mails only.",
+      "description": "Whether the consumer polls only the mails that do not have the SEEN flag. Ignored when a searchTerm is set. POP3 keeps no flags on the server, so every mail counts as unseen each time the folder is opened: use delete=true, or an idempotentRepository with idempotentRepositoryRemoveOnCommit=false, to not consume a mail again.",
       "sourceType": "org.apache.camel.component.mail.springboot.MailComponentConfiguration",
       "defaultValue": true
     },
@@ -347,35 +347,35 @@
     {
       "name": "camel.component.mail.use-header-from",
       "type": "java.lang.Boolean",
-      "description": "Whether message headers From and Sender override the sender pre-configured in the endpoint URI. Defaults to false. Set to true to let message headers From and Sender override the endpoint URI sender.",
+      "description": "Whether the From and Sender headers of the message set the From and Sender of the mail, overriding the from option. When false (default), both headers are ignored.",
       "sourceType": "org.apache.camel.component.mail.springboot.MailComponentConfiguration",
       "defaultValue": false
     },
     {
       "name": "camel.component.mail.use-header-recipients",
       "type": "java.lang.Boolean",
-      "description": "Whether message headers To, CC, and BCC override the recipients pre-configured in the endpoint URI. Defaults to false. Set to true to let message headers override the endpoint URI recipients.",
+      "description": "Whether the To, Cc and Bcc headers of the message set the recipients of the mail. When true and the message has any of these headers, the mail goes only to the addresses in the headers, and the to, cc and bcc options are ignored. When false (default), these headers are ignored and not copied into the mail.",
       "sourceType": "org.apache.camel.component.mail.springboot.MailComponentConfiguration",
       "defaultValue": false
     },
     {
       "name": "camel.component.mail.use-header-reply-to",
       "type": "java.lang.Boolean",
-      "description": "Whether message header Reply-To overrides the replyTo pre-configured in the endpoint URI. Defaults to false. Set to true to let the message Reply-To header override the endpoint URI replyTo.",
+      "description": "Whether the Reply-To header of the message sets the Reply-To of the mail, overriding the replyTo option. When false (default), the header is ignored.",
       "sourceType": "org.apache.camel.component.mail.springboot.MailComponentConfiguration",
       "defaultValue": false
     },
     {
       "name": "camel.component.mail.use-header-subject",
       "type": "java.lang.Boolean",
-      "description": "Whether message header Subject overrides the subject pre-configured in the endpoint URI. Defaults to false. Set to true to let the message Subject header override the endpoint URI subject.",
+      "description": "Whether the Subject header of the message sets the subject of the mail, overriding the subject option. When false (default), the header is ignored.",
       "sourceType": "org.apache.camel.component.mail.springboot.MailComponentConfiguration",
       "defaultValue": false
     },
     {
       "name": "camel.component.mail.use-inline-attachments",
       "type": "java.lang.Boolean",
-      "description": "Whether to use disposition inline or attachment.",
+      "description": "Whether the producer adds the attachments of the message with the Content-Disposition inline instead of attachment. With an alternative body (see alternativeBodyHeader), the inline attachments go with the body into a multipart\/related part, so an HTML body can refer to them by Content-ID: an attachment whose name starts with cid: gets the rest of the name as Content-ID.",
       "sourceType": "org.apache.camel.component.mail.springboot.MailComponentConfiguration",
       "defaultValue": false
     },
@@ -389,7 +389,7 @@
     {
       "name": "camel.component.mail.username",
       "type": "java.lang.String",
-      "description": "The username for login. See also setAuthenticator(MailAuthenticator).",
+      "description": "The user name to log in to the mail server. It is not used for the login when an authenticator is set. For the producer, when no to, cc or bcc recipient is configured yet, it also sets the to option to this user name, adding an at sign and the host when the user name has no at sign.",
       "sourceType": "org.apache.camel.component.mail.springboot.MailComponentConfiguration"
     },
     {

@@ -16,13 +16,13 @@
     {
       "name": "camel.component.openai.api-key",
       "type": "java.lang.String",
-      "description": "Default API key for all endpoints",
+      "description": "The API key that the endpoints of this component use unless they set the apiKey option. When neither is set, the OPENAI_API_KEY environment variable and then the openai.api.key system property are used.",
       "sourceType": "org.apache.camel.component.openai.springboot.OpenAIComponentConfiguration"
     },
     {
       "name": "camel.component.openai.audio-model",
       "type": "java.lang.String",
-      "description": "Default model for audio transcription endpoints",
+      "description": "The model that the audio-transcription and audio-translation endpoints of this component use unless they set the audioModel option.",
       "sourceType": "org.apache.camel.component.openai.springboot.OpenAIComponentConfiguration"
     },
     {
@@ -35,7 +35,7 @@
     {
       "name": "camel.component.openai.base-url",
       "type": "java.lang.String",
-      "description": "Default base URL for all endpoints",
+      "description": "The base URL of the API that the endpoints of this component use unless they set the baseUrl option.",
       "sourceType": "org.apache.camel.component.openai.springboot.OpenAIComponentConfiguration",
       "defaultValue": "https:\/\/api.openai.com\/v1"
     },
@@ -54,7 +54,7 @@
     {
       "name": "camel.component.openai.embedding-model",
       "type": "java.lang.String",
-      "description": "Default model for embeddings endpoints",
+      "description": "The model that the embeddings endpoints of this component use unless they set the embeddingModel option.",
       "sourceType": "org.apache.camel.component.openai.springboot.OpenAIComponentConfiguration"
     },
     {
@@ -73,7 +73,7 @@
     {
       "name": "camel.component.openai.model",
       "type": "java.lang.String",
-      "description": "Default model for chat completion endpoints",
+      "description": "The model that the chat-completion, responses and batch endpoints of this component use unless they set the model option.",
       "sourceType": "org.apache.camel.component.openai.springboot.OpenAIComponentConfiguration"
     },
     {

@@ -52,15 +52,19 @@ public class PlatformHttpComponentConfiguration
      */
     private Boolean bridgeErrorHandler = false;
     /**
-     * When Camel is complete processing the message, and the HTTP server is
-     * writing response. This option controls whether Camel should catch any
-     * failure during writing response and store this on the Exchange, which
-     * allows onCompletion/UnitOfWork to regard the Exchange as failed and have
-     * access to the caused exception from the HTTP server.
+     * Whether a failure of the HTTP server while it writes the response (such
+     * as the client closing the connection) is set as the exception of the
+     * exchange, so that onCompletion and the unit of work see the exchange as
+     * failed and can access the exception, as the default for the endpoints of
+     * this component. When false, the exchange completes without the exception.
      */
     private Boolean handleWriteResponseError = false;
     /**
-     * The period in milliseconds after which the request should be timed out.
+     * The time in milliseconds after which a request that has no response yet
+     * is answered with HTTP status 503 (Service Unavailable), as the default
+     * for the endpoints of this component. The route is not stopped, and its
+     * reply is discarded. 0 (the default) means no timeout. (currently only
+     * supported by camel-platform-http-vertx)
      */
     private Long requestTimeout;
     /**
@@ -95,8 +99,11 @@ public class PlatformHttpComponentConfiguration
      */
     private Boolean autowiredEnabled = true;
     /**
-     * An HTTP Server engine implementation to serve the requests. The option is
-     * a org.apache.camel.component.platform.http.spi.PlatformHttpEngine type.
+     * The PlatformHttpEngine (the HTTP server implementation) that serves the
+     * requests of the endpoints. When not set, the bean named
+     * platform-http-engine in the registry is used, or else the engine found on
+     * the classpath, such as camel-platform-http-vertx. The option is a
+     * org.apache.camel.component.platform.http.spi.PlatformHttpEngine type.
      */
     private PlatformHttpEngine engine;
     /**

@@ -134,7 +134,7 @@
       <dependency>
         <groupId>io.apicurio</groupId>
         <artifactId>apicurio-registry-java-sdk</artifactId>
-        <version>3.3.4</version>
+        <version>3.3.6</version>
       </dependency>
       <dependency>
         <groupId>io.grpc</groupId>

@@ -16,7 +16,7 @@
     {
       "name": "camel.component.knative.api-version",
       "type": "java.lang.String",
-      "description": "The version of the k8s resource referenced by the endpoint.",
+      "description": "The API version of the Kubernetes object of the resource, such as eventing.knative.dev\/v1 for a broker. When set, the endpoint uses only the resources of the Knative environment with this objectApiVersion (or knative.apiVersion metadata).",
       "sourceType": "org.apache.camel.component.knative.springboot.KnativeComponentConfiguration"
     },
     {
@@ -36,33 +36,33 @@
     {
       "name": "camel.component.knative.ce-override",
       "type": "java.util.Map<java.lang.String,java.lang.String>",
-      "description": "CloudEvent headers to override",
+      "description": "CloudEvents attributes to set on the events that the producer sends, and on the consumer reply with replyWithCloudEvent, with the ce.override. prefix. The name is the HTTP header of the attribute, such as ce-type or ce-source (a camelCase name such as ceSource becomes ce-source), and the value replaces the one of the message headers or of the defaults. A value can use property placeholders.",
       "sourceType": "org.apache.camel.component.knative.springboot.KnativeComponentConfiguration"
     },
     {
       "name": "camel.component.knative.cloud-events-spec-version",
       "type": "java.lang.String",
-      "description": "Set the version of the cloudevents spec.",
+      "description": "The version of the CloudEvents specification. The producer, and the consumer reply with replyWithCloudEvent, send it as the ce-specversion attribute when the CamelCloudEventVersion header is not set. All the versions use the attributes of CloudEvents 1.0.",
       "sourceType": "org.apache.camel.component.knative.springboot.KnativeComponentConfiguration",
       "defaultValue": "1.0"
     },
     {
       "name": "camel.component.knative.cloud-events-type",
       "type": "java.lang.String",
-      "description": "Set the event-type information of the produced events.",
+      "description": "The CloudEvents type (ce-type) of the events that the producer sends, and of the consumer reply with replyWithCloudEvent, when neither the CamelCloudEventType header nor the event type of the resource in the Knative environment sets one. An endpoint of type event with a name in the URI sends that name as the type instead.",
       "sourceType": "org.apache.camel.component.knative.springboot.KnativeComponentConfiguration",
       "defaultValue": "org.apache.camel.event"
     },
     {
       "name": "camel.component.knative.configuration",
       "type": "org.apache.camel.component.knative.KnativeConfiguration",
-      "description": "Set the configuration. The option is a org.apache.camel.component.knative.KnativeConfiguration type.",
+      "description": "The configuration of the component; each endpoint starts from a copy of it. The option is a org.apache.camel.component.knative.KnativeConfiguration type.",
       "sourceType": "org.apache.camel.component.knative.springboot.KnativeComponentConfiguration"
     },
     {
       "name": "camel.component.knative.consumer-factory",
       "type": "org.apache.camel.component.knative.spi.KnativeConsumerFactory",
-      "description": "The protocol consumer factory. The option is a org.apache.camel.component.knative.spi.KnativeConsumerFactory type.",
+      "description": "The factory of the transport that creates the consumers. When not set, the component uses the KnativeConsumerFactory bean named after the protocol (http) in the registry, else the one of camel-knative-http on the classpath. The option is a org.apache.camel.component.knative.spi.KnativeConsumerFactory type.",
       "sourceType": "org.apache.camel.component.knative.springboot.KnativeComponentConfiguration"
     },
     {
@@ -79,19 +79,19 @@
     {
       "name": "camel.component.knative.environment",
       "type": "org.apache.camel.component.knative.spi.KnativeEnvironment",
-      "description": "The environment. The option is a org.apache.camel.component.knative.spi.KnativeEnvironment type.",
+      "description": "The Knative environment: the resources (channels, endpoints and events) that the endpoints look up by type and name, each with the URL to send to or the path to receive on. When not set, the component loads it from environmentPath, else from the CAMEL_KNATIVE_CONFIGURATION environment variable (the JSON itself, or a file: or classpath: location), else uses the single KnativeEnvironment bean in the registry. KnativeResource beans in the registry are looked up as well. The option is a org.apache.camel.component.knative.spi.KnativeEnvironment type.",
       "sourceType": "org.apache.camel.component.knative.springboot.KnativeComponentConfiguration"
     },
     {
       "name": "camel.component.knative.environment-path",
       "type": "java.lang.String",
-      "description": "The path of the environment definition",
+      "description": "The location of the Knative environment as a JSON file, such as classpath:knative.json or file:\/etc\/camel\/knative.json (a classpath resource without a prefix). The JSON has a resources array; each resource has a type (channel, endpoint or event), a name, an endpointKind (source for a consumer, sink for a producer), the url to send to or the path to receive on, and optionally objectKind, objectApiVersion, objectName, cloudEventType, reply, filters, ceOverrides and metadata. Used when the environment option is not set, before the CAMEL_KNATIVE_CONFIGURATION environment variable.",
       "sourceType": "org.apache.camel.component.knative.springboot.KnativeComponentConfiguration"
     },
     {
       "name": "camel.component.knative.filters",
       "type": "java.util.Map<java.lang.String,java.lang.String>",
-      "description": "Set the filters.",
+      "description": "Filters of the consumer, with the filter. prefix: the consumer accepts only the HTTP requests where every named header equals the value or matches it as a Java regular expression. The name is a Camel CloudEvents header, such as CamelCloudEventSource (which checks the ce-source HTTP header), or an HTTP header name. A request that does not match goes to the next consumer on the same path. A structured-mode event (Content-Type application\/cloudevents+json) has no ce-* HTTP headers, so a filter on a CloudEvents attribute does not accept it.",
       "sourceType": "org.apache.camel.component.knative.springboot.KnativeComponentConfiguration"
     },
     {
@@ -111,7 +111,7 @@
     {
       "name": "camel.component.knative.kind",
       "type": "java.lang.String",
-      "description": "The type of the k8s resource referenced by the endpoint.",
+      "description": "The kind of the Kubernetes object of the resource, such as Broker or InMemoryChannel. When set, the endpoint uses only the resources of the Knative environment with this objectKind (or knative.kind metadata).",
       "sourceType": "org.apache.camel.component.knative.springboot.KnativeComponentConfiguration"
     },
     {
@@ -124,40 +124,40 @@
     {
       "name": "camel.component.knative.mute-exception",
       "type": "java.lang.Boolean",
-      "description": "If enabled and an Exchange failed processing on the consumer side the response's body won't contain the exception's stack trace.",
+      "description": "Whether to leave the stack trace out of the response when the exchange failed: the consumer answers the error status (500 unless the CamelHttpResponseCode header sets one) with an empty body. When false, the body is the stack trace as text\/plain. Applies only with reply.",
       "sourceType": "org.apache.camel.component.knative.springboot.KnativeComponentConfiguration",
       "defaultValue": true
     },
     {
       "name": "camel.component.knative.name",
       "type": "java.lang.String",
-      "description": "The name of the k8s resource referenced by the endpoint.",
+      "description": "The name of the Kubernetes object of the resource, such as the name of the broker. When set, the endpoint uses only the resources of the Knative environment with this objectName (or knative.name metadata). The producer of an endpoint of type event also looks up the resource by this name, as the name in its URI is the CloudEvents type.",
       "sourceType": "org.apache.camel.component.knative.springboot.KnativeComponentConfiguration"
     },
     {
       "name": "camel.component.knative.producer-factory",
       "type": "org.apache.camel.component.knative.spi.KnativeProducerFactory",
-      "description": "The protocol producer factory. The option is a org.apache.camel.component.knative.spi.KnativeProducerFactory type.",
+      "description": "The factory of the transport that creates the producers. When not set, the component uses the KnativeProducerFactory bean named after the protocol (http) in the registry, else the one of camel-knative-http on the classpath. The option is a org.apache.camel.component.knative.spi.KnativeProducerFactory type.",
       "sourceType": "org.apache.camel.component.knative.springboot.KnativeComponentConfiguration"
     },
     {
       "name": "camel.component.knative.reply",
       "type": "java.lang.Boolean",
-      "description": "If the consumer should construct a full reply to knative request.",
+      "description": "Whether the consumer sends the message headers and body back in the HTTP response. When false, it answers 204 No Content without a body (or the error status when the exchange failed). When not set, the reply setting of the resource in the Knative environment applies, which is true by default.",
       "sourceType": "org.apache.camel.component.knative.springboot.KnativeComponentConfiguration",
       "defaultValue": true
     },
     {
       "name": "camel.component.knative.reply-with-cloud-event",
       "type": "java.lang.Boolean",
-      "description": "Transforms the reply into a cloud event that will be processed by the caller. When listening to events from a Knative Broker, if this flag is enabled, replies will be published to the same Broker where the request comes from (beware that if you don't change the type of the received message, you may create a loop and receive your same reply). When this flag is disabled, CloudEvent headers are removed from the reply.",
+      "description": "Whether the consumer replies with a CloudEvent: as the producer does, the reply gets the ce-* HTTP headers from the CamelCloudEvent headers (those of the received event unless the route changes them), the cloudEventsType and the ceOverride options. A Knative broker publishes such a reply as a new event, so give it another type (for example with ceOverride) or the consumer may receive its own reply again; an endpoint of type event replies with the type in its URI, the type it consumes. When false, the reply does not get the CloudEvents attributes. Needs reply.",
       "sourceType": "org.apache.camel.component.knative.springboot.KnativeComponentConfiguration",
       "defaultValue": false
     },
     {
       "name": "camel.component.knative.sink-binding",
       "type": "org.apache.camel.component.knative.spi.KnativeSinkBinding",
-      "description": "The SinkBinding configuration. The option is a org.apache.camel.component.knative.spi.KnativeSinkBinding type.",
+      "description": "The Knative SinkBinding that the producer sends to. Knative injects the URL of the sink into the bound workload as the K_SINK environment variable (read as the property k.sink) and the CloudEvents overrides as K_CE_OVERRIDES (property k.ce.overrides); the component adds a sink resource with that URL and with the name, type, object kind and API version of the binding to the Knative environment. The producer health check is DOWN while K_SINK is not set. Only the component configuration adds the resource: set on an endpoint, only the health check uses it. The option is a org.apache.camel.component.knative.spi.KnativeSinkBinding type.",
       "sourceType": "org.apache.camel.component.knative.springboot.KnativeComponentConfiguration"
     },
     {
@@ -170,13 +170,13 @@
     {
       "name": "camel.component.knative.transport-options",
       "type": "java.util.Map<java.lang.String,java.lang.Object>",
-      "description": "Set the transport options.",
+      "description": "Options of the transport (camel-knative-http), with the transport. prefix, set on the HTTP consumer and producer that the transport creates, for example transport.maxBodySize or transport.basePath of the consumer. Set on the component, they also configure the transport factories that the component discovers. Unknown options are ignored.",
       "sourceType": "org.apache.camel.component.knative.springboot.KnativeComponentConfiguration"
     },
     {
       "name": "camel.component.knative.type-id",
       "type": "java.lang.String",
-      "description": "The name of the service to lookup from the KnativeEnvironment.",
+      "description": "The name of the resource to look up in the Knative environment, for every endpoint of the component, in place of the name in the endpoint URI. For an endpoint of type event, it is also the CloudEvents type that the consumer accepts.",
       "sourceType": "org.apache.camel.component.knative.springboot.KnativeComponentConfiguration"
     }
   ],

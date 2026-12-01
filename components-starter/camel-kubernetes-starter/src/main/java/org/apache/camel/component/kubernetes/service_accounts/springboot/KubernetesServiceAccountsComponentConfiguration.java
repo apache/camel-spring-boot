@@ -36,7 +36,10 @@ public class KubernetesServiceAccountsComponentConfiguration
      */
     private Boolean enabled;
     /**
-     * To use an existing kubernetes client. The option is a
+     * An existing Kubernetes client for the endpoints of this component that do
+     * not set their own kubernetesClient option. The endpoints then do not use
+     * the options that configure the client (masterUrl, credentials,
+     * certificates, trustCerts, apiVersion, connectionTimeout). The option is a
      * io.fabric8.kubernetes.client.KubernetesClient type.
      */
     private KubernetesClient kubernetesClient;

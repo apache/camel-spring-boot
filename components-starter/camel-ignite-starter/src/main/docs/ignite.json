@@ -149,13 +149,13 @@
     {
       "name": "camel.component.ignite-cache.ignite",
       "type": "org.apache.ignite.Ignite",
-      "description": "To use an existing Ignite instance. The option is a org.apache.ignite.Ignite type.",
+      "description": "An existing Ignite instance to use, instead of starting a new Ignite node. The component neither starts nor stops it, and ignores configurationResource and igniteConfiguration. The option is a org.apache.ignite.Ignite type.",
       "sourceType": "org.apache.camel.component.ignite.cache.springboot.IgniteCacheComponentConfiguration"
     },
     {
       "name": "camel.component.ignite-cache.ignite-configuration",
       "type": "org.apache.ignite.configuration.IgniteConfiguration",
-      "description": "Allows the user to set a programmatic ignite configuration. The option is a org.apache.ignite.configuration.IgniteConfiguration type.",
+      "description": "An IgniteConfiguration to start a new Ignite node with (Ignition.start), used when neither ignite nor configurationResource is set. The component stops the node when it stops. The option is a org.apache.ignite.configuration.IgniteConfiguration type.",
       "sourceType": "org.apache.camel.component.ignite.cache.springboot.IgniteCacheComponentConfiguration"
     },
     {
@@ -186,13 +186,13 @@
     {
       "name": "camel.component.ignite-compute.ignite",
       "type": "org.apache.ignite.Ignite",
-      "description": "To use an existing Ignite instance. The option is a org.apache.ignite.Ignite type.",
+      "description": "An existing Ignite instance to use, instead of starting a new Ignite node. The component neither starts nor stops it, and ignores configurationResource and igniteConfiguration. The option is a org.apache.ignite.Ignite type.",
       "sourceType": "org.apache.camel.component.ignite.compute.springboot.IgniteComputeComponentConfiguration"
     },
     {
       "name": "camel.component.ignite-compute.ignite-configuration",
       "type": "org.apache.ignite.configuration.IgniteConfiguration",
-      "description": "Allows the user to set a programmatic ignite configuration. The option is a org.apache.ignite.configuration.IgniteConfiguration type.",
+      "description": "An IgniteConfiguration to start a new Ignite node with (Ignition.start), used when neither ignite nor configurationResource is set. The component stops the node when it stops. The option is a org.apache.ignite.configuration.IgniteConfiguration type.",
       "sourceType": "org.apache.camel.component.ignite.compute.springboot.IgniteComputeComponentConfiguration"
     },
     {
@@ -230,13 +230,13 @@
     {
       "name": "camel.component.ignite-events.ignite",
       "type": "org.apache.ignite.Ignite",
-      "description": "To use an existing Ignite instance. The option is a org.apache.ignite.Ignite type.",
+      "description": "An existing Ignite instance to use, instead of starting a new Ignite node. The component neither starts nor stops it, and ignores configurationResource and igniteConfiguration. The option is a org.apache.ignite.Ignite type.",
       "sourceType": "org.apache.camel.component.ignite.events.springboot.IgniteEventsComponentConfiguration"
     },
     {
       "name": "camel.component.ignite-events.ignite-configuration",
       "type": "org.apache.ignite.configuration.IgniteConfiguration",
-      "description": "Allows the user to set a programmatic ignite configuration. The option is a org.apache.ignite.configuration.IgniteConfiguration type.",
+      "description": "An IgniteConfiguration to start a new Ignite node with (Ignition.start), used when neither ignite nor configurationResource is set. The component stops the node when it stops. The option is a org.apache.ignite.configuration.IgniteConfiguration type.",
       "sourceType": "org.apache.camel.component.ignite.events.springboot.IgniteEventsComponentConfiguration"
     },
     {
@@ -260,13 +260,13 @@
     {
       "name": "camel.component.ignite-idgen.ignite",
       "type": "org.apache.ignite.Ignite",
-      "description": "To use an existing Ignite instance. The option is a org.apache.ignite.Ignite type.",
+      "description": "An existing Ignite instance to use, instead of starting a new Ignite node. The component neither starts nor stops it, and ignores configurationResource and igniteConfiguration. The option is a org.apache.ignite.Ignite type.",
       "sourceType": "org.apache.camel.component.ignite.idgen.springboot.IgniteIdGenComponentConfiguration"
     },
     {
       "name": "camel.component.ignite-idgen.ignite-configuration",
       "type": "org.apache.ignite.configuration.IgniteConfiguration",
-      "description": "Allows the user to set a programmatic ignite configuration. The option is a org.apache.ignite.configuration.IgniteConfiguration type.",
+      "description": "An IgniteConfiguration to start a new Ignite node with (Ignition.start), used when neither ignite nor configurationResource is set. The component stops the node when it stops. The option is a org.apache.ignite.configuration.IgniteConfiguration type.",
       "sourceType": "org.apache.camel.component.ignite.idgen.springboot.IgniteIdGenComponentConfiguration"
     },
     {
@@ -304,13 +304,13 @@
     {
       "name": "camel.component.ignite-messaging.ignite",
       "type": "org.apache.ignite.Ignite",
-      "description": "To use an existing Ignite instance. The option is a org.apache.ignite.Ignite type.",
+      "description": "An existing Ignite instance to use, instead of starting a new Ignite node. The component neither starts nor stops it, and ignores configurationResource and igniteConfiguration. The option is a org.apache.ignite.Ignite type.",
       "sourceType": "org.apache.camel.component.ignite.messaging.springboot.IgniteMessagingComponentConfiguration"
     },
     {
       "name": "camel.component.ignite-messaging.ignite-configuration",
       "type": "org.apache.ignite.configuration.IgniteConfiguration",
-      "description": "Allows the user to set a programmatic ignite configuration. The option is a org.apache.ignite.configuration.IgniteConfiguration type.",
+      "description": "An IgniteConfiguration to start a new Ignite node with (Ignition.start), used when neither ignite nor configurationResource is set. The component stops the node when it stops. The option is a org.apache.ignite.configuration.IgniteConfiguration type.",
       "sourceType": "org.apache.camel.component.ignite.messaging.springboot.IgniteMessagingComponentConfiguration"
     },
     {
@@ -341,13 +341,13 @@
     {
       "name": "camel.component.ignite-queue.ignite",
       "type": "org.apache.ignite.Ignite",
-      "description": "To use an existing Ignite instance. The option is a org.apache.ignite.Ignite type.",
+      "description": "An existing Ignite instance to use, instead of starting a new Ignite node. The component neither starts nor stops it, and ignores configurationResource and igniteConfiguration. The option is a org.apache.ignite.Ignite type.",
       "sourceType": "org.apache.camel.component.ignite.queue.springboot.IgniteQueueComponentConfiguration"
     },
     {
       "name": "camel.component.ignite-queue.ignite-configuration",
       "type": "org.apache.ignite.configuration.IgniteConfiguration",
-      "description": "Allows the user to set a programmatic ignite configuration. The option is a org.apache.ignite.configuration.IgniteConfiguration type.",
+      "description": "An IgniteConfiguration to start a new Ignite node with (Ignition.start), used when neither ignite nor configurationResource is set. The component stops the node when it stops. The option is a org.apache.ignite.configuration.IgniteConfiguration type.",
       "sourceType": "org.apache.camel.component.ignite.queue.springboot.IgniteQueueComponentConfiguration"
     },
     {
@@ -378,13 +378,13 @@
     {
       "name": "camel.component.ignite-set.ignite",
       "type": "org.apache.ignite.Ignite",
-      "description": "To use an existing Ignite instance. The option is a org.apache.ignite.Ignite type.",
+      "description": "An existing Ignite instance to use, instead of starting a new Ignite node. The component neither starts nor stops it, and ignores configurationResource and igniteConfiguration. The option is a org.apache.ignite.Ignite type.",
       "sourceType": "org.apache.camel.component.ignite.set.springboot.IgniteSetComponentConfiguration"
     },
     {
       "name": "camel.component.ignite-set.ignite-configuration",
       "type": "org.apache.ignite.configuration.IgniteConfiguration",
-      "description": "Allows the user to set a programmatic ignite configuration. The option is a org.apache.ignite.configuration.IgniteConfiguration type.",
+      "description": "An IgniteConfiguration to start a new Ignite node with (Ignition.start), used when neither ignite nor configurationResource is set. The component stops the node when it stops. The option is a org.apache.ignite.configuration.IgniteConfiguration type.",
       "sourceType": "org.apache.camel.component.ignite.set.springboot.IgniteSetComponentConfiguration"
     },
     {

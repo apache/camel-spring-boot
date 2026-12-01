@@ -36,8 +36,9 @@ public class SqlStoredComponentConfiguration
      */
     private Boolean enabled;
     /**
-     * Sets the DataSource to use to communicate with the database. The option
-     * is a javax.sql.DataSource type.
+     * The DataSource to use to connect to the database, for the endpoints that
+     * do not set their own. A DataSource must be set on the component or on the
+     * endpoint. The option is a javax.sql.DataSource type.
      */
     private DataSource dataSource;
     /**

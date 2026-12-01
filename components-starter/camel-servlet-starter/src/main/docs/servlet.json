@@ -21,14 +21,14 @@
     {
       "name": "camel.component.servlet.allow-java-serialized-object",
       "type": "java.lang.Boolean",
-      "description": "Whether to allow java serialization when a request uses context-type=application\/x-java-serialized-object. This is by default turned off. If you enable this then be aware that Java will deserialize the incoming data from the request to Java and that can be a potential security risk.",
+      "description": "Whether to allow Java serialization of a message body with Content-Type application\/x-java-serialized-object: a consumer deserializes such a request body and can write a Java object as such a response, and the HTTP producer deserializes such a response body. When not allowed, such a body that is received is dropped (null). This is turned off by default: if you enable it, be aware that Java deserializes the data that the other side sends, which can be a security risk.",
       "sourceType": "org.apache.camel.component.servlet.springboot.ServletComponentConfiguration",
       "defaultValue": false
     },
     {
       "name": "camel.component.servlet.attachment-multipart-binding",
       "type": "java.lang.Boolean",
-      "description": "Whether to automatic bind multipart\/form-data as attachments on the Camel Exchange. The options attachmentMultipartBinding=true and disableStreamCache=false cannot work together. Remove disableStreamCache to use AttachmentMultipartBinding. This is turn off by default as this may require servlet specific configuration to enable this when using Servlet's.",
+      "description": "Whether to bind the parts of a multipart\/form-data request as attachments on the Camel message, keyed by the part (form field) name and with the part headers as attachment headers. The parts are read with HttpServletRequest.getParts(), which the Servlet API allows only for a servlet with a multipart configuration (MultipartConfig, or multipart-config in web.xml), so configure one for the CamelHttpTransportServlet. Enabling it turns on disableStreamCache; an explicit disableStreamCache=false fails the endpoint creation. This is the default of the endpoints, also of the Rest DSL consumers.",
       "sourceType": "org.apache.camel.component.servlet.springboot.ServletComponentConfiguration",
       "defaultValue": false
     },
@@ -54,7 +54,7 @@
     {
       "name": "camel.component.servlet.deserialization-filter",
       "type": "java.lang.String",
-      "description": "Sets an ObjectInputFilter pattern (jdk.serialFilter syntax) applied when deserializing Java objects from requests or responses with Content-Type application\/x-java-serialized-object (only used when allowJavaSerializedObject or transferException is enabled). When not set, the JVM-wide jdk.serialFilter is used if present; otherwise a conservative default filter denying java.net.* and otherwise allowing java.*, javax.* and org.apache.camel.* packages is applied.",
+      "description": "Sets an ObjectInputFilter pattern (jdk.serialFilter syntax) applied when deserializing Java objects from requests or responses with Content-Type application\/x-java-serialized-object (only used when allowJavaSerializedObject or transferException is enabled). When not set, the JVM-wide jdk.serialFilter is used if present; otherwise a default filter is applied that rejects java.net.*, allows java.*, javax.* and org.apache.camel.*, and rejects every other class.",
       "sourceType": "org.apache.camel.component.servlet.springboot.ServletComponentConfiguration"
     },
     {
@@ -66,7 +66,7 @@
     {
       "name": "camel.component.servlet.file-name-ext-whitelist",
       "type": "java.lang.String",
-      "description": "Whitelist of accepted filename extensions for accepting uploaded files. Multiple extensions can be separated by comma, such as txt,xml.",
+      "description": "The accepted extensions of uploaded file names, without the dot and separated by comma, such as txt,xml. A file part of a multipart request with another extension is not bound as an attachment (see attachmentMultipartBinding). The extension is all after the first dot of the submitted file name (tar.gz for report.tar.gz) and is compared ignoring case. When not set, or set to *, every file is accepted. This is the default of the endpoints, also of the Rest DSL consumers.",
       "sourceType": "org.apache.camel.component.servlet.springboot.ServletComponentConfiguration"
     },
     {
@@ -78,32 +78,32 @@
     {
       "name": "camel.component.servlet.http-binding",
       "type": "org.apache.camel.http.common.HttpBinding",
-      "description": "To use a custom HttpBinding to control the mapping between Camel message and HttpClient. The option is a org.apache.camel.http.common.HttpBinding type.",
+      "description": "To use a custom HttpBinding for the consumers of this component, which reads the HTTP servlet request into the Camel message and writes the Camel message to the HTTP servlet response. The HTTP producer (camel-http) does not use it. The option is a org.apache.camel.http.common.HttpBinding type.",
       "sourceType": "org.apache.camel.component.servlet.springboot.ServletComponentConfiguration"
     },
     {
       "name": "camel.component.servlet.http-configuration",
       "type": "org.apache.camel.http.common.HttpConfiguration",
-      "description": "To use the shared HttpConfiguration as base configuration. The option is a org.apache.camel.http.common.HttpConfiguration type.",
+      "description": "A shared HttpConfiguration with default options for the endpoints that this component creates; an option set on the endpoint takes precedence. Only the HTTP producer (camel-http) uses it, and only its authentication options (authMethod, which must be set, with the credentials) configure the HTTP client. The consumer components ignore it. The option is a org.apache.camel.http.common.HttpConfiguration type.",
       "sourceType": "org.apache.camel.component.servlet.springboot.ServletComponentConfiguration"
     },
     {
       "name": "camel.component.servlet.http-registry",
       "type": "org.apache.camel.http.common.HttpRegistry",
-      "description": "To use a custom org.apache.camel.component.servlet.HttpRegistry. The option is a org.apache.camel.http.common.HttpRegistry type.",
+      "description": "A custom org.apache.camel.http.common.HttpRegistry that connects the consumers to the CamelHttpTransportServlet instances. When not set, each consumer registers in the shared registry of its servletName, where the CamelHttpTransportServlet of that name registers itself. The option is a org.apache.camel.http.common.HttpRegistry type.",
       "sourceType": "org.apache.camel.component.servlet.springboot.ServletComponentConfiguration"
     },
     {
       "name": "camel.component.servlet.mute-exception",
       "type": "java.lang.Boolean",
-      "description": "If enabled and an Exchange failed processing on the consumer side the response's body won't contain the exception's stack trace.",
+      "description": "Whether to keep the exception out of the response when an exchange fails on a consumer: the response is the 500 status code with an empty body. It is the default of the muteException option of the endpoints.",
       "sourceType": "org.apache.camel.component.servlet.springboot.ServletComponentConfiguration",
       "defaultValue": true
     },
     {
       "name": "camel.component.servlet.servlet-name",
       "type": "java.lang.String",
-      "description": "Default name of servlet to use. The default name is CamelServlet.",
+      "description": "The default servletName of the endpoints: the name of the CamelHttpTransportServlet that receives the requests of the consumers, as its servlet name in the servlet container, such as the servlet-name in web.xml.",
       "sourceType": "org.apache.camel.component.servlet.springboot.ServletComponentConfiguration",
       "defaultValue": "CamelServlet"
     },

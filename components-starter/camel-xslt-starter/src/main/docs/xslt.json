@@ -16,7 +16,7 @@
     {
       "name": "camel.component.xslt.allow-template-from-header",
       "type": "java.lang.Boolean",
-      "description": "Whether to allow to use resource template from header or not (default false). Enabling this allows to specify dynamic templates via message header. However this can be seen as a potential security vulnerability if the header is coming from a malicious user, so use this with care.",
+      "description": "Whether a message can replace the stylesheet of the endpoint with the CamelXsltResourceUri header (the URI of another stylesheet) or the CamelXsltStylesheet header (the stylesheet itself, compiled for each message). Enable it only when these headers are set by the route, not taken from incoming messages.",
       "sourceType": "org.apache.camel.component.xslt.springboot.XsltComponentConfiguration",
       "defaultValue": false
     },
@@ -30,7 +30,7 @@
     {
       "name": "camel.component.xslt.content-cache",
       "type": "java.lang.Boolean",
-      "description": "Cache for the resource content (the stylesheet file) when it is loaded. If set to false Camel will reload the stylesheet file on each message processing. This is good for development. A cached stylesheet can be forced to reload at runtime via JMX using the clearCachedStylesheet operation.",
+      "description": "Whether the endpoints load and compile their stylesheet once, at startup, and reuse it for every message. When false, the stylesheet is loaded and compiled again for each message, which picks up changes during development. A cached stylesheet can be reloaded at runtime with the JMX operation clearCachedStylesheet.",
       "sourceType": "org.apache.camel.component.xslt.springboot.XsltComponentConfiguration",
       "defaultValue": true
     },
@@ -55,31 +55,31 @@
     {
       "name": "camel.component.xslt.transformer-factory-class",
       "type": "java.lang.String",
-      "description": "To use a custom XSLT transformer factory, specified as a FQN class name",
+      "description": "The fully qualified class name of the javax.xml.transform.TransformerFactory implementation to compile the stylesheets with, for the endpoints that do not set their own.",
       "sourceType": "org.apache.camel.component.xslt.springboot.XsltComponentConfiguration"
     },
     {
       "name": "camel.component.xslt.transformer-factory-configuration-strategy",
       "type": "org.apache.camel.component.xslt.TransformerFactoryConfigurationStrategy",
-      "description": "A configuration strategy to apply on freshly created instances of TransformerFactory. The option is a org.apache.camel.component.xslt.TransformerFactoryConfigurationStrategy type.",
+      "description": "A strategy that configures the javax.xml.transform.TransformerFactory, for example its features or attributes, before the stylesheet is compiled with it. Used by the endpoints that do not set their own. The option is a org.apache.camel.component.xslt.TransformerFactoryConfigurationStrategy type.",
       "sourceType": "org.apache.camel.component.xslt.springboot.XsltComponentConfiguration"
     },
     {
       "name": "camel.component.xslt.uri-resolver",
       "type": "javax.xml.transform.URIResolver",
-      "description": "To use a custom UriResolver. Should not be used together with the option 'uriResolverFactory'. The option is a javax.xml.transform.URIResolver type.",
+      "description": "A custom javax.xml.transform.URIResolver for the endpoints of this component that do not set their own: it loads the stylesheet, its xsl:include and xsl:import references, and the documents of the document() function. When set, uriResolverFactory is not used. The option is a javax.xml.transform.URIResolver type.",
       "sourceType": "org.apache.camel.component.xslt.springboot.XsltComponentConfiguration"
     },
     {
       "name": "camel.component.xslt.uri-resolver-factory",
       "type": "org.apache.camel.component.xslt.XsltUriResolverFactory",
-      "description": "To use a custom UriResolver which depends on a dynamic endpoint resource URI. Should not be used together with the option 'uriResolver'. The option is a org.apache.camel.component.xslt.XsltUriResolverFactory type.",
+      "description": "A custom factory (org.apache.camel.component.xslt.XsltUriResolverFactory) that creates the javax.xml.transform.URIResolver of each endpoint from the resource URI of the endpoint, for example to resolve references relative to the stylesheet. Not used when uriResolver is set. The option is a org.apache.camel.component.xslt.XsltUriResolverFactory type.",
       "sourceType": "org.apache.camel.component.xslt.springboot.XsltComponentConfiguration"
     },
     {
       "name": "camel.component.xslt.xpath-total-op-limit",
       "type": "java.lang.Integer",
-      "description": "Limits the total number of XPath operators in an XSL Stylesheet. The default (from JDK) is 10000. The limit is set per TransformerFactory instance used by each endpoint, not as a JVM-global system property.",
+      "description": "The maximum total number of XPath operators in a stylesheet, set as the jdk.xml.xpathTotalOpLimit attribute on the TransformerFactory of each endpoint that does not set its own; a stylesheet that exceeds it fails to compile. 0 or less keeps the setting of the JDK, 10000 by default. A TransformerFactory that does not support this attribute, such as the one of Saxon, ignores it.",
       "sourceType": "org.apache.camel.component.xslt.springboot.XsltComponentConfiguration",
       "defaultValue": 10000
     }

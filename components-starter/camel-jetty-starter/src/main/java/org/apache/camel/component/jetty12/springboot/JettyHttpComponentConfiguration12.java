@@ -60,100 +60,126 @@ public class JettyHttpComponentConfiguration12
      */
     private Boolean bridgeErrorHandler = false;
     /**
-     * Allows to set a timeout in millis when using Jetty as consumer (server).
-     * By default Jetty uses 30000. You can use a value of <= 0 to never expire.
-     * If a timeout occurs then the request will be expired and Jetty will
-     * return back a http error 503 to the client. This option is only in use
-     * when using Jetty with the Asynchronous Routing Engine.
+     * The timeout in milliseconds of the asynchronous processing of a request
+     * (Servlet AsyncContext timeout), for the endpoints that do not set
+     * continuationTimeout. When it expires, the client gets a 504 Gateway
+     * Timeout response (with the default errorHandler) and the result of the
+     * route is discarded. 0 or a negative value means no timeout. Only used
+     * when useContinuation is enabled.
      */
     private Long continuationTimeout = 30000L;
     /**
-     * If this option is true, Jetty JMX support will be enabled for this
-     * endpoint.
+     * Whether to register the Jetty servers as MBeans (Jetty JMX) in the
+     * MBeanServer of the CamelContext, which needs JMX to be enabled in the
+     * CamelContext. This is the default for the endpoints that do not set
+     * enableJmx.
      */
     private Boolean enableJmx = false;
     /**
-     * To set a value for maximum number of threads in server thread pool.
-     * Notice that both a min and max size must be configured.
+     * The maximum number of threads of the Jetty QueuedThreadPool that the
+     * component creates for each Jetty server (one per port). When only one of
+     * minThreads and maxThreads is set, the other keeps the Jetty default (8
+     * and 200). Cannot be combined with threadPool.
      */
     private Integer maxThreads;
     /**
-     * To set a value for minimum number of threads in server thread pool.
-     * Notice that both a min and max size must be configured.
+     * The minimum number of threads of the Jetty QueuedThreadPool that the
+     * component creates for each Jetty server (one per port). When only one of
+     * minThreads and maxThreads is set, the other keeps the Jetty default (8
+     * and 200). Cannot be combined with threadPool.
      */
     private Integer minThreads;
     /**
-     * If enabled and an Exchange failed processing on the consumer side the
-     * response's body won't contain the exception's stack trace.
+     * Whether to keep the exception out of the response when an exchange fails
+     * on a consumer: the response is the 500 status code with an empty body. It
+     * is the default of the muteException option of the endpoints.
      */
     private Boolean muteException = true;
     /**
-     * Allows to configure a custom value of the request buffer size on the
-     * Jetty connectors.
+     * The size in bytes of the request buffer of the connectors. Note that the
+     * jetty component does not apply it to the connectors.
      */
     private Integer requestBufferSize;
     /**
-     * Allows to configure a custom value of the request header size on the
-     * Jetty connectors.
+     * The maximum size in bytes of the request line and headers of a request on
+     * the connectors that the component creates (the requestHeaderSize of the
+     * Jetty HttpConfiguration, 8192 by default). Jetty rejects a request with
+     * larger headers.
      */
     private Integer requestHeaderSize;
     /**
-     * Allows to configure a custom value of the response buffer size on the
-     * Jetty connectors.
+     * The size in bytes of the response output buffer of the connectors that
+     * the component creates (the outputBufferSize of the Jetty
+     * HttpConfiguration, 32768 by default).
      */
     private Integer responseBufferSize;
     /**
-     * Allows to configure a custom value of the response header size on the
-     * Jetty connectors.
+     * The maximum size in bytes of the response headers on the connectors that
+     * the component creates (the responseHeaderSize of the Jetty
+     * HttpConfiguration, 8192 by default).
      */
     private Integer responseHeaderSize;
     /**
-     * If the option is true, jetty will send the server header with the jetty
-     * version information to the client which sends the request. NOTE please
-     * make sure there is no any other camel-jetty endpoint is share the same
-     * port, otherwise this option may not work as expected.
+     * Whether the Jetty server sends the Server response header with the Jetty
+     * version. This is the default for the endpoints that do not set
+     * sendServerVersion. It is set on the connector of a port, so the endpoint
+     * that creates the connector decides it for all the endpoints on that port.
      */
     private Boolean sendServerVersion = true;
     /**
-     * Whether or not to use Jetty continuations for the Jetty Server.
+     * Whether to process the requests asynchronously (Servlet async, known as
+     * Jetty continuations), so that a request that waits for an asynchronous
+     * route does not block a Jetty thread. This is the default for the
+     * endpoints that do not set useContinuation.
      */
     private Boolean useContinuation = true;
     /**
-     * To use the X-Forwarded-For header in HttpServletRequest.getRemoteAddr.
+     * Whether to add the Jetty ForwardedRequestCustomizer to the connectors
+     * that the component creates, so that a request takes its client address,
+     * scheme, host and port from the Forwarded and X-Forwarded-* headers (for
+     * example X-Forwarded-For becomes HttpServletRequest.getRemoteAddr). Enable
+     * it only behind a trusted proxy, as any client can send these headers.
      */
     private Boolean useXForwardedForHeader = false;
     /**
-     * The size threshold after which files will be written to disk for
-     * multipart/form-data requests. By default the files are not written to
-     * disk
+     * The size in bytes above which a part of a multipart/form-data request is
+     * written to a file in filesLocation instead of kept in memory, for the
+     * endpoints that do not set fileSizeThreshold. With the default 0 every
+     * part is written to a file.
      */
     private Integer fileSizeThreshold = 0;
     /**
-     * The directory location where files will be store for multipart/form-data
-     * requests. By default the files are written in the system temporary folder
+     * The directory where the parts of multipart/form-data requests are written
+     * to, for the endpoints that do not set filesLocation. By default the
+     * temporary directory of the JVM (java.io.tmpdir).
      */
     private String filesLocation;
     /**
-     * The maximum size allowed for uploaded files. -1 means no limit
+     * The maximum size in bytes of one part (such as an uploaded file) of a
+     * multipart/form-data request, for the endpoints that do not set
+     * maxFileSize. -1 means no limit.
      */
     private Long maxFileSize = -1L;
     /**
-     * The maximum size allowed for multipart/form-data requests. -1 means no
-     * limit
+     * The maximum size in bytes of a multipart/form-data request, for the
+     * endpoints that do not set maxRequestSize. -1 means no limit.
      */
     private Long maxRequestSize = -1L;
     /**
-     * To use a custom thread pool for the server. This option should only be
-     * used in special circumstances. The option is a
+     * A custom Jetty ThreadPool for the Jetty servers that the component
+     * creates; the same instance is used for every server (port). Cannot be
+     * combined with minThreads or maxThreads. The option is a
      * org.eclipse.jetty.util.thread.ThreadPool type.
      */
     private ThreadPool threadPool;
     /**
-     * Whether to allow java serialization when a request uses
-     * context-type=application/x-java-serialized-object. This is by default
-     * turned off. If you enable this then be aware that Java will deserialize
-     * the incoming data from the request to Java and that can be a potential
-     * security risk.
+     * Whether to allow Java serialization of a message body with Content-Type
+     * application/x-java-serialized-object: a consumer deserializes such a
+     * request body and can write a Java object as such a response, and the HTTP
+     * producer deserializes such a response body. When not allowed, such a body
+     * that is received is dropped (null). This is turned off by default: if you
+     * enable it, be aware that Java deserializes the data that the other side
+     * sends, which can be a security risk.
      */
     private Boolean allowJavaSerializedObject = false;
     /**
@@ -166,35 +192,44 @@ public class JettyHttpComponentConfiguration12
      */
     private Boolean autowiredEnabled = true;
     /**
-     * This option is used to set the ErrorHandler that Jetty server uses. The
-     * option is a org.eclipse.jetty.server.handler.ErrorHandler type.
+     * A custom Jetty ErrorHandler for the Jetty servers that the component
+     * creates, which writes the error responses that Jetty generates itself
+     * (for example 404 or a timeout). By default Camel uses an ErrorHandler
+     * that sends no exception details and answers 504 Gateway Timeout when the
+     * continuationTimeout expires. The option is a
+     * org.eclipse.jetty.server.handler.ErrorHandler type.
      */
     private ErrorHandler errorHandler;
     /**
-     * Not to be used - use JettyHttpBinding instead. The option is a
-     * org.apache.camel.http.common.HttpBinding type.
+     * Not supported on the jetty component: setting it fails with an
+     * IllegalArgumentException. Set httpBinding on the endpoint instead. The
+     * option is a org.apache.camel.http.common.HttpBinding type.
      */
     private HttpBinding httpBinding;
     /**
-     * Jetty component does not use HttpConfiguration. The option is a
-     * org.apache.camel.http.common.HttpConfiguration type.
+     * Not supported: the jetty component does not use the shared
+     * HttpConfiguration, and setting it fails with an IllegalArgumentException.
+     * The option is a org.apache.camel.http.common.HttpConfiguration type.
      */
     private HttpConfiguration httpConfiguration;
     /**
-     * To use a existing configured org.eclipse.jetty.jmx.MBeanContainer if JMX
-     * is enabled that Jetty uses for registering mbeans. The option is a
+     * A custom Jetty MBeanContainer to register the MBeans of the Jetty servers
+     * with, when enableJmx is enabled. By default the component creates one for
+     * the MBeanServer of the CamelContext. The option is a
      * org.eclipse.jetty.jmx.MBeanContainer type.
      */
     private MBeanContainer mbContainer;
     /**
-     * To configure Jetty request logging. The option is a
+     * A Jetty RequestLog (for example a CustomRequestLog) that logs the
+     * requests of the Jetty servers that the component creates. The option is a
      * org.eclipse.jetty.server.RequestLog type.
      */
     private RequestLog requestLog;
     /**
-     * To use a custom SecureRequestCustomizer. The option is a
-     * org.eclipse.jetty.server.SecureRequestCustomizer type. The option is a
-     * org.eclipse.jetty.server.SecureRequestCustomizer type.
+     * A custom Jetty SecureRequestCustomizer for the TLS connectors that the
+     * component creates, for example to configure the SNI host check or HSTS.
+     * By default a SecureRequestCustomizer with the Jetty defaults is used. The
+     * option is a org.eclipse.jetty.server.SecureRequestCustomizer type.
      */
     private SecureRequestCustomizer secureRequestCustomizer;
     /**
@@ -204,11 +239,14 @@ public class JettyHttpComponentConfiguration12
      */
     private HeaderFilterStrategy headerFilterStrategy;
     /**
-     * To use a http proxy to configure the hostname.
+     * The hostname of an HTTP proxy, copied to the endpoints. Note that the
+     * jetty endpoints only consume, so they do not use a proxy.
      */
     private String proxyHost;
     /**
-     * To use a http proxy to configure the port number.
+     * The port number of an HTTP proxy, copied to the endpoints together with
+     * proxyHost. Note that the jetty endpoints only consume, so they do not use
+     * a proxy.
      */
     private Integer proxyPort;
     /**
@@ -216,53 +254,69 @@ public class JettyHttpComponentConfiguration12
      * deserializing Java objects from requests or responses with Content-Type
      * application/x-java-serialized-object (only used when
      * allowJavaSerializedObject or transferException is enabled). When not set,
-     * the JVM-wide jdk.serialFilter is used if present; otherwise a
-     * conservative default filter denying java.net.* and otherwise allowing
-     * java.*, javax.* and org.apache.camel.* packages is applied.
+     * the JVM-wide jdk.serialFilter is used if present; otherwise a default
+     * filter is applied that rejects java.net.*, allows java.*, javax.* and
+     * org.apache.camel.*, and rejects every other class.
      */
     private String deserializationFilter;
     /**
-     * Specifies the location of the Java keystore file, which contains the
-     * Jetty server's own X.509 certificate in a key entry.
+     * The path or URL of the keystore file (PKCS12 by default) that holds the
+     * X.509 certificate and private key of the Jetty server. Only used for
+     * https endpoints without SSLContextParameters; the JVM system property
+     * org.eclipse.jetty.ssl.keystore takes precedence.
      */
     private String keystore;
     /**
-     * A map which contains general HTTP connector properties. Uses the same
-     * principle as sslSocketConnectorProperties.
+     * Properties for the http connectors that the component creates. Note that
+     * the jetty component does not apply them to the connectors.
      */
     private Map<String, Object> socketConnectorProperties;
     /**
-     * A map which contains per port number specific HTTP connectors. Uses the
-     * same principle as sslSocketConnectors.
+     * A map of port number to a Jetty ServerConnector, used for the http
+     * endpoints on that port instead of a connector that the component creates.
+     * The other connector options (header and buffer sizes, sendServerVersion
+     * and so on) are not applied to such a connector.
      */
     private Map<Integer, ServerConnector> socketConnectors;
     /**
-     * To configure security using SSLContextParameters. The option is a
+     * The SSL/TLS configuration (SSLContextParameters) for the endpoints that
+     * do not set sslContextParameters. When set, the keystore, sslPassword and
+     * sslKeyPassword options are not used. The option is a
      * org.apache.camel.support.jsse.SSLContextParameters type.
      */
     private SSLContextParameters sslContextParameters;
     /**
-     * The key password, which is used to access the certificate's key entry in
-     * the keystore (this is the same password that is supplied to the keystore
-     * command's -keypass option).
+     * The password of the private key entry in the keystore (the -keypass of
+     * keytool), set as the key manager password of the Jetty SslContextFactory.
+     * When not set, Jetty uses the keystore password (sslPassword). Only used
+     * for https endpoints without SSLContextParameters; the JVM system property
+     * org.eclipse.jetty.ssl.keypassword takes precedence.
      */
     private String sslKeyPassword;
     /**
-     * The ssl password, which is required to access the keystore file (this is
-     * the same password that is supplied to the keystore command's -storepass
-     * option).
+     * The password of the keystore file (the -storepass of keytool), set as the
+     * keystore password of the Jetty SslContextFactory. Only used for https
+     * endpoints without SSLContextParameters; the JVM system property
+     * org.eclipse.jetty.ssl.password takes precedence.
      */
     private String sslPassword;
     /**
-     * A map which contains general SSL connector properties.
+     * Properties to set on the Jetty SslContextFactory.Server of the https
+     * connectors that the component creates, for example needClientAuth or
+     * excludeProtocols. A property that does not exist fails the creation of
+     * the connector.
      */
     private Map<String, Object> sslSocketConnectorProperties;
     /**
-     * A map which contains per port number specific SSL connectors.
+     * A map of port number to a Jetty ServerConnector, used for the https
+     * endpoints on that port instead of a connector that the component creates.
+     * The other connector options (TLS, header and buffer sizes,
+     * sendServerVersion and so on) are not applied to such a connector.
      */
     private Map<Integer, ServerConnector> sslSocketConnectors;
     /**
-     * Enable usage of global SSL context parameters
+     * Whether to use the global SSLContextParameters of the CamelContext, when
+     * neither the endpoint nor the component sets sslContextParameters.
      */
     private Boolean useGlobalSslContextParameters = false;
 

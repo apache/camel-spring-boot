@@ -38,18 +38,25 @@ public class IgniteCacheComponentConfiguration
      */
     private Boolean enabled;
     /**
-     * The resource from where to load the configuration. It can be a: URL,
-     * String or InputStream type. The option is a java.lang.Object type.
+     * A Spring XML configuration of Ignite to start a new Ignite node with
+     * (Ignition.start): a URL, an InputStream, or a String with the path or URL
+     * of the file. It takes precedence over igniteConfiguration, and is ignored
+     * when ignite is set. The component stops the node when it stops. The
+     * option is a java.lang.Object type.
      */
     private Object configurationResource;
     /**
-     * To use an existing Ignite instance. The option is a
+     * An existing Ignite instance to use, instead of starting a new Ignite
+     * node. The component neither starts nor stops it, and ignores
+     * configurationResource and igniteConfiguration. The option is a
      * org.apache.ignite.Ignite type.
      */
     private Ignite ignite;
     /**
-     * Allows the user to set a programmatic ignite configuration. The option is
-     * a org.apache.ignite.configuration.IgniteConfiguration type.
+     * An IgniteConfiguration to start a new Ignite node with (Ignition.start),
+     * used when neither ignite nor configurationResource is set. The component
+     * stops the node when it stops. The option is a
+     * org.apache.ignite.configuration.IgniteConfiguration type.
      */
     private IgniteConfiguration igniteConfiguration;
     /**

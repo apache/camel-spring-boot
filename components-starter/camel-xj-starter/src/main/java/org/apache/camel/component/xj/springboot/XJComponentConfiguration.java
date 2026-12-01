@@ -40,18 +40,19 @@ public class XJComponentConfiguration
      */
     private Boolean enabled;
     /**
-     * Whether to allow to use resource template from header or not (default
-     * false). Enabling this allows to specify dynamic templates via message
-     * header. However this can be seen as a potential security vulnerability if
-     * the header is coming from a malicious user, so use this with care.
+     * Whether a message can replace the stylesheet of the endpoint with the
+     * CamelXsltResourceUri header (the URI of another stylesheet) or the
+     * CamelXsltStylesheet header (the stylesheet itself, compiled for each
+     * message). Enable it only when these headers are set by the route, not
+     * taken from incoming messages.
      */
     private Boolean allowTemplateFromHeader = false;
     /**
-     * Cache for the resource content (the stylesheet file) when it is loaded.
-     * If set to false Camel will reload the stylesheet file on each message
-     * processing. This is good for development. A cached stylesheet can be
-     * forced to reload at runtime via JMX using the clearCachedStylesheet
-     * operation.
+     * Whether the endpoints load and compile their stylesheet once, at startup,
+     * and reuse it for every message. When false, the stylesheet is loaded and
+     * compiled again for each message, which picks up changes during
+     * development. A cached stylesheet can be reloaded at runtime with the JMX
+     * operation clearCachedStylesheet.
      */
     private Boolean contentCache = true;
     /**
@@ -75,61 +76,77 @@ public class XJComponentConfiguration
      */
     private Boolean autowiredEnabled = true;
     /**
-     * To use a custom Saxon configuration. It is shared by all the endpoints of
-     * this component that do not set their own. The secureProcessing option is
-     * applied to this configuration, which Saxon uses by reference, so
-     * endpoints that share the same configuration must use the same
-     * secureProcessing value. The option is a net.sf.saxon.Configuration type.
+     * A custom Saxon configuration (net.sf.saxon.Configuration) for the
+     * endpoints of this component that do not set their own. The
+     * secureProcessing option is applied to this configuration, which Saxon
+     * uses by reference, so endpoints that share the same configuration must
+     * use the same secureProcessing value. The option is a
+     * net.sf.saxon.Configuration type.
      */
     private Configuration saxonConfiguration;
     /**
-     * To set custom Saxon configuration properties
+     * Saxon configuration properties to set on the Saxon configuration of each
+     * endpoint, as feature names (the URIs of net.sf.saxon.lib.Feature, such as
+     * http://saxon.sf.net/feature/allow-external-functions) mapped to their
+     * values. They are applied after secureProcessing and can override it.
      */
     private Map<String, Object> saxonConfigurationProperties;
     /**
-     * Allows you to use a custom net.sf.saxon.lib.ExtensionFunctionDefinition.
-     * You would need to add camel-saxon to the classpath. The function is
-     * looked up in the registry, where you can use commas to separate multiple
-     * values to lookup.
+     * Saxon integrated extension functions
+     * (net.sf.saxon.lib.ExtensionFunctionDefinition) to register on the Saxon
+     * configuration of each endpoint, so that the stylesheets can call them.
+     * Refer to the beans in the registry by name, separated by commas.
      */
     private String saxonExtensionFunctions;
     /**
-     * To use a custom XSLT transformer factory, specified as a FQN class name
+     * The fully qualified class name of the
+     * javax.xml.transform.TransformerFactory implementation to compile the
+     * stylesheets with, for the endpoints that do not set their own.
      */
     private String transformerFactoryClass;
     /**
-     * A configuration strategy to apply on freshly created instances of
-     * TransformerFactory. The option is a
+     * A strategy that configures the javax.xml.transform.TransformerFactory,
+     * for example its features or attributes, before the stylesheet is compiled
+     * with it. Used by the endpoints that do not set their own. The option is a
      * org.apache.camel.component.xslt.TransformerFactoryConfigurationStrategy
      * type.
      */
     private TransformerFactoryConfigurationStrategy transformerFactoryConfigurationStrategy;
     /**
-     * To use a custom UriResolver. Should not be used together with the option
-     * 'uriResolverFactory'. The option is a javax.xml.transform.URIResolver
-     * type.
+     * A custom javax.xml.transform.URIResolver for the endpoints of this
+     * component that do not set their own: it loads the stylesheet, its
+     * xsl:include and xsl:import references, and the documents of the
+     * document() function. When set, uriResolverFactory is not used. The option
+     * is a javax.xml.transform.URIResolver type.
      */
     private URIResolver uriResolver;
     /**
-     * To use a custom UriResolver which depends on a dynamic endpoint resource
-     * URI. Should not be used together with the option 'uriResolver'. The
-     * option is a org.apache.camel.component.xslt.XsltUriResolverFactory type.
+     * A custom factory (org.apache.camel.component.xslt.XsltUriResolverFactory)
+     * that creates the javax.xml.transform.URIResolver of each endpoint from
+     * the resource URI of the endpoint, for example to resolve references
+     * relative to the stylesheet. Not used when uriResolver is set. The option
+     * is a org.apache.camel.component.xslt.XsltUriResolverFactory type.
      */
     private XsltUriResolverFactory uriResolverFactory;
     /**
-     * Limits the total number of XPath operators in an XSL Stylesheet. The
-     * default (from JDK) is 10000. The limit is set per TransformerFactory
-     * instance used by each endpoint, not as a JVM-global system property.
+     * The maximum total number of XPath operators in a stylesheet, set as the
+     * jdk.xml.xpathTotalOpLimit attribute on the TransformerFactory of each
+     * endpoint that does not set its own; a stylesheet that exceeds it fails to
+     * compile. 0 or less keeps the setting of the JDK, 10000 by default. A
+     * TransformerFactory that does not support this attribute, such as the one
+     * of Saxon, ignores it.
      */
     private Integer xpathTotalOpLimit = 10000;
     /**
-     * Feature for XML secure processing (see javax.xml.XMLConstants). This is
-     * enabled by default. However, when using Saxon Professional you may need
-     * to turn this off to allow Saxon to be able to use Java extension
-     * functions. Note that turning it off also restores the previous,
-     * unrestricted parsing of a Source message body that is still to be parsed,
-     * so only do so for trusted input. With a saxonConfiguration, the feature
-     * is set on that configuration, so endpoints that share the same
+     * Whether to enable XML secure processing
+     * (javax.xml.XMLConstants.FEATURE_SECURE_PROCESSING) on the Saxon
+     * TransformerFactory of each endpoint, and to parse an input that is still
+     * to be parsed without access to external resources. With secure
+     * processing, Saxon does not allow xsl:result-document and calls of Java
+     * methods from the stylesheet (the reflexive extension functions of
+     * Saxon-PE and Saxon-EE); the integrated extension functions of
+     * saxonExtensionFunctions remain available. With a saxonConfiguration, the
+     * feature is set on that configuration, so endpoints that share the same
      * configuration must use the same secureProcessing value.
      */
     private Boolean secureProcessing = true;
