@@ -55,6 +55,11 @@ public class HashicorpVaultComponentConfiguration
      * etc.
      */
     private Boolean autowiredEnabled = true;
+    /**
+     * Enable usage of global SSL context parameters, for an endpoint that sets
+     * neither sslContextParameters nor trustStore and keyStore.
+     */
+    private Boolean useGlobalSslContextParameters = false;
 
     public Boolean getLazyStartProducer() {
         return lazyStartProducer;
@@ -70,5 +75,14 @@ public class HashicorpVaultComponentConfiguration
 
     public void setAutowiredEnabled(Boolean autowiredEnabled) {
         this.autowiredEnabled = autowiredEnabled;
+    }
+
+    public Boolean getUseGlobalSslContextParameters() {
+        return useGlobalSslContextParameters;
+    }
+
+    public void setUseGlobalSslContextParameters(
+            Boolean useGlobalSslContextParameters) {
+        this.useGlobalSslContextParameters = useGlobalSslContextParameters;
     }
 }

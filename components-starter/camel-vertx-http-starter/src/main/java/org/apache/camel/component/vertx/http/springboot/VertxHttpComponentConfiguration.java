@@ -54,15 +54,18 @@ public class VertxHttpComponentConfiguration
      */
     private Boolean lazyStartProducer = false;
     /**
-     * Whether the response body should be byte[] or as
-     * io.vertx.core.buffer.Buffer
+     * Whether to set the response body as a byte[]. When false, the body is the
+     * io.vertx.core.buffer.Buffer of Vert.x. Used as the default of the
+     * endpoints.
      */
     private Boolean responsePayloadAsByteArray = true;
     /**
-     * Whether to allow java serialization when a request has the Content-Type
-     * application/x-java-serialized-object This is disabled by default. If you
-     * enable this, be aware that Java will deserialize the incoming data from
-     * the request. This can be a potential security risk.
+     * Whether to allow Java serialization with the content type
+     * application/x-java-serialized-object: a request body with this content
+     * type is sent as a serialized Java object, and a response with this
+     * content type is deserialized into a Java object. This is disabled by
+     * default. If you enable this, be aware that Java will deserialize the data
+     * of the response, which can be a security risk.
      */
     private Boolean allowJavaSerializedObject = false;
     /**
@@ -77,27 +80,33 @@ public class VertxHttpComponentConfiguration
     /**
      * The tracing policy used by the HTTP client when integrating with
      * observability frameworks such as OpenTelemetry. If not specified the HTTP
-     * client applies a default tracing policy of PROPAGATE.
+     * client applies a default tracing policy of PROPAGATE. Used by the
+     * endpoints that do not set it. Not applied when webClientOptions is set.
      */
     private TracingPolicy tracingPolicy;
     /**
-     * To use an existing vertx instead of creating a new instance. The option
-     * is a io.vertx.core.Vertx type.
+     * To use an existing Vert.x instance. When not set, the single Vertx in the
+     * registry is used, otherwise the component creates its own instance and
+     * closes it when it stops. The option is a io.vertx.core.Vertx type.
      */
     private Vertx vertx;
     /**
-     * A custom VertxHttpBinding which can control how to bind between Vert.x
-     * and Camel. The option is a
+     * A custom VertxHttpBinding that controls how the Camel message is turned
+     * into the Vert.x HTTP request, and the HTTP response into the Camel
+     * message. Used by the endpoints that do not set it. The option is a
      * org.apache.camel.component.vertx.http.VertxHttpBinding type.
      */
     private VertxHttpBinding vertxHttpBinding;
     /**
-     * To provide a custom set of vertx options for configuring vertx. The
-     * option is a io.vertx.core.VertxOptions type.
+     * The options of the Vert.x instance that the component creates, when it
+     * does not use an existing one. The option is a io.vertx.core.VertxOptions
+     * type.
      */
     private VertxOptions vertxOptions;
     /**
-     * To provide a custom set of options for configuring vertx web client. The
+     * Custom options of the Vert.x WebClient, used by the endpoints that do not
+     * set them. When set, the connectTimeout, useCompression, tracingPolicy and
+     * proxy options are not applied: set them on these options instead. The
      * option is a io.vertx.ext.web.client.WebClientOptions type.
      */
     private WebClientOptions webClientOptions;
@@ -108,35 +117,41 @@ public class VertxHttpComponentConfiguration
      */
     private HeaderFilterStrategy headerFilterStrategy;
     /**
-     * The proxy server host address
+     * The host name of the proxy server. Used by the endpoints that do not set
+     * it. The proxy options are not applied when webClientOptions is set.
      */
     private String proxyHost;
     /**
-     * The proxy server password if authentication is required
+     * The proxy server password if authentication is required.
      */
     private String proxyPassword;
     /**
-     * The proxy server port
+     * The port of the proxy server. Used by the endpoints that do not set it.
+     * Vert.x uses 3128 when a proxy is configured without a port.
      */
     private Integer proxyPort;
     /**
-     * The proxy server type
+     * The type of the proxy server. Used by the endpoints that do not set it.
+     * Vert.x uses HTTP when not set.
      */
     private ProxyType proxyType;
     /**
-     * The proxy server username if authentication is required
+     * The proxy server username if authentication is required.
      */
     private String proxyUsername;
     /**
-     * The password to use for basic authentication
+     * The password to use for basic authentication. Used by the endpoints that
+     * do not set it.
      */
     private String basicAuthPassword;
     /**
-     * The user name to use for basic authentication
+     * The user name to use for basic authentication. Used by the endpoints that
+     * do not set it.
      */
     private String basicAuthUsername;
     /**
-     * The bearer token to use for bearer token authentication
+     * The bearer token to use for bearer token authentication. Used by the
+     * endpoints that do not set it.
      */
     private String bearerToken;
     /**
@@ -145,7 +160,7 @@ public class VertxHttpComponentConfiguration
      */
     private SSLContextParameters sslContextParameters;
     /**
-     * Enable usage of global SSL context parameters
+     * Enable usage of global SSL context parameters.
      */
     private Boolean useGlobalSslContextParameters = false;
 

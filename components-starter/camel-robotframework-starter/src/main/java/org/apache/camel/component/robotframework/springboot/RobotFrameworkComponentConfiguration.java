@@ -19,6 +19,7 @@ package org.apache.camel.component.robotframework.springboot;
 import org.apache.camel.component.robotframework.RobotFrameworkCamelConfiguration;
 import org.apache.camel.spring.boot.ComponentConfigurationPropertiesCommon;
 import org.springframework.boot.context.properties.ConfigurationProperties;
+import org.springframework.boot.context.properties.DeprecatedConfigurationProperty;
 
 /**
  * Run Robot Framework test suites, passing the message body, headers and
@@ -142,18 +143,18 @@ public class RobotFrameworkComponentConfiguration
      */
     private String metadata;
     /**
-     * Passed as the robot --monitorcolors option, which the Robot Framework
-     * version of this component (4.1.2) does not have (it is now
-     * --consolecolors): setting it makes the run fail with return code 252.
+     * ANSI color use in the console output (the robot --consolecolors option):
+     * auto (the default, colors on Unix and when output is redirected to a
+     * terminal, but not on Windows), on (always on Unix), ansi (like on but
+     * with ANSI codes on Windows too), or off (never).
      */
     private String monitorColors;
     /**
-     * Passed as the robot --monitorwidth option, which the Robot Framework
-     * version of this component (4.1.2) does not have (it is now
-     * --consolewidth): setting it makes the run fail with return code 252. Not
-     * passed unless set.
+     * Deprecated: the robot --monitorwidth option was removed in Robot
+     * Framework 3.0. This option is ignored.
      */
-    private String monitorWidth = "78";
+    @Deprecated
+    private String monitorWidth;
     /**
      * The name of the top-level test suite (the robot --name option). By
      * default Robot Framework derives it from the name of the test suite file
@@ -222,11 +223,11 @@ public class RobotFrameworkComponentConfiguration
      */
     private String runFailed;
     /**
-     * Passed as the robot --runmode option, which the Robot Framework version
-     * of this component (4.1.2) no longer has: setting it makes the run fail
-     * with return code 252. Use dryrun, exitOnFailure, skipTeardownOnExit and
-     * randomize instead.
+     * Deprecated: the robot --runmode option was removed in Robot Framework
+     * 2.8. Use dryrun, exitOnFailure, skipTeardownOnExit and randomize instead.
+     * This option is ignored.
      */
+    @Deprecated
     private String runMode;
     /**
      * Whether to skip the teardowns when the test execution is stopped
@@ -235,10 +236,10 @@ public class RobotFrameworkComponentConfiguration
      */
     private Boolean skipTeardownOnExit = false;
     /**
-     * Passed as the robot --splitoutputs option, which the Robot Framework
-     * version of this component (4.1.2) does not have: setting it makes the run
-     * fail with return code 252.
+     * Deprecated: the robot --splitoutputs option was removed in Robot
+     * Framework 3.0. This option is ignored.
      */
+    @Deprecated
     private String splitOutputs;
     /**
      * Selects the test suites to run by name (the robot --suite option). The
@@ -253,10 +254,10 @@ public class RobotFrameworkComponentConfiguration
      */
     private String suiteStatLevel;
     /**
-     * Passed as the robot --summarytitle option, which the Robot Framework
-     * version of this component (4.1.2) does not have: setting it makes the run
-     * fail with return code 252.
+     * Deprecated: the robot --summarytitle option was removed in Robot
+     * Framework 3.0. This option is ignored.
      */
+    @Deprecated
     private String summaryTitle;
     /**
      * Adds documentation to the tags matching a pattern, in the format
@@ -307,17 +308,18 @@ public class RobotFrameworkComponentConfiguration
      */
     private String variableFiles;
     /**
-     * Variables in the format name:value, which Robot Framework would get with
-     * the robot --variable option. Separate several variables with comma. Note
-     * that the component does not pass this option to Robot Framework: only the
-     * variables created from the message are passed.
+     * Variables in the format name:value to pass to Robot Framework (the robot
+     * --variable option). Separate several variables with comma. When a
+     * variable is also set by the exchange message (body, headers or exchange
+     * variables), the message value takes precedence over the endpoint variable
+     * on the same name.
      */
     private String variables;
     /**
-     * Passed as the robot --warnonskippedfiles option, which the Robot
-     * Framework version of this component (4.1.2) does not have: enabling it
-     * makes the run fail with return code 252.
+     * Deprecated: the robot --warnonskippedfiles option was removed in Robot
+     * Framework 3.0. This option is ignored.
      */
+    @Deprecated
     private Boolean warnOnSkippedFiles = false;
     /**
      * The path of the xUnit compatible XML result file (the robot --xunit
@@ -511,10 +513,13 @@ public class RobotFrameworkComponentConfiguration
         this.monitorColors = monitorColors;
     }
 
+    @Deprecated
+    @DeprecatedConfigurationProperty
     public String getMonitorWidth() {
         return monitorWidth;
     }
 
+    @Deprecated
     public void setMonitorWidth(String monitorWidth) {
         this.monitorWidth = monitorWidth;
     }
@@ -607,10 +612,13 @@ public class RobotFrameworkComponentConfiguration
         this.runFailed = runFailed;
     }
 
+    @Deprecated
+    @DeprecatedConfigurationProperty
     public String getRunMode() {
         return runMode;
     }
 
+    @Deprecated
     public void setRunMode(String runMode) {
         this.runMode = runMode;
     }
@@ -623,10 +631,13 @@ public class RobotFrameworkComponentConfiguration
         this.skipTeardownOnExit = skipTeardownOnExit;
     }
 
+    @Deprecated
+    @DeprecatedConfigurationProperty
     public String getSplitOutputs() {
         return splitOutputs;
     }
 
+    @Deprecated
     public void setSplitOutputs(String splitOutputs) {
         this.splitOutputs = splitOutputs;
     }
@@ -647,10 +658,13 @@ public class RobotFrameworkComponentConfiguration
         this.suiteStatLevel = suiteStatLevel;
     }
 
+    @Deprecated
+    @DeprecatedConfigurationProperty
     public String getSummaryTitle() {
         return summaryTitle;
     }
 
+    @Deprecated
     public void setSummaryTitle(String summaryTitle) {
         this.summaryTitle = summaryTitle;
     }
@@ -727,10 +741,13 @@ public class RobotFrameworkComponentConfiguration
         this.variables = variables;
     }
 
+    @Deprecated
+    @DeprecatedConfigurationProperty
     public Boolean getWarnOnSkippedFiles() {
         return warnOnSkippedFiles;
     }
 
+    @Deprecated
     public void setWarnOnSkippedFiles(Boolean warnOnSkippedFiles) {
         this.warnOnSkippedFiles = warnOnSkippedFiles;
     }

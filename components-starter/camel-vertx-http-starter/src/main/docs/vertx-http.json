@@ -16,7 +16,7 @@
     {
       "name": "camel.component.vertx-http.allow-java-serialized-object",
       "type": "java.lang.Boolean",
-      "description": "Whether to allow java serialization when a request has the Content-Type application\/x-java-serialized-object This is disabled by default. If you enable this, be aware that Java will deserialize the incoming data from the request. This can be a potential security risk.",
+      "description": "Whether to allow Java serialization with the content type application\/x-java-serialized-object: a request body with this content type is sent as a serialized Java object, and a response with this content type is deserialized into a Java object. This is disabled by default. If you enable this, be aware that Java will deserialize the data of the response, which can be a security risk.",
       "sourceType": "org.apache.camel.component.vertx.http.springboot.VertxHttpComponentConfiguration",
       "defaultValue": false
     },
@@ -30,19 +30,19 @@
     {
       "name": "camel.component.vertx-http.basic-auth-password",
       "type": "java.lang.String",
-      "description": "The password to use for basic authentication",
+      "description": "The password to use for basic authentication. Used by the endpoints that do not set it.",
       "sourceType": "org.apache.camel.component.vertx.http.springboot.VertxHttpComponentConfiguration"
     },
     {
       "name": "camel.component.vertx-http.basic-auth-username",
       "type": "java.lang.String",
-      "description": "The user name to use for basic authentication",
+      "description": "The user name to use for basic authentication. Used by the endpoints that do not set it.",
       "sourceType": "org.apache.camel.component.vertx.http.springboot.VertxHttpComponentConfiguration"
     },
     {
       "name": "camel.component.vertx-http.bearer-token",
       "type": "java.lang.String",
-      "description": "The bearer token to use for bearer token authentication",
+      "description": "The bearer token to use for bearer token authentication. Used by the endpoints that do not set it.",
       "sourceType": "org.apache.camel.component.vertx.http.springboot.VertxHttpComponentConfiguration"
     },
     {
@@ -72,37 +72,37 @@
     {
       "name": "camel.component.vertx-http.proxy-host",
       "type": "java.lang.String",
-      "description": "The proxy server host address",
+      "description": "The host name of the proxy server. Used by the endpoints that do not set it. The proxy options are not applied when webClientOptions is set.",
       "sourceType": "org.apache.camel.component.vertx.http.springboot.VertxHttpComponentConfiguration"
     },
     {
       "name": "camel.component.vertx-http.proxy-password",
       "type": "java.lang.String",
-      "description": "The proxy server password if authentication is required",
+      "description": "The proxy server password if authentication is required.",
       "sourceType": "org.apache.camel.component.vertx.http.springboot.VertxHttpComponentConfiguration"
     },
     {
       "name": "camel.component.vertx-http.proxy-port",
       "type": "java.lang.Integer",
-      "description": "The proxy server port",
+      "description": "The port of the proxy server. Used by the endpoints that do not set it. Vert.x uses 3128 when a proxy is configured without a port.",
       "sourceType": "org.apache.camel.component.vertx.http.springboot.VertxHttpComponentConfiguration"
     },
     {
       "name": "camel.component.vertx-http.proxy-type",
       "type": "io.vertx.core.net.ProxyType",
-      "description": "The proxy server type",
+      "description": "The type of the proxy server. Used by the endpoints that do not set it. Vert.x uses HTTP when not set.",
       "sourceType": "org.apache.camel.component.vertx.http.springboot.VertxHttpComponentConfiguration"
     },
     {
       "name": "camel.component.vertx-http.proxy-username",
       "type": "java.lang.String",
-      "description": "The proxy server username if authentication is required",
+      "description": "The proxy server username if authentication is required.",
       "sourceType": "org.apache.camel.component.vertx.http.springboot.VertxHttpComponentConfiguration"
     },
     {
       "name": "camel.component.vertx-http.response-payload-as-byte-array",
       "type": "java.lang.Boolean",
-      "description": "Whether the response body should be byte[] or as io.vertx.core.buffer.Buffer",
+      "description": "Whether to set the response body as a byte[]. When false, the body is the io.vertx.core.buffer.Buffer of Vert.x. Used as the default of the endpoints.",
       "sourceType": "org.apache.camel.component.vertx.http.springboot.VertxHttpComponentConfiguration",
       "defaultValue": true
     },
@@ -115,38 +115,38 @@
     {
       "name": "camel.component.vertx-http.tracing-policy",
       "type": "io.vertx.core.tracing.TracingPolicy",
-      "description": "The tracing policy used by the HTTP client when integrating with observability frameworks such as OpenTelemetry. If not specified the HTTP client applies a default tracing policy of PROPAGATE.",
+      "description": "The tracing policy used by the HTTP client when integrating with observability frameworks such as OpenTelemetry. If not specified the HTTP client applies a default tracing policy of PROPAGATE. Used by the endpoints that do not set it. Not applied when webClientOptions is set.",
       "sourceType": "org.apache.camel.component.vertx.http.springboot.VertxHttpComponentConfiguration"
     },
     {
       "name": "camel.component.vertx-http.use-global-ssl-context-parameters",
       "type": "java.lang.Boolean",
-      "description": "Enable usage of global SSL context parameters",
+      "description": "Enable usage of global SSL context parameters.",
       "sourceType": "org.apache.camel.component.vertx.http.springboot.VertxHttpComponentConfiguration",
       "defaultValue": false
     },
     {
       "name": "camel.component.vertx-http.vertx",
       "type": "io.vertx.core.Vertx",
-      "description": "To use an existing vertx instead of creating a new instance. The option is a io.vertx.core.Vertx type.",
+      "description": "To use an existing Vert.x instance. When not set, the single Vertx in the registry is used, otherwise the component creates its own instance and closes it when it stops. The option is a io.vertx.core.Vertx type.",
       "sourceType": "org.apache.camel.component.vertx.http.springboot.VertxHttpComponentConfiguration"
     },
     {
       "name": "camel.component.vertx-http.vertx-http-binding",
       "type": "org.apache.camel.component.vertx.http.VertxHttpBinding",
-      "description": "A custom VertxHttpBinding which can control how to bind between Vert.x and Camel. The option is a org.apache.camel.component.vertx.http.VertxHttpBinding type.",
+      "description": "A custom VertxHttpBinding that controls how the Camel message is turned into the Vert.x HTTP request, and the HTTP response into the Camel message. Used by the endpoints that do not set it. The option is a org.apache.camel.component.vertx.http.VertxHttpBinding type.",
       "sourceType": "org.apache.camel.component.vertx.http.springboot.VertxHttpComponentConfiguration"
     },
     {
       "name": "camel.component.vertx-http.vertx-options",
       "type": "io.vertx.core.VertxOptions",
-      "description": "To provide a custom set of vertx options for configuring vertx. The option is a io.vertx.core.VertxOptions type.",
+      "description": "The options of the Vert.x instance that the component creates, when it does not use an existing one. The option is a io.vertx.core.VertxOptions type.",
       "sourceType": "org.apache.camel.component.vertx.http.springboot.VertxHttpComponentConfiguration"
     },
     {
       "name": "camel.component.vertx-http.web-client-options",
       "type": "io.vertx.ext.web.client.WebClientOptions",
-      "description": "To provide a custom set of options for configuring vertx web client. The option is a io.vertx.ext.web.client.WebClientOptions type.",
+      "description": "Custom options of the Vert.x WebClient, used by the endpoints that do not set them. When set, the connectTimeout, useCompression, tracingPolicy and proxy options are not applied: set them on these options instead. The option is a io.vertx.ext.web.client.WebClientOptions type.",
       "sourceType": "org.apache.camel.component.vertx.http.springboot.VertxHttpComponentConfiguration"
     }
   ],

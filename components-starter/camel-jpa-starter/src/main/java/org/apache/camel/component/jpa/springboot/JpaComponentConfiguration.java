@@ -44,27 +44,32 @@ public class JpaComponentConfiguration
      */
     private Map<String, Class<Object>> aliases;
     /**
-     * To use the EntityManagerFactory. This is strongly recommended to
-     * configure. The option is a jakarta.persistence.EntityManagerFactory type.
+     * The EntityManagerFactory that the endpoints use. If not set, each
+     * endpoint creates its own EntityManagerFactory from its persistenceUnit,
+     * so configuring one is strongly recommended. The option is a
+     * jakarta.persistence.EntityManagerFactory type.
      */
     private EntityManagerFactory entityManagerFactory;
     /**
-     * The camel-jpa component will join transaction by default. You can use
-     * this option to turn this off, for example if you use LOCAL_RESOURCE and
-     * join transaction doesn't work with your JPA provider. This option can
-     * also be set globally on the JpaComponent, instead of having to set it on
-     * all endpoints.
+     * Whether the EntityManager joins the current transaction
+     * (EntityManager.joinTransaction()) before each operation. Turn it off if
+     * this does not work with your JPA provider, for example with a
+     * RESOURCE_LOCAL persistence unit. This sets the default of all endpoints.
      */
     private Boolean joinTransaction = true;
     /**
-     * Whether to use Spring's SharedEntityManager for the consumer/producer.
-     * Note in most cases joinTransaction should be set to false as this is not
-     * an EXTENDED EntityManager.
+     * Whether to use a Spring shared EntityManager
+     * (SharedEntityManagerCreator), which uses the EntityManager of the current
+     * Spring-managed transaction, instead of creating an EntityManager. In most
+     * cases set joinTransaction to false with it, as it is not an EXTENDED
+     * EntityManager.
      */
     private Boolean sharedEntityManager = false;
     /**
-     * To use the TransactionStrategy for running the operations in a
-     * transaction. The option is a
+     * The TransactionStrategy that runs the operations in a transaction. If not
+     * set, the single TransactionStrategy in the registry is used (when
+     * autowiring is enabled), otherwise a Spring based
+     * DefaultTransactionStrategy. The option is a
      * org.apache.camel.component.jpa.TransactionStrategy type.
      */
     private TransactionStrategy transactionStrategy;

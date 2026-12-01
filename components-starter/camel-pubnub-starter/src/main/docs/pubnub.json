@@ -30,7 +30,7 @@
     {
       "name": "camel.component.pubnub.configuration",
       "type": "org.apache.camel.component.pubnub.PubNubConfiguration",
-      "description": "The component configurations. The option is a org.apache.camel.component.pubnub.PubNubConfiguration type.",
+      "description": "The shared configuration that the endpoints of this component start from. The option is a org.apache.camel.component.pubnub.PubNubConfiguration type.",
       "sourceType": "org.apache.camel.component.pubnub.springboot.PubNubComponentConfiguration"
     },
     {
@@ -54,51 +54,51 @@
     {
       "name": "camel.component.pubnub.operation",
       "type": "java.lang.String",
-      "description": "The operation to perform. PUBLISH: Default. Send a message to all subscribers of a channel. FIRE: allows the client to send a message to BLOCKS Event Handlers. These messages will go directly to any Event Handlers registered on the channel. HERENOW: Obtain information about the current state of a channel including a list of unique user-ids currently subscribed to the channel and the total occupancy count. GETSTATE: Used to get key\/value pairs specific to a subscriber uuid. State information is supplied as a JSON object of key\/value pairs SETSTATE: Used to set key\/value pairs specific to a subscriber uuid GETHISTORY: Fetches historical messages of a channel.",
+      "description": "The operation to perform. PUBLISH (used when not set) publishes the message body to the channel. FIRE sends the message body only to the PubNub Functions event handlers of the channel: subscribers do not receive it, and it is not stored in the history. HERENOW gets the occupancy of the channel with the user IDs and presence state of its subscribers. GETSTATE gets the presence state of a user on the channel. SETSTATE sets the message body (a JSON object) as the presence state of a user on the channel. GETHISTORY gets up to the 100 most recent messages stored for the channel. The CamelPubNubOperation header overrides this option.",
       "sourceType": "org.apache.camel.component.pubnub.springboot.PubNubComponentConfiguration"
     },
     {
       "name": "camel.component.pubnub.publish-key",
       "type": "java.lang.String",
-      "description": "The publish key obtained from your PubNub account. Required when publishing messages.",
+      "description": "The publish key from your PubNub account. Required for the PUBLISH and FIRE operations.",
       "sourceType": "org.apache.camel.component.pubnub.springboot.PubNubComponentConfiguration"
     },
     {
       "name": "camel.component.pubnub.secret-key",
       "type": "java.lang.String",
-      "description": "The secret key used for message signing.",
+      "description": "The secret key from your PubNub account. When set, the PubNub client signs its requests with it.",
       "sourceType": "org.apache.camel.component.pubnub.springboot.PubNubComponentConfiguration"
     },
     {
       "name": "camel.component.pubnub.secure",
       "type": "java.lang.Boolean",
-      "description": "Use SSL for secure transmission.",
+      "description": "Whether the PubNub client connects to PubNub over HTTPS. When false, it uses HTTP.",
       "sourceType": "org.apache.camel.component.pubnub.springboot.PubNubComponentConfiguration",
       "defaultValue": true
     },
     {
       "name": "camel.component.pubnub.subscribe-key",
       "type": "java.lang.String",
-      "description": "The subscribe key obtained from your PubNub account. Required when subscribing to channels or listening for presence events",
+      "description": "The subscribe key from your PubNub account. Required when the endpoint creates the PubNub client, that is when the pubnub option is not set.",
       "sourceType": "org.apache.camel.component.pubnub.springboot.PubNubComponentConfiguration"
     },
     {
       "name": "camel.component.pubnub.uuid",
       "type": "java.lang.String",
-      "description": "UUID to be used as a device identifier, a default UUID is generated if not passed.",
+      "description": "The user ID (UUID) of the PubNub client that the endpoint creates. No user ID is generated when it is not set. GETSTATE and SETSTATE also use it as the user whose presence state they get or set, unless the CamelPubNubUUID header is set.",
       "sourceType": "org.apache.camel.component.pubnub.springboot.PubNubComponentConfiguration"
     },
     {
       "name": "camel.component.pubnub.with-presence",
       "type": "java.lang.Boolean",
-      "description": "Also subscribe to related presence information",
+      "description": "Whether to also subscribe to the presence events of the channel.",
       "sourceType": "org.apache.camel.component.pubnub.springboot.PubNubComponentConfiguration",
       "defaultValue": false
     },
     {
       "name": "camel.component.pubnub.auth-key",
       "type": "java.lang.String",
-      "description": "If Access Manager is utilized, client will use this authKey in all restricted requests. Default value notice: This setting is deprecated because it relates to deprecated Access Manager (PAM V2) and will be removed in the future. Please, migrate to new Access Manager (PAM V3) https:\/\/www.pubnub.com\/docs\/general\/resources\/migration-guides\/pam-v3-migration",
+      "description": "The auth key that the PubNub client sends with its requests, for the Access Manager (PAM v2). Default value notice: This setting is deprecated because it relates to deprecated Access Manager (PAM V2) and will be removed in the future. Please, migrate to new Access Manager (PAM V3) https:\/\/www.pubnub.com\/docs\/general\/resources\/migration-guides\/pam-v3-migration",
       "sourceType": "org.apache.camel.component.pubnub.springboot.PubNubComponentConfiguration",
       "deprecated": true,
       "deprecation": {}

@@ -151,13 +151,13 @@
     {
       "name": "camel.component.hazelcast-instance.hazelcast-instance",
       "type": "com.hazelcast.core.HazelcastInstance",
-      "description": "The hazelcast instance reference which can be used for hazelcast endpoint. If you don't specify the instance reference, camel use the default hazelcast instance from the camel-hazelcast instance. The option is a com.hazelcast.core.HazelcastInstance type.",
+      "description": "The Hazelcast instance that the endpoints of this component use when they set none of hazelcastInstance, hazelcastInstanceName, hazelcastConfig and hazelcastConfigUri. Without it, Camel starts a Hazelcast instance for each such endpoint, with the configuration that Hazelcast finds itself (a hazelcast.xml file, or hazelcast-client.xml in client mode, or else the Hazelcast defaults), and shuts it down when the component stops. The option is a com.hazelcast.core.HazelcastInstance type.",
       "sourceType": "org.apache.camel.component.hazelcast.instance.springboot.HazelcastInstanceComponentConfiguration"
     },
     {
       "name": "camel.component.hazelcast-instance.hazelcast-mode",
       "type": "java.lang.String",
-      "description": "The hazelcast mode reference which kind of instance should be used. If you don't specify the mode, then the node mode will be the default.",
+      "description": "Whether the endpoints start or look up a Hazelcast member (node) or a Hazelcast client (client): in client mode hazelcastInstanceName names a client, and hazelcastConfigUri and hazelcastConfig give a client configuration. Any value other than node means client.",
       "sourceType": "org.apache.camel.component.hazelcast.instance.springboot.HazelcastInstanceComponentConfiguration",
       "defaultValue": "node"
     },
@@ -189,13 +189,13 @@
     {
       "name": "camel.component.hazelcast-list.hazelcast-instance",
       "type": "com.hazelcast.core.HazelcastInstance",
-      "description": "The hazelcast instance reference which can be used for hazelcast endpoint. If you don't specify the instance reference, camel use the default hazelcast instance from the camel-hazelcast instance. The option is a com.hazelcast.core.HazelcastInstance type.",
+      "description": "The Hazelcast instance that the endpoints of this component use when they set none of hazelcastInstance, hazelcastInstanceName, hazelcastConfig and hazelcastConfigUri. Without it, Camel starts a Hazelcast instance for each such endpoint, with the configuration that Hazelcast finds itself (a hazelcast.xml file, or hazelcast-client.xml in client mode, or else the Hazelcast defaults), and shuts it down when the component stops. The option is a com.hazelcast.core.HazelcastInstance type.",
       "sourceType": "org.apache.camel.component.hazelcast.list.springboot.HazelcastListComponentConfiguration"
     },
     {
       "name": "camel.component.hazelcast-list.hazelcast-mode",
       "type": "java.lang.String",
-      "description": "The hazelcast mode reference which kind of instance should be used. If you don't specify the mode, then the node mode will be the default.",
+      "description": "Whether the endpoints start or look up a Hazelcast member (node) or a Hazelcast client (client): in client mode hazelcastInstanceName names a client, and hazelcastConfigUri and hazelcastConfig give a client configuration. Any value other than node means client.",
       "sourceType": "org.apache.camel.component.hazelcast.list.springboot.HazelcastListComponentConfiguration",
       "defaultValue": "node"
     },
@@ -234,13 +234,13 @@
     {
       "name": "camel.component.hazelcast-map.hazelcast-instance",
       "type": "com.hazelcast.core.HazelcastInstance",
-      "description": "The hazelcast instance reference which can be used for hazelcast endpoint. If you don't specify the instance reference, camel use the default hazelcast instance from the camel-hazelcast instance. The option is a com.hazelcast.core.HazelcastInstance type.",
+      "description": "The Hazelcast instance that the endpoints of this component use when they set none of hazelcastInstance, hazelcastInstanceName, hazelcastConfig and hazelcastConfigUri. Without it, Camel starts a Hazelcast instance for each such endpoint, with the configuration that Hazelcast finds itself (a hazelcast.xml file, or hazelcast-client.xml in client mode, or else the Hazelcast defaults), and shuts it down when the component stops. The option is a com.hazelcast.core.HazelcastInstance type.",
       "sourceType": "org.apache.camel.component.hazelcast.map.springboot.HazelcastMapComponentConfiguration"
     },
     {
       "name": "camel.component.hazelcast-map.hazelcast-mode",
       "type": "java.lang.String",
-      "description": "The hazelcast mode reference which kind of instance should be used. If you don't specify the mode, then the node mode will be the default.",
+      "description": "Whether the endpoints start or look up a Hazelcast member (node) or a Hazelcast client (client): in client mode hazelcastInstanceName names a client, and hazelcastConfigUri and hazelcastConfig give a client configuration. Any value other than node means client.",
       "sourceType": "org.apache.camel.component.hazelcast.map.springboot.HazelcastMapComponentConfiguration",
       "defaultValue": "node"
     },
@@ -279,13 +279,13 @@
     {
       "name": "camel.component.hazelcast-multimap.hazelcast-instance",
       "type": "com.hazelcast.core.HazelcastInstance",
-      "description": "The hazelcast instance reference which can be used for hazelcast endpoint. If you don't specify the instance reference, camel use the default hazelcast instance from the camel-hazelcast instance. The option is a com.hazelcast.core.HazelcastInstance type.",
+      "description": "The Hazelcast instance that the endpoints of this component use when they set none of hazelcastInstance, hazelcastInstanceName, hazelcastConfig and hazelcastConfigUri. Without it, Camel starts a Hazelcast instance for each such endpoint, with the configuration that Hazelcast finds itself (a hazelcast.xml file, or hazelcast-client.xml in client mode, or else the Hazelcast defaults), and shuts it down when the component stops. The option is a com.hazelcast.core.HazelcastInstance type.",
       "sourceType": "org.apache.camel.component.hazelcast.multimap.springboot.HazelcastMultimapComponentConfiguration"
     },
     {
       "name": "camel.component.hazelcast-multimap.hazelcast-mode",
       "type": "java.lang.String",
-      "description": "The hazelcast mode reference which kind of instance should be used. If you don't specify the mode, then the node mode will be the default.",
+      "description": "Whether the endpoints start or look up a Hazelcast member (node) or a Hazelcast client (client): in client mode hazelcastInstanceName names a client, and hazelcastConfigUri and hazelcastConfig give a client configuration. Any value other than node means client.",
       "sourceType": "org.apache.camel.component.hazelcast.multimap.springboot.HazelcastMultimapComponentConfiguration",
       "defaultValue": "node"
     },
@@ -317,13 +317,13 @@
     {
       "name": "camel.component.hazelcast-pncounter.hazelcast-instance",
       "type": "com.hazelcast.core.HazelcastInstance",
-      "description": "The hazelcast instance reference which can be used for hazelcast endpoint. If you don't specify the instance reference, camel use the default hazelcast instance from the camel-hazelcast instance. The option is a com.hazelcast.core.HazelcastInstance type.",
+      "description": "The Hazelcast instance that the endpoints of this component use when they set none of hazelcastInstance, hazelcastInstanceName, hazelcastConfig and hazelcastConfigUri. Without it, Camel starts a Hazelcast instance for each such endpoint, with the configuration that Hazelcast finds itself (a hazelcast.xml file, or hazelcast-client.xml in client mode, or else the Hazelcast defaults), and shuts it down when the component stops. The option is a com.hazelcast.core.HazelcastInstance type.",
       "sourceType": "org.apache.camel.component.hazelcast.pncounter.springboot.HazelcastPNCounterComponentConfiguration"
     },
     {
       "name": "camel.component.hazelcast-pncounter.hazelcast-mode",
       "type": "java.lang.String",
-      "description": "The hazelcast mode reference which kind of instance should be used. If you don't specify the mode, then the node mode will be the default.",
+      "description": "Whether the endpoints start or look up a Hazelcast member (node) or a Hazelcast client (client): in client mode hazelcastInstanceName names a client, and hazelcastConfigUri and hazelcastConfig give a client configuration. Any value other than node means client.",
       "sourceType": "org.apache.camel.component.hazelcast.pncounter.springboot.HazelcastPNCounterComponentConfiguration",
       "defaultValue": "node"
     },
@@ -362,13 +362,13 @@
     {
       "name": "camel.component.hazelcast-queue.hazelcast-instance",
       "type": "com.hazelcast.core.HazelcastInstance",
-      "description": "The hazelcast instance reference which can be used for hazelcast endpoint. If you don't specify the instance reference, camel use the default hazelcast instance from the camel-hazelcast instance. The option is a com.hazelcast.core.HazelcastInstance type.",
+      "description": "The Hazelcast instance that the endpoints of this component use when they set none of hazelcastInstance, hazelcastInstanceName, hazelcastConfig and hazelcastConfigUri. Without it, Camel starts a Hazelcast instance for each such endpoint, with the configuration that Hazelcast finds itself (a hazelcast.xml file, or hazelcast-client.xml in client mode, or else the Hazelcast defaults), and shuts it down when the component stops. The option is a com.hazelcast.core.HazelcastInstance type.",
       "sourceType": "org.apache.camel.component.hazelcast.queue.springboot.HazelcastQueueComponentConfiguration"
     },
     {
       "name": "camel.component.hazelcast-queue.hazelcast-mode",
       "type": "java.lang.String",
-      "description": "The hazelcast mode reference which kind of instance should be used. If you don't specify the mode, then the node mode will be the default.",
+      "description": "Whether the endpoints start or look up a Hazelcast member (node) or a Hazelcast client (client): in client mode hazelcastInstanceName names a client, and hazelcastConfigUri and hazelcastConfig give a client configuration. Any value other than node means client.",
       "sourceType": "org.apache.camel.component.hazelcast.queue.springboot.HazelcastQueueComponentConfiguration",
       "defaultValue": "node"
     },
@@ -407,13 +407,13 @@
     {
       "name": "camel.component.hazelcast-replicatedmap.hazelcast-instance",
       "type": "com.hazelcast.core.HazelcastInstance",
-      "description": "The hazelcast instance reference which can be used for hazelcast endpoint. If you don't specify the instance reference, camel use the default hazelcast instance from the camel-hazelcast instance. The option is a com.hazelcast.core.HazelcastInstance type.",
+      "description": "The Hazelcast instance that the endpoints of this component use when they set none of hazelcastInstance, hazelcastInstanceName, hazelcastConfig and hazelcastConfigUri. Without it, Camel starts a Hazelcast instance for each such endpoint, with the configuration that Hazelcast finds itself (a hazelcast.xml file, or hazelcast-client.xml in client mode, or else the Hazelcast defaults), and shuts it down when the component stops. The option is a com.hazelcast.core.HazelcastInstance type.",
       "sourceType": "org.apache.camel.component.hazelcast.replicatedmap.springboot.HazelcastReplicatedmapComponentConfiguration"
     },
     {
       "name": "camel.component.hazelcast-replicatedmap.hazelcast-mode",
       "type": "java.lang.String",
-      "description": "The hazelcast mode reference which kind of instance should be used. If you don't specify the mode, then the node mode will be the default.",
+      "description": "Whether the endpoints start or look up a Hazelcast member (node) or a Hazelcast client (client): in client mode hazelcastInstanceName names a client, and hazelcastConfigUri and hazelcastConfig give a client configuration. Any value other than node means client.",
       "sourceType": "org.apache.camel.component.hazelcast.replicatedmap.springboot.HazelcastReplicatedmapComponentConfiguration",
       "defaultValue": "node"
     },
@@ -445,13 +445,13 @@
     {
       "name": "camel.component.hazelcast-ringbuffer.hazelcast-instance",
       "type": "com.hazelcast.core.HazelcastInstance",
-      "description": "The hazelcast instance reference which can be used for hazelcast endpoint. If you don't specify the instance reference, camel use the default hazelcast instance from the camel-hazelcast instance. The option is a com.hazelcast.core.HazelcastInstance type.",
+      "description": "The Hazelcast instance that the endpoints of this component use when they set none of hazelcastInstance, hazelcastInstanceName, hazelcastConfig and hazelcastConfigUri. Without it, Camel starts a Hazelcast instance for each such endpoint, with the configuration that Hazelcast finds itself (a hazelcast.xml file, or hazelcast-client.xml in client mode, or else the Hazelcast defaults), and shuts it down when the component stops. The option is a com.hazelcast.core.HazelcastInstance type.",
       "sourceType": "org.apache.camel.component.hazelcast.ringbuffer.springboot.HazelcastRingbufferComponentConfiguration"
     },
     {
       "name": "camel.component.hazelcast-ringbuffer.hazelcast-mode",
       "type": "java.lang.String",
-      "description": "The hazelcast mode reference which kind of instance should be used. If you don't specify the mode, then the node mode will be the default.",
+      "description": "Whether the endpoints start or look up a Hazelcast member (node) or a Hazelcast client (client): in client mode hazelcastInstanceName names a client, and hazelcastConfigUri and hazelcastConfig give a client configuration. Any value other than node means client.",
       "sourceType": "org.apache.camel.component.hazelcast.ringbuffer.springboot.HazelcastRingbufferComponentConfiguration",
       "defaultValue": "node"
     },
@@ -490,13 +490,13 @@
     {
       "name": "camel.component.hazelcast-seda.hazelcast-instance",
       "type": "com.hazelcast.core.HazelcastInstance",
-      "description": "The hazelcast instance reference which can be used for hazelcast endpoint. If you don't specify the instance reference, camel use the default hazelcast instance from the camel-hazelcast instance. The option is a com.hazelcast.core.HazelcastInstance type.",
+      "description": "The Hazelcast instance that the endpoints of this component use when they set none of hazelcastInstance, hazelcastInstanceName, hazelcastConfig and hazelcastConfigUri. Without it, Camel starts a Hazelcast instance for each such endpoint, with the configuration that Hazelcast finds itself (a hazelcast.xml file, or hazelcast-client.xml in client mode, or else the Hazelcast defaults), and shuts it down when the component stops. The option is a com.hazelcast.core.HazelcastInstance type.",
       "sourceType": "org.apache.camel.component.hazelcast.seda.springboot.HazelcastSedaComponentConfiguration"
     },
     {
       "name": "camel.component.hazelcast-seda.hazelcast-mode",
       "type": "java.lang.String",
-      "description": "The hazelcast mode reference which kind of instance should be used. If you don't specify the mode, then the node mode will be the default.",
+      "description": "Whether the endpoints start or look up a Hazelcast member (node) or a Hazelcast client (client): in client mode hazelcastInstanceName names a client, and hazelcastConfigUri and hazelcastConfig give a client configuration. Any value other than node means client.",
       "sourceType": "org.apache.camel.component.hazelcast.seda.springboot.HazelcastSedaComponentConfiguration",
       "defaultValue": "node"
     },
@@ -535,13 +535,13 @@
     {
       "name": "camel.component.hazelcast-set.hazelcast-instance",
       "type": "com.hazelcast.core.HazelcastInstance",
-      "description": "The hazelcast instance reference which can be used for hazelcast endpoint. If you don't specify the instance reference, camel use the default hazelcast instance from the camel-hazelcast instance. The option is a com.hazelcast.core.HazelcastInstance type.",
+      "description": "The Hazelcast instance that the endpoints of this component use when they set none of hazelcastInstance, hazelcastInstanceName, hazelcastConfig and hazelcastConfigUri. Without it, Camel starts a Hazelcast instance for each such endpoint, with the configuration that Hazelcast finds itself (a hazelcast.xml file, or hazelcast-client.xml in client mode, or else the Hazelcast defaults), and shuts it down when the component stops. The option is a com.hazelcast.core.HazelcastInstance type.",
       "sourceType": "org.apache.camel.component.hazelcast.set.springboot.HazelcastSetComponentConfiguration"
     },
     {
       "name": "camel.component.hazelcast-set.hazelcast-mode",
       "type": "java.lang.String",
-      "description": "The hazelcast mode reference which kind of instance should be used. If you don't specify the mode, then the node mode will be the default.",
+      "description": "Whether the endpoints start or look up a Hazelcast member (node) or a Hazelcast client (client): in client mode hazelcastInstanceName names a client, and hazelcastConfigUri and hazelcastConfig give a client configuration. Any value other than node means client.",
       "sourceType": "org.apache.camel.component.hazelcast.set.springboot.HazelcastSetComponentConfiguration",
       "defaultValue": "node"
     },
@@ -580,13 +580,13 @@
     {
       "name": "camel.component.hazelcast-topic.hazelcast-instance",
       "type": "com.hazelcast.core.HazelcastInstance",
-      "description": "The hazelcast instance reference which can be used for hazelcast endpoint. If you don't specify the instance reference, camel use the default hazelcast instance from the camel-hazelcast instance. The option is a com.hazelcast.core.HazelcastInstance type.",
+      "description": "The Hazelcast instance that the endpoints of this component use when they set none of hazelcastInstance, hazelcastInstanceName, hazelcastConfig and hazelcastConfigUri. Without it, Camel starts a Hazelcast instance for each such endpoint, with the configuration that Hazelcast finds itself (a hazelcast.xml file, or hazelcast-client.xml in client mode, or else the Hazelcast defaults), and shuts it down when the component stops. The option is a com.hazelcast.core.HazelcastInstance type.",
       "sourceType": "org.apache.camel.component.hazelcast.topic.springboot.HazelcastTopicComponentConfiguration"
     },
     {
       "name": "camel.component.hazelcast-topic.hazelcast-mode",
       "type": "java.lang.String",
-      "description": "The hazelcast mode reference which kind of instance should be used. If you don't specify the mode, then the node mode will be the default.",
+      "description": "Whether the endpoints start or look up a Hazelcast member (node) or a Hazelcast client (client): in client mode hazelcastInstanceName names a client, and hazelcastConfigUri and hazelcastConfig give a client configuration. Any value other than node means client.",
       "sourceType": "org.apache.camel.component.hazelcast.topic.springboot.HazelcastTopicComponentConfiguration",
       "defaultValue": "node"
     },

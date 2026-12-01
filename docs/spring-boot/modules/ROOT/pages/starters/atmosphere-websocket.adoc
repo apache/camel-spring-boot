@@ -3,7 +3,7 @@
 = Atmosphere Websocket
 :artifactid: camel-atmosphere-websocket-starter
 
-Expose WebSocket endpoints using the Atmosphere framework.
+Receive messages from WebSocket clients that connect to a CamelWebSocketServlet with the Atmosphere framework, and send messages to them.
 
 == What's inside
 

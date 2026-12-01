@@ -46,7 +46,7 @@
     {
       "name": "camel.component.opentelemetry-metrics.meter",
       "type": "io.opentelemetry.api.metrics.Meter",
-      "description": "To use a custom configured Meter. The option is a io.opentelemetry.api.metrics.Meter type.",
+      "description": "The OpenTelemetry Meter that creates the instruments. If not set, the Meter in the registry is used when there is exactly one, otherwise the Meter named camel of GlobalOpenTelemetry, which is a no-op Meter when OpenTelemetry is not set up. The option is a io.opentelemetry.api.metrics.Meter type.",
       "sourceType": "org.apache.camel.opentelemetry.metrics.springboot.OpenTelemetryComponentConfiguration"
     },
     {

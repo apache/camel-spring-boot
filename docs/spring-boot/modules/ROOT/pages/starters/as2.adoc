@@ -3,7 +3,7 @@
 = AS2
 :artifactid: camel-as2-starter
 
-Transfer data securely and reliably using the AS2 protocol (RFC4130).
+Send and receive EDI messages over HTTP with the AS2 protocol (RFC 4130).
 
 == What's inside
 

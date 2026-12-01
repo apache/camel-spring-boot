@@ -23,13 +23,13 @@
     {
       "name": "camel.component.elasticsearch-rest-client.certificate-path",
       "type": "java.lang.String",
-      "description": "Certificate Path",
+      "description": "The CA certificate, in X.509 format, that the client trusts for HTTPS instead of the default trust store of the JVM. It is loaded from the classpath by default, or with the prefix classpath:, file: or http:. sslContextParameters takes precedence.",
       "sourceType": "org.apache.camel.component.elasticsearch.rest.client.springboot.ElasticsearchRestClientComponentConfiguration"
     },
     {
       "name": "camel.component.elasticsearch-rest-client.connection-timeout",
       "type": "java.lang.Integer",
-      "description": "Connection timeout",
+      "description": "The connect timeout in milliseconds: the longest time that the client waits to establish the connection to a node. Zero means no timeout. Not used when the restClient option is set.",
       "sourceType": "org.apache.camel.component.elasticsearch.rest.client.springboot.ElasticsearchRestClientComponentConfiguration",
       "defaultValue": 30000
     },
@@ -41,7 +41,7 @@
     {
       "name": "camel.component.elasticsearch-rest-client.enable-sniffer",
       "type": "java.lang.Boolean",
-      "description": "Enabling Sniffer",
+      "description": "Whether to start the Sniffer of the Elasticsearch REST client, which reads the nodes of the cluster from its Nodes Info API at start and then at the snifferInterval, and updates the nodes that the client sends requests to. Not used when the restClient option is set.",
       "sourceType": "org.apache.camel.component.elasticsearch.rest.client.springboot.ElasticsearchRestClientComponentConfiguration",
       "defaultValue": false
     },
@@ -54,7 +54,7 @@
     {
       "name": "camel.component.elasticsearch-rest-client.host-addresses-list",
       "type": "java.lang.String",
-      "description": "List of host Addresses, multiple hosts can be separated by comma.",
+      "description": "The comma-separated list of the nodes to connect to, each as [scheme:\/\/]host[:port], for example http:\/\/es1:9200,http:\/\/es2:9200. The scheme is http if not set, and the port is the default port of the scheme (80 for http, 443 for https) if not set. Required unless the restClient option is set.",
       "sourceType": "org.apache.camel.component.elasticsearch.rest.client.springboot.ElasticsearchRestClientComponentConfiguration"
     },
     {
@@ -67,40 +67,40 @@
     {
       "name": "camel.component.elasticsearch-rest-client.password",
       "type": "java.lang.String",
-      "description": "Password",
+      "description": "The password for basic authentication. Used only when user is also set.",
       "sourceType": "org.apache.camel.component.elasticsearch.rest.client.springboot.ElasticsearchRestClientComponentConfiguration"
     },
     {
       "name": "camel.component.elasticsearch-rest-client.rest-client",
       "type": "org.elasticsearch.client.RestClient",
-      "description": "Rest Client of type org.elasticsearch.client.RestClient. This is only for advanced usage. The option is a org.elasticsearch.client.RestClient type.",
+      "description": "The org.elasticsearch.client.RestClient to use, instead of a client that the producer creates. When set, hostAddressesList and the timeout, security and sniffer options are not used, and the producer does not close the client when it stops. The option is a org.elasticsearch.client.RestClient type.",
       "sourceType": "org.apache.camel.component.elasticsearch.rest.client.springboot.ElasticsearchRestClientComponentConfiguration"
     },
     {
       "name": "camel.component.elasticsearch-rest-client.sniff-after-failure-delay",
       "type": "java.lang.Integer",
-      "description": "Sniffer after failure delay (in millis)",
+      "description": "The delay in milliseconds of the read of the nodes that the Sniffer schedules after a failed request, when enableSniffer is set. Must be greater than 0. It has no effect at the moment, as the client is created without the listener that reports failed requests to the Sniffer. The Sniffer then reads the nodes only at the snifferInterval.",
       "sourceType": "org.apache.camel.component.elasticsearch.rest.client.springboot.ElasticsearchRestClientComponentConfiguration",
       "defaultValue": 60000
     },
     {
       "name": "camel.component.elasticsearch-rest-client.sniffer-interval",
       "type": "java.lang.Integer",
-      "description": "Sniffer interval (in millis)",
+      "description": "The interval in milliseconds between two reads of the nodes of the cluster, when enableSniffer is set. Must be greater than 0.",
       "sourceType": "org.apache.camel.component.elasticsearch.rest.client.springboot.ElasticsearchRestClientComponentConfiguration",
       "defaultValue": 60000
     },
     {
       "name": "camel.component.elasticsearch-rest-client.socket-timeout",
       "type": "java.lang.Integer",
-      "description": "Socket timeout",
+      "description": "The socket timeout in milliseconds: the longest time that the client waits for data from a node before the request fails. Zero means no timeout. Not used when the restClient option is set.",
       "sourceType": "org.apache.camel.component.elasticsearch.rest.client.springboot.ElasticsearchRestClientComponentConfiguration",
       "defaultValue": 30000
     },
     {
       "name": "camel.component.elasticsearch-rest-client.ssl-context-parameters",
       "type": "org.apache.camel.support.jsse.SSLContextParameters",
-      "description": "To configure security using SSLContextParameters. When configured, this takes precedence over the certificatePath option. The option is a org.apache.camel.support.jsse.SSLContextParameters type.",
+      "description": "To configure security using SSLContextParameters, which sets the protocols, cipher suites, named groups and signature schemes of the HTTPS connection. It takes precedence over certificatePath. The option is a org.apache.camel.support.jsse.SSLContextParameters type.",
       "sourceType": "org.apache.camel.component.elasticsearch.rest.client.springboot.ElasticsearchRestClientComponentConfiguration"
     },
     {
@@ -113,7 +113,7 @@
     {
       "name": "camel.component.elasticsearch-rest-client.user",
       "type": "java.lang.String",
-      "description": "Username",
+      "description": "The user name for basic authentication. Used only when password is also set.",
       "sourceType": "org.apache.camel.component.elasticsearch.rest.client.springboot.ElasticsearchRestClientComponentConfiguration"
     }
   ],

@@ -46,11 +46,13 @@ public class FunctionsComponentConfiguration
      */
     private FunctionsConfiguration configuration;
     /**
-     * Connection timeout in milliseconds for HTTP invocation
+     * The timeout in milliseconds to connect to the function app for
+     * invokeFunction. Must be greater than 0.
      */
     private Integer connectionTimeout = 30000;
     /**
-     * HTTP method for function invocation (GET, POST, PUT, DELETE, etc.)
+     * The HTTP method of the invokeFunction request, such as GET, POST, PUT or
+     * DELETE. GET and DELETE send no body.
      */
     private String httpMethod = "POST";
     /**
@@ -65,27 +67,41 @@ public class FunctionsComponentConfiguration
      */
     private Boolean lazyStartProducer = false;
     /**
-     * Azure region for creating function app (e.g., eastus, westeurope)
+     * The Azure region of the function app that createFunctionApp creates, such
+     * as eastus or westeurope. Required for createFunctionApp.
      */
     private String location;
     /**
-     * The operation to be performed
+     * The operation to perform. invokeFunction calls an HTTP-triggered
+     * function; the other operations manage the function app through Azure
+     * Resource Manager and need subscriptionId and resourceGroup. The
+     * CamelAzureFunctionsOperation header overrides it.
      */
     private FunctionsOperations operation = FunctionsOperations.invokeFunction;
     /**
-     * Read timeout in milliseconds for HTTP invocation
+     * The timeout in milliseconds to wait for the response of the function for
+     * invokeFunction (the request timeout of the Java HTTP client): the
+     * exchange fails with an HttpTimeoutException when it elapses. Must be
+     * greater than 0.
      */
     private Integer readTimeout = 60000;
     /**
-     * Runtime stack (java, node, python, dotnet)
+     * The language runtime of the function app that createFunctionApp creates:
+     * java, node, python or dotnet (case-insensitive), set as the
+     * FUNCTIONS_WORKER_RUNTIME app setting. Another value or no value sets no
+     * FUNCTIONS_WORKER_RUNTIME.
      */
     private String runtime;
     /**
-     * Runtime version
+     * The runtime version of the function app that createFunctionApp creates.
+     * Not used yet: createFunctionApp always sets the Functions runtime version
+     * 4.
      */
     private String runtimeVersion;
     /**
-     * Storage account connection string for function app
+     * The connection string of the storage account of the function app that
+     * createFunctionApp creates, set as the AzureWebJobsStorage app setting.
+     * Required for createFunctionApp.
      */
     private String storageAccountConnectionString;
     /**
@@ -96,7 +112,9 @@ public class FunctionsComponentConfiguration
      */
     private Boolean throwExceptionOnFailure = true;
     /**
-     * An AppServiceManager instance for management operations. The option is a
+     * The AppServiceManager that the management operations use, instead of one
+     * that the component creates from the subscriptionId, tenantId and
+     * credential options. The option is a
      * com.azure.resourcemanager.appservice.AppServiceManager type.
      */
     private AppServiceManager appServiceManager;
@@ -110,40 +128,62 @@ public class FunctionsComponentConfiguration
      */
     private Boolean autowiredEnabled = true;
     /**
-     * Azure AD Client ID for service principal authentication
+     * The client ID of the Microsoft Entra application (service principal) that
+     * the management operations authenticate with. Used only when clientId,
+     * clientSecret and tenantId are all set and credentialType is
+     * AZURE_IDENTITY or FUNCTION_KEY.
      */
     private String clientId;
     /**
-     * Azure AD Client Secret for service principal authentication
+     * The client secret of the Microsoft Entra application (service principal)
+     * that the management operations authenticate with. Used only when
+     * clientId, clientSecret and tenantId are all set and credentialType is
+     * AZURE_IDENTITY or FUNCTION_KEY.
      */
     private String clientSecret;
     /**
-     * Determines the credential strategy to adopt
+     * How the management operations authenticate to Azure. AZURE_IDENTITY and
+     * FUNCTION_KEY use the client secret credential when clientId, clientSecret
+     * and tenantId are all set, else DefaultAzureCredential; TOKEN_CREDENTIAL
+     * uses the tokenCredential option. Not used when appServiceManager is set,
+     * nor by invokeFunction, which sends the functionKey or hostKey when one is
+     * set.
      */
     private CredentialType credentialType = CredentialType.AZURE_IDENTITY;
     /**
-     * The function key for direct HTTP invocation
+     * The function key that invokeFunction sends in the x-functions-key HTTP
+     * header. Takes precedence over hostKey. Not used by the management
+     * operations.
      */
     private String functionKey;
     /**
-     * The host key for the function app (used if function key is not provided)
+     * The host key of the function app that invokeFunction sends in the
+     * x-functions-key HTTP header when functionKey is not set. Not used by the
+     * management operations.
      */
     private String hostKey;
     /**
-     * The resource group name containing the function app (required for
-     * management operations)
+     * The name of the resource group of the function app, used by the
+     * management operations: listFunctionApps lists the function apps of this
+     * resource group. Required when the operation of the endpoint is a
+     * management operation (any operation other than invokeFunction).
      */
     private String resourceGroup;
     /**
-     * The Azure subscription ID (required for management operations)
+     * The ID of the Azure subscription of the function app, used by the
+     * management operations. Required when the operation of the endpoint is a
+     * management operation (any operation other than invokeFunction).
      */
     private String subscriptionId;
     /**
-     * Azure AD Tenant ID
+     * The Microsoft Entra tenant ID of the management operations: used with
+     * clientId and clientSecret, and as the tenant of the Azure profile of the
+     * management client.
      */
     private String tenantId;
     /**
-     * A TokenCredential instance for Azure AD authentication. The option is a
+     * The TokenCredential that the management operations authenticate with when
+     * credentialType is TOKEN_CREDENTIAL. The option is a
      * com.azure.core.credential.TokenCredential type.
      */
     private TokenCredential tokenCredential;

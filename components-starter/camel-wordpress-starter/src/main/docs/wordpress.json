@@ -16,7 +16,7 @@
     {
       "name": "camel.component.wordpress.api-version",
       "type": "java.lang.String",
-      "description": "The Wordpress REST API version",
+      "description": "The version of the WordPress REST API, used in the request paths (wp\/v2\/posts for version 2).",
       "sourceType": "org.apache.camel.component.wordpress.springboot.WordpressComponentConfiguration",
       "defaultValue": "2"
     },
@@ -37,13 +37,13 @@
     {
       "name": "camel.component.wordpress.configuration",
       "type": "org.apache.camel.component.wordpress.WordpressConfiguration",
-      "description": "Wordpress configuration. The option is a org.apache.camel.component.wordpress.WordpressConfiguration type.",
+      "description": "The configuration whose values are the defaults of every endpoint of this component. The option is a org.apache.camel.component.wordpress.WordpressConfiguration type.",
       "sourceType": "org.apache.camel.component.wordpress.springboot.WordpressComponentConfiguration"
     },
     {
       "name": "camel.component.wordpress.criteria",
       "type": "java.util.Map<java.lang.String,java.lang.Object>",
-      "description": "The criteria to use with complex searches. This is a multi-value option with prefix: criteria.",
+      "description": "The search parameters of the consumer, with the property names of PostSearchCriteria or UserSearchCriteria, for example criteria.perPage=10. Not used when searchCriteria or id is set. This is a multi-value option with prefix: criteria.",
       "sourceType": "org.apache.camel.component.wordpress.springboot.WordpressComponentConfiguration"
     },
     {
@@ -60,7 +60,7 @@
     {
       "name": "camel.component.wordpress.force",
       "type": "java.lang.Boolean",
-      "description": "Whether to bypass trash and force deletion.",
+      "description": "Whether the delete of a post removes it permanently instead of moving it to the trash. A user is always deleted permanently.",
       "sourceType": "org.apache.camel.component.wordpress.springboot.WordpressComponentConfiguration",
       "defaultValue": false
     },
@@ -81,7 +81,7 @@
     {
       "name": "camel.component.wordpress.id",
       "type": "java.lang.Integer",
-      "description": "The entity ID. Should be passed when the operation performed requires a specific entity, e.g. deleting a post",
+      "description": "The id of the post or user to work with. With it, the consumer polls only this entity, and the producer updates it, or deletes it with the delete operation detail. Without it, the consumer polls the search criteria and the producer creates a new entity.",
       "sourceType": "org.apache.camel.component.wordpress.springboot.WordpressComponentConfiguration"
     },
     {
@@ -94,25 +94,25 @@
     {
       "name": "camel.component.wordpress.password",
       "type": "java.lang.String",
-      "description": "Password from authorized user",
+      "description": "The password of the authorized user.",
       "sourceType": "org.apache.camel.component.wordpress.springboot.WordpressComponentConfiguration"
     },
     {
       "name": "camel.component.wordpress.search-criteria",
       "type": "org.apache.camel.component.wordpress.api.model.SearchCriteria",
-      "description": "Search criteria. The option is a org.apache.camel.component.wordpress.api.model.SearchCriteria type.",
+      "description": "The search criteria of the consumer: a PostSearchCriteria for post or a UserSearchCriteria for user, of the org.apache.camel.component.wordpress.api.model package. When set, the criteria options are not used. The option is a org.apache.camel.component.wordpress.api.model.SearchCriteria type.",
       "sourceType": "org.apache.camel.component.wordpress.springboot.WordpressComponentConfiguration"
     },
     {
       "name": "camel.component.wordpress.url",
       "type": "java.lang.String",
-      "description": "The Wordpress API URL from your site, e.g. http:\/\/myblog.com\/wp-json\/",
+      "description": "The URL of the WordPress REST API of your site, for example http:\/\/myblog.com\/wp-json\/",
       "sourceType": "org.apache.camel.component.wordpress.springboot.WordpressComponentConfiguration"
     },
     {
       "name": "camel.component.wordpress.user",
       "type": "java.lang.String",
-      "description": "Authorized user to perform writing operations",
+      "description": "The name of an authorized user, needed to perform write operations.",
       "sourceType": "org.apache.camel.component.wordpress.springboot.WordpressComponentConfiguration"
     }
   ],

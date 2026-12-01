@@ -22,7 +22,7 @@
     {
       "name": "camel.component.undertow.allowed-roles",
       "type": "java.lang.String",
-      "description": "Configuration used by UndertowSecurityProvider. Comma separated list of allowed roles.",
+      "description": "A comma-separated list of the roles that are allowed to access the endpoints, which the UndertowSecurityProvider checks. An endpoint can set its own allowedRoles.",
       "sourceType": "org.apache.camel.component.undertow.springboot.UndertowComponentConfiguration"
     },
     {
@@ -53,7 +53,7 @@
     {
       "name": "camel.component.undertow.host-options",
       "type": "org.apache.camel.component.undertow.UndertowHostOptions",
-      "description": "To configure common options, such as thread pools. The option is a org.apache.camel.component.undertow.UndertowHostOptions type.",
+      "description": "The options of the Undertow servers that the consumers listen on, one server per host and port, such as the number of threads, the buffers and the request limits. See Host Options in the documentation. The option is a org.apache.camel.component.undertow.UndertowHostOptions type.",
       "sourceType": "org.apache.camel.component.undertow.springboot.UndertowComponentConfiguration"
     },
     {
@@ -66,32 +66,32 @@
     {
       "name": "camel.component.undertow.mute-exception",
       "type": "java.lang.Boolean",
-      "description": "If enabled and an Exchange failed processing on the consumer side the response's body won't contain the exception's stack trace.",
+      "description": "Whether a consumer whose exchange failed answers with status 500 without the stack trace of the exception in the response body. Set it to false to send the stack trace as text\/plain, or the serialized exception when transferException is enabled on the endpoint.",
       "sourceType": "org.apache.camel.component.undertow.springboot.UndertowComponentConfiguration",
       "defaultValue": true
     },
     {
       "name": "camel.component.undertow.security-provider",
       "type": "org.apache.camel.component.undertow.spi.UndertowSecurityProvider",
-      "description": "Security provider allows plug in the provider, which will be used to secure requests. SPI approach could be used too (component then finds security provider using SPI). The option is a org.apache.camel.component.undertow.spi.UndertowSecurityProvider type.",
+      "description": "The UndertowSecurityProvider that authenticates the requests to the endpoints that set none of their own. When not set, a provider is found with the Java ServiceLoader from securityConfiguration. The option is a org.apache.camel.component.undertow.spi.UndertowSecurityProvider type.",
       "sourceType": "org.apache.camel.component.undertow.springboot.UndertowComponentConfiguration"
     },
     {
       "name": "camel.component.undertow.ssl-context-parameters",
       "type": "org.apache.camel.support.jsse.SSLContextParameters",
-      "description": "To configure security using SSLContextParameters. The option is a org.apache.camel.support.jsse.SSLContextParameters type.",
+      "description": "The SSL\/TLS configuration, such as the key store and the trust store, of the endpoints that set none of their own. The option is a org.apache.camel.support.jsse.SSLContextParameters type.",
       "sourceType": "org.apache.camel.component.undertow.springboot.UndertowComponentConfiguration"
     },
     {
       "name": "camel.component.undertow.undertow-http-binding",
       "type": "org.apache.camel.component.undertow.UndertowHttpBinding",
-      "description": "To use a custom HttpBinding to control the mapping between Camel message and HttpClient. The option is a org.apache.camel.component.undertow.UndertowHttpBinding type.",
+      "description": "A custom UndertowHttpBinding that maps between the Camel message and the Undertow request and response, used by every endpoint of this component that sets none of its own. The option is a org.apache.camel.component.undertow.UndertowHttpBinding type.",
       "sourceType": "org.apache.camel.component.undertow.springboot.UndertowComponentConfiguration"
     },
     {
       "name": "camel.component.undertow.use-global-ssl-context-parameters",
       "type": "java.lang.Boolean",
-      "description": "Enable usage of global SSL context parameters.",
+      "description": "Whether the endpoints use the global SSLContextParameters of the CamelContext when sslContextParameters is not set.",
       "sourceType": "org.apache.camel.component.undertow.springboot.UndertowComponentConfiguration",
       "defaultValue": false
     }

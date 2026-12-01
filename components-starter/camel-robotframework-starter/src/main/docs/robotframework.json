@@ -160,15 +160,8 @@
     {
       "name": "camel.component.robotframework.monitor-colors",
       "type": "java.lang.String",
-      "description": "Passed as the robot --monitorcolors option, which the Robot Framework version of this component (4.1.2) does not have (it is now --consolecolors): setting it makes the run fail with return code 252.",
+      "description": "ANSI color use in the console output (the robot --consolecolors option): auto (the default, colors on Unix and when output is redirected to a terminal, but not on Windows), on (always on Unix), ansi (like on but with ANSI codes on Windows too), or off (never).",
       "sourceType": "org.apache.camel.component.robotframework.springboot.RobotFrameworkComponentConfiguration"
-    },
-    {
-      "name": "camel.component.robotframework.monitor-width",
-      "type": "java.lang.String",
-      "description": "Passed as the robot --monitorwidth option, which the Robot Framework version of this component (4.1.2) does not have (it is now --consolewidth): setting it makes the run fail with return code 252. Not passed unless set.",
-      "sourceType": "org.apache.camel.component.robotframework.springboot.RobotFrameworkComponentConfiguration",
-      "defaultValue": "78"
     },
     {
       "name": "camel.component.robotframework.name",
@@ -239,23 +232,11 @@
       "sourceType": "org.apache.camel.component.robotframework.springboot.RobotFrameworkComponentConfiguration"
     },
     {
-      "name": "camel.component.robotframework.run-mode",
-      "type": "java.lang.String",
-      "description": "Passed as the robot --runmode option, which the Robot Framework version of this component (4.1.2) no longer has: setting it makes the run fail with return code 252. Use dryrun, exitOnFailure, skipTeardownOnExit and randomize instead.",
-      "sourceType": "org.apache.camel.component.robotframework.springboot.RobotFrameworkComponentConfiguration"
-    },
-    {
       "name": "camel.component.robotframework.skip-teardown-on-exit",
       "type": "java.lang.Boolean",
       "description": "Whether to skip the teardowns when the test execution is stopped prematurely, such as with exitOnFailure (the robot --skipteardownonexit option).",
       "sourceType": "org.apache.camel.component.robotframework.springboot.RobotFrameworkComponentConfiguration",
       "defaultValue": false
-    },
-    {
-      "name": "camel.component.robotframework.split-outputs",
-      "type": "java.lang.String",
-      "description": "Passed as the robot --splitoutputs option, which the Robot Framework version of this component (4.1.2) does not have: setting it makes the run fail with return code 252.",
-      "sourceType": "org.apache.camel.component.robotframework.springboot.RobotFrameworkComponentConfiguration"
     },
     {
       "name": "camel.component.robotframework.suite-stat-level",
@@ -267,12 +248,6 @@
       "name": "camel.component.robotframework.suites",
       "type": "java.lang.String",
       "description": "Selects the test suites to run by name (the robot --suite option). The name can be a pattern and contain the parent suite name, such as Parent.Suite. Separate several names with comma.",
-      "sourceType": "org.apache.camel.component.robotframework.springboot.RobotFrameworkComponentConfiguration"
-    },
-    {
-      "name": "camel.component.robotframework.summary-title",
-      "type": "java.lang.String",
-      "description": "Passed as the robot --summarytitle option, which the Robot Framework version of this component (4.1.2) does not have: setting it makes the run fail with return code 252.",
       "sourceType": "org.apache.camel.component.robotframework.springboot.RobotFrameworkComponentConfiguration"
     },
     {
@@ -327,21 +302,55 @@
     {
       "name": "camel.component.robotframework.variables",
       "type": "java.lang.String",
-      "description": "Variables in the format name:value, which Robot Framework would get with the robot --variable option. Separate several variables with comma. Note that the component does not pass this option to Robot Framework: only the variables created from the message are passed.",
+      "description": "Variables in the format name:value to pass to Robot Framework (the robot --variable option). Separate several variables with comma. When a variable is also set by the exchange message (body, headers or exchange variables), the message value takes precedence over the endpoint variable on the same name.",
       "sourceType": "org.apache.camel.component.robotframework.springboot.RobotFrameworkComponentConfiguration"
-    },
-    {
-      "name": "camel.component.robotframework.warn-on-skipped-files",
-      "type": "java.lang.Boolean",
-      "description": "Passed as the robot --warnonskippedfiles option, which the Robot Framework version of this component (4.1.2) does not have: enabling it makes the run fail with return code 252.",
-      "sourceType": "org.apache.camel.component.robotframework.springboot.RobotFrameworkComponentConfiguration",
-      "defaultValue": false
     },
     {
       "name": "camel.component.robotframework.xunit-file",
       "type": "java.lang.String",
       "description": "The path of the xUnit compatible XML result file (the robot --xunit option), relative to outputDirectory unless absolute. If not set, the component uses TEST-{resourceUri}.xml (the path of the test suite with its blanks replaced by underscores), so the file is always written.",
       "sourceType": "org.apache.camel.component.robotframework.springboot.RobotFrameworkComponentConfiguration"
+    },
+    {
+      "name": "camel.component.robotframework.monitor-width",
+      "type": "java.lang.String",
+      "description": "Deprecated: the robot --monitorwidth option was removed in Robot Framework 3.0. This option is ignored.",
+      "sourceType": "org.apache.camel.component.robotframework.springboot.RobotFrameworkComponentConfiguration",
+      "deprecated": true,
+      "deprecation": {}
+    },
+    {
+      "name": "camel.component.robotframework.run-mode",
+      "type": "java.lang.String",
+      "description": "Deprecated: the robot --runmode option was removed in Robot Framework 2.8. Use dryrun, exitOnFailure, skipTeardownOnExit and randomize instead. This option is ignored.",
+      "sourceType": "org.apache.camel.component.robotframework.springboot.RobotFrameworkComponentConfiguration",
+      "deprecated": true,
+      "deprecation": {}
+    },
+    {
+      "name": "camel.component.robotframework.split-outputs",
+      "type": "java.lang.String",
+      "description": "Deprecated: the robot --splitoutputs option was removed in Robot Framework 3.0. This option is ignored.",
+      "sourceType": "org.apache.camel.component.robotframework.springboot.RobotFrameworkComponentConfiguration",
+      "deprecated": true,
+      "deprecation": {}
+    },
+    {
+      "name": "camel.component.robotframework.summary-title",
+      "type": "java.lang.String",
+      "description": "Deprecated: the robot --summarytitle option was removed in Robot Framework 3.0. This option is ignored.",
+      "sourceType": "org.apache.camel.component.robotframework.springboot.RobotFrameworkComponentConfiguration",
+      "deprecated": true,
+      "deprecation": {}
+    },
+    {
+      "name": "camel.component.robotframework.warn-on-skipped-files",
+      "type": "java.lang.Boolean",
+      "description": "Deprecated: the robot --warnonskippedfiles option was removed in Robot Framework 3.0. This option is ignored.",
+      "sourceType": "org.apache.camel.component.robotframework.springboot.RobotFrameworkComponentConfiguration",
+      "defaultValue": false,
+      "deprecated": true,
+      "deprecation": {}
     }
   ],
   "hints": [],

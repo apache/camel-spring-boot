@@ -130,14 +130,14 @@
     {
       "name": "camel.component.ftps.use-global-ssl-context-parameters",
       "type": "java.lang.Boolean",
-      "description": "Enable usage of global SSL context parameters.",
+      "description": "Whether an ftps endpoint without sslContextParameters uses the global SSL context parameters of the CamelContext.",
       "sourceType": "org.apache.camel.component.file.remote.springboot.FtpsComponentConfiguration",
       "defaultValue": false
     },
     {
       "name": "camel.component.sftp.auto-create-known-hosts-file",
       "type": "java.lang.Boolean",
-      "description": "If knownHostFile does not exist, then attempt to auto-create the path and file (beware that the file will be created by the current user of the running Java process, which may not have file permission).",
+      "description": "Whether to create the known_hosts file, and its directory, when it does not exist. The file is created by the user that runs the Java process, which may not have the permission to create it.",
       "sourceType": "org.apache.camel.component.file.remote.springboot.SftpComponentConfiguration",
       "defaultValue": false
     },
@@ -215,7 +215,7 @@
     {
       "name": "camel.component.sftp.use-user-known-hosts-file",
       "type": "java.lang.Boolean",
-      "description": "If knownHostFile has not been explicit configured then use the host file from System.getProperty(user.home)\/.ssh\/known_hosts",
+      "description": "Whether the SFTP endpoints use the known_hosts file of the user (.ssh\/known_hosts in the home directory of the user) when knownHostsFile, knownHostsUri and knownHosts are not set.",
       "sourceType": "org.apache.camel.component.file.remote.springboot.SftpComponentConfiguration",
       "defaultValue": true
     }

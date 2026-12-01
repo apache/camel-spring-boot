@@ -37,20 +37,20 @@
     {
       "name": "camel.component.docker.cert-path",
       "type": "java.lang.String",
-      "description": "Location containing the SSL certificate chain",
+      "description": "The directory with the certificates and the key of the client (ca.pem, cert.pem and key.pem), used when secure is enabled.",
       "sourceType": "org.apache.camel.component.docker.springboot.DockerComponentConfiguration"
     },
     {
       "name": "camel.component.docker.cmd-exec-factory",
       "type": "java.lang.String",
-      "description": "The fully qualified class name of the DockerCmdExecFactory implementation to use",
+      "description": "The fully qualified class name of the DockerCmdExecFactory implementation of docker-java that sends the requests to the Docker daemon, such as com.github.dockerjava.netty.NettyDockerCmdExecFactory (the default) or com.github.dockerjava.jaxrs.JerseyDockerCmdExecFactory.",
       "sourceType": "org.apache.camel.component.docker.springboot.DockerComponentConfiguration",
       "defaultValue": "com.github.dockerjava.netty.NettyDockerCmdExecFactory"
     },
     {
       "name": "camel.component.docker.configuration",
       "type": "org.apache.camel.component.docker.DockerConfiguration",
-      "description": "To use the shared docker configuration. The option is a org.apache.camel.component.docker.DockerConfiguration type.",
+      "description": "The shared configuration of the component, which each endpoint copies and then applies its own options to. The option is a org.apache.camel.component.docker.DockerConfiguration type.",
       "sourceType": "org.apache.camel.component.docker.springboot.DockerComponentConfiguration"
     },
     {
@@ -87,21 +87,21 @@
     {
       "name": "camel.component.docker.max-per-route-connections",
       "type": "java.lang.Integer",
-      "description": "Maximum route connections",
+      "description": "Not used: the component does not pass this value to the DockerCmdExecFactory.",
       "sourceType": "org.apache.camel.component.docker.springboot.DockerComponentConfiguration",
       "defaultValue": 100
     },
     {
       "name": "camel.component.docker.max-total-connections",
       "type": "java.lang.Integer",
-      "description": "Maximum total connections",
+      "description": "Not used: the component does not pass this value to the DockerCmdExecFactory.",
       "sourceType": "org.apache.camel.component.docker.springboot.DockerComponentConfiguration",
       "defaultValue": 100
     },
     {
       "name": "camel.component.docker.parameters",
       "type": "java.util.Map<java.lang.String,java.lang.Object>",
-      "description": "Additional configuration parameters as key\/value pairs",
+      "description": "The parameters of the endpoint URI that are not options, such as containerId=myContainer. The component sets them. Each one is the fallback for the CamelDocker header of the same name, such as containerId for CamelDockerContainerId.",
       "sourceType": "org.apache.camel.component.docker.springboot.DockerComponentConfiguration"
     },
     {
@@ -113,27 +113,27 @@
     {
       "name": "camel.component.docker.port",
       "type": "java.lang.Integer",
-      "description": "Docker port",
+      "description": "The TCP port of the Docker daemon. Not used in socket mode, or when the host is a tcp:\/\/ or unix:\/\/ URL.",
       "sourceType": "org.apache.camel.component.docker.springboot.DockerComponentConfiguration",
       "defaultValue": 2375
     },
     {
       "name": "camel.component.docker.request-timeout",
       "type": "java.lang.Integer",
-      "description": "Request timeout for response (in seconds)",
+      "description": "The timeout in milliseconds to connect to the Docker daemon, and with JerseyDockerCmdExecFactory also to wait for data of a response. Not used with a cmdExecFactory other than NettyDockerCmdExecFactory and JerseyDockerCmdExecFactory. When not set, the defaults of the transport apply.",
       "sourceType": "org.apache.camel.component.docker.springboot.DockerComponentConfiguration"
     },
     {
       "name": "camel.component.docker.secure",
       "type": "java.lang.Boolean",
-      "description": "Use HTTPS communication",
+      "description": "Whether to connect to the Docker daemon with HTTPS, using the certificates in certPath, which is then required.",
       "sourceType": "org.apache.camel.component.docker.springboot.DockerComponentConfiguration",
       "defaultValue": false
     },
     {
       "name": "camel.component.docker.server-address",
       "type": "java.lang.String",
-      "description": "Server address for docker registry.",
+      "description": "The server address of the Docker registry.",
       "sourceType": "org.apache.camel.component.docker.springboot.DockerComponentConfiguration",
       "defaultValue": "https:\/\/index.docker.io\/v1\/"
     },

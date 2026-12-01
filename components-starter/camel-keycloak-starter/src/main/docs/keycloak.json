@@ -16,7 +16,7 @@
     {
       "name": "camel.component.keycloak.access-token",
       "type": "java.lang.String",
-      "description": "Pre-obtained access token for authentication. When provided, this token will be used directly instead of obtaining one through username\/password or client credentials flow.",
+      "description": "An access token the admin client sends as the Bearer token of its requests, instead of signing in with username and password or with the client credentials. It is used as is and not refreshed, so the calls fail once it expires.",
       "sourceType": "org.apache.camel.component.keycloak.springboot.KeycloakComponentConfiguration"
     },
     {
@@ -29,32 +29,32 @@
     {
       "name": "camel.component.keycloak.auth-client",
       "type": "java.lang.String",
-      "description": "Filter admin events by authentication client ID",
+      "description": "Only the admin events made through the client with this ID (the internal ID of the client, not its client ID). Used with eventType=admin-events.",
       "sourceType": "org.apache.camel.component.keycloak.springboot.KeycloakComponentConfiguration"
     },
     {
       "name": "camel.component.keycloak.auth-ip-address",
       "type": "java.lang.String",
-      "description": "Filter admin events by authentication IP address",
+      "description": "Only the admin events made from this IP address. Used with eventType=admin-events.",
       "sourceType": "org.apache.camel.component.keycloak.springboot.KeycloakComponentConfiguration"
     },
     {
       "name": "camel.component.keycloak.auth-realm",
       "type": "java.lang.String",
-      "description": "Keycloak realm to authenticate against. If not specified, the realm parameter is used for authentication. This is useful when you want to authenticate against one realm (e.g., master) but perform operations on another realm.",
+      "description": "The realm the admin client signs in to. If not set, the realm option is used. Set it to sign in to one realm, such as master, and manage another.",
       "sourceType": "org.apache.camel.component.keycloak.springboot.KeycloakComponentConfiguration",
       "defaultValue": "master"
     },
     {
       "name": "camel.component.keycloak.auth-realm-filter",
       "type": "java.lang.String",
-      "description": "Filter admin events by authentication realm",
+      "description": "Only the admin events made by a caller signed in to the realm with this ID (the realm ID, which can differ from the realm name). Used with eventType=admin-events.",
       "sourceType": "org.apache.camel.component.keycloak.springboot.KeycloakComponentConfiguration"
     },
     {
       "name": "camel.component.keycloak.auth-user",
       "type": "java.lang.String",
-      "description": "Filter admin events by authentication user ID",
+      "description": "Only the admin events made by the user with this user ID. Used with eventType=admin-events.",
       "sourceType": "org.apache.camel.component.keycloak.springboot.KeycloakComponentConfiguration"
     },
     {
@@ -74,19 +74,19 @@
     {
       "name": "camel.component.keycloak.client",
       "type": "java.lang.String",
-      "description": "Filter events by client ID",
+      "description": "Only the user events of the client with this client ID. Used with eventType=events.",
       "sourceType": "org.apache.camel.component.keycloak.springboot.KeycloakComponentConfiguration"
     },
     {
       "name": "camel.component.keycloak.client-id",
       "type": "java.lang.String",
-      "description": "Keycloak client ID",
+      "description": "The client ID to authenticate with. With clientSecret, the admin client signs in with the client credentials grant, when neither accessToken nor username and password are set. revokeAccessToken, revokeRefreshToken, introspectToken and evaluatePermission always authenticate with clientId and clientSecret.",
       "sourceType": "org.apache.camel.component.keycloak.springboot.KeycloakComponentConfiguration"
     },
     {
       "name": "camel.component.keycloak.client-secret",
       "type": "java.lang.String",
-      "description": "Keycloak client secret",
+      "description": "The secret of the client set in clientId.",
       "sourceType": "org.apache.camel.component.keycloak.springboot.KeycloakComponentConfiguration"
     },
     {
@@ -103,13 +103,13 @@
     {
       "name": "camel.component.keycloak.date-from",
       "type": "java.lang.String",
-      "description": "Filter events by start date\/time in milliseconds since epoch",
+      "description": "Only the events from this date on: a date in the yyyy-MM-dd format, or, with a Keycloak server version that supports it, a time in milliseconds since the epoch. Used with both event types.",
       "sourceType": "org.apache.camel.component.keycloak.springboot.KeycloakComponentConfiguration"
     },
     {
       "name": "camel.component.keycloak.date-to",
       "type": "java.lang.String",
-      "description": "Filter events by end date\/time in milliseconds since epoch",
+      "description": "Only the events up to this date, inclusive, in the same formats as dateFrom. Used with both event types.",
       "sourceType": "org.apache.camel.component.keycloak.springboot.KeycloakComponentConfiguration"
     },
     {
@@ -121,41 +121,41 @@
     {
       "name": "camel.component.keycloak.event-type",
       "type": "java.lang.String",
-      "description": "Type of events to consume: events or admin-events",
+      "description": "The type of events the consumer reads: events, for user events such as LOGIN, or admin-events, for the changes made through the Admin API or the Admin Console.",
       "sourceType": "org.apache.camel.component.keycloak.springboot.KeycloakComponentConfiguration",
       "defaultValue": "events"
     },
     {
       "name": "camel.component.keycloak.first",
       "type": "java.lang.Integer",
-      "description": "Offset for pagination (first result index)",
+      "description": "The index of the first event each poll reads. Keycloak returns the newest events first, so a value above 0 leaves out that many of the newest events.",
       "sourceType": "org.apache.camel.component.keycloak.springboot.KeycloakComponentConfiguration",
       "defaultValue": 0
     },
     {
       "name": "camel.component.keycloak.introspection-cache-enabled",
       "type": "java.lang.Boolean",
-      "description": "Enable caching of token introspection results to reduce API calls to Keycloak",
+      "description": "Not used by this endpoint: introspectToken does not cache its results. Caching of introspection results is set on KeycloakSecurityPolicy.",
       "sourceType": "org.apache.camel.component.keycloak.springboot.KeycloakComponentConfiguration",
       "defaultValue": true
     },
     {
       "name": "camel.component.keycloak.introspection-cache-ttl",
       "type": "java.lang.Long",
-      "description": "Time-to-live for cached introspection results in seconds",
+      "description": "Not used by this endpoint, see introspectionCacheEnabled.",
       "sourceType": "org.apache.camel.component.keycloak.springboot.KeycloakComponentConfiguration",
       "defaultValue": 60
     },
     {
       "name": "camel.component.keycloak.ip-address",
       "type": "java.lang.String",
-      "description": "Filter events by IP address",
+      "description": "Only the user events from this IP address. Used with eventType=events.",
       "sourceType": "org.apache.camel.component.keycloak.springboot.KeycloakComponentConfiguration"
     },
     {
       "name": "camel.component.keycloak.keycloak-client",
       "type": "org.keycloak.admin.client.Keycloak",
-      "description": "To use an existing configured Keycloak admin client. The option is a org.keycloak.admin.client.Keycloak type.",
+      "description": "An existing Keycloak admin client (org.keycloak.admin.client.Keycloak) to use. When set, the endpoint does not build its own admin client from serverUrl, authRealm and the credentials, and does not close it when it stops. revokeAccessToken, revokeRefreshToken, introspectToken and evaluatePermission still call serverUrl with clientId and clientSecret. The option is a org.keycloak.admin.client.Keycloak type.",
       "sourceType": "org.apache.camel.component.keycloak.springboot.KeycloakComponentConfiguration"
     },
     {
@@ -181,64 +181,64 @@
     {
       "name": "camel.component.keycloak.operation-types",
       "type": "java.lang.String",
-      "description": "Filter admin events by operation types (comma-separated list, e.g., CREATE,UPDATE,DELETE)",
+      "description": "Only the admin events of these operation types, as a comma-separated list of CREATE, UPDATE, DELETE and ACTION. Used with eventType=admin-events.",
       "sourceType": "org.apache.camel.component.keycloak.springboot.KeycloakComponentConfiguration"
     },
     {
       "name": "camel.component.keycloak.password",
       "type": "java.lang.String",
-      "description": "Keycloak password",
+      "description": "The password of the user set in username.",
       "sourceType": "org.apache.camel.component.keycloak.springboot.KeycloakComponentConfiguration"
     },
     {
       "name": "camel.component.keycloak.pojo-request",
       "type": "java.lang.Boolean",
-      "description": "If we want to use a POJO request as body or not",
+      "description": "Whether the create and update operations take the Keycloak representation to send, such as a UserRepresentation for createUser, from the message body; a Map or JSON text of it is converted. Otherwise they build it from headers, and the operations that need a full representation, such as updateRealm and createResource, fail.",
       "sourceType": "org.apache.camel.component.keycloak.springboot.KeycloakComponentConfiguration",
       "defaultValue": false
     },
     {
       "name": "camel.component.keycloak.realm",
       "type": "java.lang.String",
-      "description": "Keycloak realm, the default is master because usually all the operations are done starting from the master realm",
+      "description": "The realm the consumer reads events from, and the realm the admin client signs in to unless authRealm is set. Most producer operations take the realm from the CamelKeycloakRealmName header instead: revokeAccessToken, revokeRefreshToken and introspectToken use this option when the header is not set, and evaluatePermission always uses it.",
       "sourceType": "org.apache.camel.component.keycloak.springboot.KeycloakComponentConfiguration",
       "defaultValue": "master"
     },
     {
       "name": "camel.component.keycloak.resource-path",
       "type": "java.lang.String",
-      "description": "Filter admin events by resource path",
+      "description": "Only the admin events on this resource path, such as users\/*, where * matches any characters. Used with eventType=admin-events.",
       "sourceType": "org.apache.camel.component.keycloak.springboot.KeycloakComponentConfiguration"
     },
     {
       "name": "camel.component.keycloak.server-url",
       "type": "java.lang.String",
-      "description": "Keycloak server URL",
+      "description": "The base URL of the Keycloak server, for example http:\/\/localhost:8080. Required unless keycloakClient is set.",
       "sourceType": "org.apache.camel.component.keycloak.springboot.KeycloakComponentConfiguration"
     },
     {
       "name": "camel.component.keycloak.types",
       "type": "java.lang.String",
-      "description": "Filter events by event types (comma-separated list, e.g., LOGIN,LOGOUT)",
+      "description": "Only the user events of these types, as a comma-separated list such as LOGIN,LOGOUT. Used with eventType=events.",
       "sourceType": "org.apache.camel.component.keycloak.springboot.KeycloakComponentConfiguration"
     },
     {
       "name": "camel.component.keycloak.use-token-introspection",
       "type": "java.lang.Boolean",
-      "description": "Enable OAuth 2.0 token introspection for real-time token validation. When enabled, tokens are validated by calling Keycloak's introspection endpoint instead of local JWT parsing. This allows detecting revoked tokens before expiration.",
+      "description": "Not used by this endpoint: no operation of the endpoint validates tokens, and introspectToken always calls the token introspection endpoint of Keycloak. Token introspection for routes is set on KeycloakSecurityPolicy.",
       "sourceType": "org.apache.camel.component.keycloak.springboot.KeycloakComponentConfiguration",
       "defaultValue": false
     },
     {
       "name": "camel.component.keycloak.user",
       "type": "java.lang.String",
-      "description": "Filter events by user ID",
+      "description": "Only the user events of the user with this user ID. Used with eventType=events.",
       "sourceType": "org.apache.camel.component.keycloak.springboot.KeycloakComponentConfiguration"
     },
     {
       "name": "camel.component.keycloak.username",
       "type": "java.lang.String",
-      "description": "Keycloak username",
+      "description": "The username the admin client signs in with, together with password, through the admin-cli client (password grant), when accessToken is not set. evaluatePermission also uses username and password when the CamelKeycloakAccessToken header is not set.",
       "sourceType": "org.apache.camel.component.keycloak.springboot.KeycloakComponentConfiguration"
     }
   ],

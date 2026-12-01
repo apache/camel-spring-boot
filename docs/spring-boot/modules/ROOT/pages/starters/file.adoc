@@ -3,7 +3,7 @@
 = File
 :artifactid: camel-file-starter
 
-Read and write files.
+Read and write files in a directory of the file system.
 
 == What's inside
 

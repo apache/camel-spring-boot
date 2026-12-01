@@ -52,7 +52,7 @@
     {
       "name": "camel.component.smooks.smooks-factory",
       "type": "org.smooks.SmooksFactory",
-      "description": "To use a custom factory for creating Smooks. The option is a org.smooks.SmooksFactory type.",
+      "description": "The SmooksFactory that creates the Smooks instance of each endpoint, to which the configuration file is then added. When not set, a new Smooks instance with the Smooks defaults is used. The option is a org.smooks.SmooksFactory type.",
       "sourceType": "org.apache.camel.component.smooks.springboot.SmooksComponentConfiguration"
     },
     {
