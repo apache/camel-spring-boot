@@ -16,7 +16,7 @@
     {
       "name": "camel.component.pinecone.action",
       "type": "org.apache.camel.component.pinecone.PineconeVectorDbAction",
-      "description": "Action to perform.",
+      "description": "The action to perform. The CamelPineconeAction header, when set, wins over this option.",
       "sourceType": "org.apache.camel.component.pinecone.springboot.PineconeVectorDbComponentConfiguration"
     },
     {
@@ -29,32 +29,32 @@
     {
       "name": "camel.component.pinecone.cloud",
       "type": "java.lang.String",
-      "description": "Sets the cloud type to use (aws\/gcp\/azure)",
+      "description": "The cloud provider that hosts the serverless index that CREATE_SERVERLESS_INDEX creates, which requires it. CREATE_POD_INDEX does not use it. The CamelPineconeCollectionCloud header, when set, wins over this option.",
       "sourceType": "org.apache.camel.component.pinecone.springboot.PineconeVectorDbComponentConfiguration"
     },
     {
       "name": "camel.component.pinecone.cloud-region",
       "type": "java.lang.String",
-      "description": "Sets the cloud region",
+      "description": "The region of the cloud provider that hosts the serverless index that CREATE_SERVERLESS_INDEX creates, such as us-east-1, which it requires. CREATE_POD_INDEX does not use it. The CamelPineconeCollectionCloudRegion header, when set, wins over this option.",
       "sourceType": "org.apache.camel.component.pinecone.springboot.PineconeVectorDbComponentConfiguration"
     },
     {
       "name": "camel.component.pinecone.collection-dimension",
       "type": "java.lang.Integer",
-      "description": "Sets the Collection Dimension to use (1-1536)",
+      "description": "The number of dimensions of the vectors in the index that CREATE_SERVERLESS_INDEX and CREATE_POD_INDEX create, which must match the embedding model, and be at least 1. The CamelPineconeCollectionDimension header, when set, wins over this option.",
       "sourceType": "org.apache.camel.component.pinecone.springboot.PineconeVectorDbComponentConfiguration",
       "defaultValue": 1536
     },
     {
       "name": "camel.component.pinecone.collection-similarity-metric",
       "type": "java.lang.String",
-      "description": "Sets the Collection Similarity Metric to use (cosine\/euclidean\/dotproduct)",
+      "description": "The similarity metric of the index that CREATE_SERVERLESS_INDEX and CREATE_POD_INDEX create: cosine, euclidean or dotproduct, in lower case. CREATE_SERVERLESS_INDEX requires it, CREATE_POD_INDEX uses cosine if not set. The CamelPineconeCollectionSimilarityMetric header, when set, wins over this option.",
       "sourceType": "org.apache.camel.component.pinecone.springboot.PineconeVectorDbComponentConfiguration"
     },
     {
       "name": "camel.component.pinecone.configuration",
       "type": "org.apache.camel.component.pinecone.PineconeVectorDbConfiguration",
-      "description": "The configuration;. The option is a org.apache.camel.component.pinecone.PineconeVectorDbConfiguration type.",
+      "description": "The configuration that the endpoints of this component start from: each endpoint gets a copy of it, and its own options override the copy. The option is a org.apache.camel.component.pinecone.PineconeVectorDbConfiguration type.",
       "sourceType": "org.apache.camel.component.pinecone.springboot.PineconeVectorDbComponentConfiguration"
     },
     {
@@ -71,13 +71,13 @@
     {
       "name": "camel.component.pinecone.host",
       "type": "java.lang.String",
-      "description": "Sets a custom host URL to connect to",
+      "description": "The base URL of the Pinecone control plane (REST), such as http:\/\/localhost:5080 for Pinecone Local. If not set, https:\/\/api.pinecone.io is used. The data plane (gRPC) connects to the host that Pinecone returns for the index, not to this one. Not used when a Pinecone client is set with PineconeVectorDbConfiguration.setClient().",
       "sourceType": "org.apache.camel.component.pinecone.springboot.PineconeVectorDbComponentConfiguration"
     },
     {
       "name": "camel.component.pinecone.index-name",
       "type": "java.lang.String",
-      "description": "Sets the index name to use",
+      "description": "The name of the index that the action works on, the index that CREATE_SERVERLESS_INDEX and CREATE_POD_INDEX create, or the source index of CREATE_COLLECTION. DELETE_COLLECTION does not use it. The CamelPineconeIndexName header, when set, wins over this option.",
       "sourceType": "org.apache.camel.component.pinecone.springboot.PineconeVectorDbComponentConfiguration"
     },
     {
@@ -90,26 +90,26 @@
     {
       "name": "camel.component.pinecone.proxy-host",
       "type": "java.lang.String",
-      "description": "Set the proxy host",
+      "description": "The host name or IP address of an HTTP proxy that the control plane (REST) and data plane (gRPC) requests go through. Only used together with proxyPort. Not used when a Pinecone client is set with PineconeVectorDbConfiguration.setClient().",
       "sourceType": "org.apache.camel.component.pinecone.springboot.PineconeVectorDbComponentConfiguration"
     },
     {
       "name": "camel.component.pinecone.proxy-port",
       "type": "java.lang.Integer",
-      "description": "Set the proxy port",
+      "description": "The port of the HTTP proxy that the control plane (REST) and data plane (gRPC) requests go through. Only used together with proxyHost. Not used when a Pinecone client is set with PineconeVectorDbConfiguration.setClient().",
       "sourceType": "org.apache.camel.component.pinecone.springboot.PineconeVectorDbComponentConfiguration"
     },
     {
       "name": "camel.component.pinecone.tls",
       "type": "java.lang.Boolean",
-      "description": "Whether the client uses Transport Layer Security (TLS) to secure communications",
+      "description": "Whether the data plane (gRPC) connection to the index uses TLS. Default false, unlike the Pinecone client, which enables TLS by default: with false, the vectors, and the API key in the api-key metadata, are sent in clear text. Set it to true for an index in the Pinecone cloud; false is for a local server such as Pinecone Local. The control plane (REST) uses the scheme of the host option instead. Not used when a Pinecone client is set with PineconeVectorDbConfiguration.setClient().",
       "sourceType": "org.apache.camel.component.pinecone.springboot.PineconeVectorDbComponentConfiguration",
       "defaultValue": false
     },
     {
       "name": "camel.component.pinecone.token",
       "type": "java.lang.String",
-      "description": "Sets the API key to use for authentication",
+      "description": "The API key of the Pinecone project. The client sends it in the Api-Key header of the control plane (REST) requests and in the api-key metadata of the data plane (gRPC) requests. Required: without it, the producer fails to start. Not used when a Pinecone client is set with PineconeVectorDbConfiguration.setClient().",
       "sourceType": "org.apache.camel.component.pinecone.springboot.PineconeVectorDbComponentConfiguration"
     }
   ],

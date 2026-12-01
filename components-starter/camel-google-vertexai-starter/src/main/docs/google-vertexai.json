@@ -16,7 +16,7 @@
     {
       "name": "camel.component.google-vertexai.anthropic-version",
       "type": "java.lang.String",
-      "description": "Anthropic API version for Claude models. Required when publisher is 'anthropic'.",
+      "description": "The Anthropic API version, for rawPredict and streamRawPredict with publisher anthropic: it is added as anthropic_version to a request that has none. The CamelGoogleVertexAIAnthropicVersion header overrides it.",
       "sourceType": "org.apache.camel.component.google.vertexai.springboot.GoogleVertexAIComponentConfiguration",
       "defaultValue": "vertex-2023-10-16"
     },
@@ -30,14 +30,14 @@
     {
       "name": "camel.component.google-vertexai.candidate-count",
       "type": "java.lang.Integer",
-      "description": "Number of candidate responses to generate",
+      "description": "The number of response variations (candidates) the model generates, for generateText, generateChat, generateChatStreaming, generateCode and generateMultimodal. The CamelGoogleVertexAIcandidateCount header overrides it. The body has the text of the first candidate only, while the CamelGoogleVertexAICandidatesTokenCount header counts the tokens of all of them.",
       "sourceType": "org.apache.camel.component.google.vertexai.springboot.GoogleVertexAIComponentConfiguration",
       "defaultValue": 1
     },
     {
       "name": "camel.component.google-vertexai.client",
       "type": "com.google.genai.Client",
-      "description": "The Google GenAI client for Vertex AI. The option is a com.google.genai.Client type.",
+      "description": "The Google GenAI Client for the generate operations, used in place of the one the endpoint creates from projectId, location and serviceAccountKey. The endpoint does not close a client set here. The option is a com.google.genai.Client type.",
       "sourceType": "org.apache.camel.component.google.vertexai.springboot.GoogleVertexAIComponentConfiguration"
     },
     {
@@ -74,7 +74,7 @@
     {
       "name": "camel.component.google-vertexai.json-mode",
       "type": "java.lang.Boolean",
-      "description": "Whether to use JSON request\/response format",
+      "description": "Whether to ask the model for a JSON response: the response MIME type of the GenerateContentConfig is set to application\/json, for generateText, generateChat, generateChatStreaming, generateCode and generateMultimodal. The prompt should ask for JSON as well, otherwise the behavior of the model is undefined. Not used by generateImage, generateEmbeddings, rawPredict and streamRawPredict.",
       "sourceType": "org.apache.camel.component.google.vertexai.springboot.GoogleVertexAIComponentConfiguration",
       "defaultValue": false
     },
@@ -88,58 +88,58 @@
     {
       "name": "camel.component.google-vertexai.max-output-tokens",
       "type": "java.lang.Integer",
-      "description": "Maximum number of output tokens",
+      "description": "The maximum number of tokens that can be generated in the response. It is set in the GenerateContentConfig of generateText, generateChat, generateChatStreaming, generateCode and generateMultimodal, where the CamelGoogleVertexAIMaxOutputTokens header overrides it, and in the request that rawPredict and streamRawPredict build from a plain text prompt.",
       "sourceType": "org.apache.camel.component.google.vertexai.springboot.GoogleVertexAIComponentConfiguration",
       "defaultValue": 1024
     },
     {
       "name": "camel.component.google-vertexai.operation",
       "type": "org.apache.camel.component.google.vertexai.GoogleVertexAIOperations",
-      "description": "Set the operation for the producer",
+      "description": "The operation to perform, generateText when not set. The CamelGoogleVertexAIOperation header overrides it. generateChat and generateCode send the same request as generateText. rawPredict and streamRawPredict call a partner model, such as Claude, or a custom model through the Prediction Service; the other operations use the Google GenAI client.",
       "sourceType": "org.apache.camel.component.google.vertexai.springboot.GoogleVertexAIComponentConfiguration"
     },
     {
       "name": "camel.component.google-vertexai.prediction-service-client",
       "type": "com.google.cloud.aiplatform.v1.PredictionServiceClient",
-      "description": "The Google Cloud AI Platform Prediction Service client for rawPredict operations. The option is a com.google.cloud.aiplatform.v1.PredictionServiceClient type.",
+      "description": "The PredictionServiceClient of the Vertex AI SDK (google-cloud-aiplatform) for rawPredict and streamRawPredict, used in place of the one the endpoint creates from location and serviceAccountKey. The endpoint does not close a client set here. The option is a com.google.cloud.aiplatform.v1.PredictionServiceClient type.",
       "sourceType": "org.apache.camel.component.google.vertexai.springboot.GoogleVertexAIComponentConfiguration"
     },
     {
       "name": "camel.component.google-vertexai.publisher",
       "type": "java.lang.String",
-      "description": "Publisher name for partner models (e.g., anthropic, meta, mistralai). Required for rawPredict operations.",
+      "description": "The publisher of the partner model, such as anthropic, meta or mistralai, for rawPredict and streamRawPredict, which fail without it. The request goes to the endpoint projects\/{projectId}\/locations\/{location}\/publishers\/{publisher}\/models\/{modelId}. A plain text prompt is turned into a request in the format of the API of anthropic, meta or mistralai, and into a request with instances and parameters for any other publisher.",
       "sourceType": "org.apache.camel.component.google.vertexai.springboot.GoogleVertexAIComponentConfiguration"
     },
     {
       "name": "camel.component.google-vertexai.service-account-key",
       "type": "java.lang.String",
-      "description": "The Service account key that can be used as credentials for the Vertex AI client. It can be loaded by default from classpath, but you can prefix with classpath:, file:, or http: to load the resource from different systems.",
+      "description": "The location of the JSON key file of the service account that the Vertex AI clients use as credentials. It is loaded as a resource: the classpath:, file:, http: or https: prefix says where from, and a value without a prefix is looked up on the classpath first and then in the file system. When not set, the Application Default Credentials are used, for example from the GOOGLE_APPLICATION_CREDENTIALS environment variable. Not used for a client set with the client or predictionServiceClient option.",
       "sourceType": "org.apache.camel.component.google.vertexai.springboot.GoogleVertexAIComponentConfiguration"
     },
     {
       "name": "camel.component.google-vertexai.stream-output-mode",
       "type": "java.lang.String",
-      "description": "Streaming output mode: complete (default) or chunks",
+      "description": "How generateChatStreaming returns the streamed response: complete gives the text of all the chunks joined, chunks gives a List with the text of each chunk. The CamelGoogleVertexAIStreamOutputMode header overrides it. streamRawPredict always joins the chunks.",
       "sourceType": "org.apache.camel.component.google.vertexai.springboot.GoogleVertexAIComponentConfiguration",
       "defaultValue": "complete"
     },
     {
       "name": "camel.component.google-vertexai.temperature",
       "type": "java.lang.Float",
-      "description": "Temperature parameter for generation (0.0-1.0)",
+      "description": "The temperature, which controls the degree of randomness in token selection: lower values give less open-ended responses, higher values more diverse or creative ones. The range depends on the model, such as 0.0 to 2.0 for Gemini and 0.0 to 1.0 for Claude. It is set in the GenerateContentConfig of generateText, generateChat, generateChatStreaming, generateCode and generateMultimodal, where the CamelGoogleVertexAITemperature header overrides it, and in the request that rawPredict and streamRawPredict build from a plain text prompt.",
       "sourceType": "org.apache.camel.component.google.vertexai.springboot.GoogleVertexAIComponentConfiguration"
     },
     {
       "name": "camel.component.google-vertexai.top-k",
       "type": "java.lang.Integer",
-      "description": "Top-K parameter for generation",
+      "description": "The top-K value: for each token selection step, the K tokens with the highest probabilities are sampled, then filtered by top-P, and the final token is selected with temperature sampling. Lower values give less random responses. It is set in the GenerateContentConfig of generateText, generateChat, generateChatStreaming, generateCode and generateMultimodal, where the CamelGoogleVertexAITopK header overrides it, and in the request that rawPredict and streamRawPredict build from a plain text prompt for publisher anthropic or meta.",
       "sourceType": "org.apache.camel.component.google.vertexai.springboot.GoogleVertexAIComponentConfiguration",
       "defaultValue": 40
     },
     {
       "name": "camel.component.google-vertexai.top-p",
       "type": "java.lang.Float",
-      "description": "Top-P parameter for nucleus sampling",
+      "description": "The top-P value of nucleus sampling: tokens are selected from the most to the least probable until the sum of their probabilities equals this value. Lower values give less random responses. It is set in the GenerateContentConfig of generateText, generateChat, generateChatStreaming, generateCode and generateMultimodal, where the CamelGoogleVertexAITopP header overrides it, and in the request that rawPredict and streamRawPredict build from a plain text prompt for publisher anthropic or meta.",
       "sourceType": "org.apache.camel.component.google.vertexai.springboot.GoogleVertexAIComponentConfiguration"
     }
   ],

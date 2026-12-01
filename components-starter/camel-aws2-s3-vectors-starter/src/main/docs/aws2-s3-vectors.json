@@ -16,7 +16,7 @@
     {
       "name": "camel.component.aws2-s3-vectors.access-key",
       "type": "java.lang.String",
-      "description": "Amazon AWS Access Key",
+      "description": "The access key ID of the AWS credentials, used together with the secretKey option. The endpoint requires it, unless s3VectorsClient is set or useDefaultCredentialsProvider or useProfileCredentialsProvider is true. It is also required when useSessionCredentials is true.",
       "sourceType": "org.apache.camel.component.aws2.s3vectors.springboot.AWS2S3VectorsComponentConfiguration"
     },
     {
@@ -48,7 +48,7 @@
     {
       "name": "camel.component.aws2-s3-vectors.consumer-query-vector",
       "type": "java.lang.String",
-      "description": "The query vector to use for the consumer to poll for similar vectors. Specified as comma-separated float values (e.g., 0.1,0.2,0.3). If not specified, the consumer will not poll.",
+      "description": "The query vector of the similarity search that the consumer runs at each poll, as numbers separated by commas, such as 0.1,0.2,0.3, as many as the dimension of the index. The consumer skips a value that is not a number, with a warning. If not set, the polls consume nothing.",
       "sourceType": "org.apache.camel.component.aws2.s3vectors.springboot.AWS2S3VectorsComponentConfiguration"
     },
     {
@@ -66,14 +66,14 @@
     {
       "name": "camel.component.aws2-s3-vectors.delay",
       "type": "java.lang.Long",
-      "description": "Milliseconds before the next poll for the consumer",
+      "description": "The time between two polls of the consumer, in milliseconds unless the timeUnit option sets another unit.",
       "sourceType": "org.apache.camel.component.aws2.s3vectors.springboot.AWS2S3VectorsComponentConfiguration",
       "defaultValue": 500
     },
     {
       "name": "camel.component.aws2-s3-vectors.delete-after-read",
       "type": "java.lang.Boolean",
-      "description": "Delete vectors after they have been consumed",
+      "description": "Whether the consumer deletes each consumed vector from the index after its exchange completes successfully. A vector whose exchange fails is not deleted, and a later poll consumes it again. If false, the consumer keeps the keys of the consumed vectors in memory and does not consume these vectors again until it is restarted.",
       "sourceType": "org.apache.camel.component.aws2.s3vectors.springboot.AWS2S3VectorsComponentConfiguration",
       "defaultValue": false
     },
@@ -114,124 +114,124 @@
     {
       "name": "camel.component.aws2-s3-vectors.max-messages-per-poll",
       "type": "java.lang.Integer",
-      "description": "The maximum number of messages to consume per poll for the consumer",
+      "description": "The maximum number of vectors that one poll of the consumer asks for: the similarity search returns at most the lower of topK and this value. A poll consumes fewer when some of them were consumed before. Set 0 or a negative value to use topK alone.",
       "sourceType": "org.apache.camel.component.aws2.s3vectors.springboot.AWS2S3VectorsComponentConfiguration",
       "defaultValue": 10
     },
     {
       "name": "camel.component.aws2-s3-vectors.operation",
       "type": "org.apache.camel.component.aws2.s3vectors.AWS2S3VectorsOperations",
-      "description": "The operation to perform",
+      "description": "The operation that the producer performs. The CamelAwsS3VectorsOperation header replaces this option. If neither is set, the producer fails.",
       "sourceType": "org.apache.camel.component.aws2.s3vectors.springboot.AWS2S3VectorsComponentConfiguration"
     },
     {
       "name": "camel.component.aws2-s3-vectors.override-endpoint",
       "type": "java.lang.Boolean",
-      "description": "Set the need for overriding the endpoint. This option needs to be used in combination with uriEndpointOverride option",
+      "description": "Whether the S3 Vectors client sends the requests to the URI of the uriEndpointOverride option instead of the S3 Vectors endpoint of the region. It has no effect when uriEndpointOverride is not set.",
       "sourceType": "org.apache.camel.component.aws2.s3vectors.springboot.AWS2S3VectorsComponentConfiguration",
       "defaultValue": false
     },
     {
       "name": "camel.component.aws2-s3-vectors.profile-credentials-name",
       "type": "java.lang.String",
-      "description": "If using a profile credentials provider, this parameter will set the profile name",
+      "description": "The name of the profile in the AWS shared credentials and config files, used when useProfileCredentialsProvider is true. If not set, the AWS SDK uses its default profile, which the AWS_PROFILE environment variable can change.",
       "sourceType": "org.apache.camel.component.aws2.s3vectors.springboot.AWS2S3VectorsComponentConfiguration"
     },
     {
       "name": "camel.component.aws2-s3-vectors.proxy-host",
       "type": "java.lang.String",
-      "description": "To define a proxy host when instantiating the S3 Vectors client",
+      "description": "The host name of the proxy that the S3 Vectors client uses. The client uses a proxy only when the proxyPort option is set too.",
       "sourceType": "org.apache.camel.component.aws2.s3vectors.springboot.AWS2S3VectorsComponentConfiguration"
     },
     {
       "name": "camel.component.aws2-s3-vectors.proxy-port",
       "type": "java.lang.Integer",
-      "description": "To define a proxy port when instantiating the S3 Vectors client",
+      "description": "The port of the proxy that the S3 Vectors client uses. The client uses a proxy only when the proxyHost option is set too.",
       "sourceType": "org.apache.camel.component.aws2.s3vectors.springboot.AWS2S3VectorsComponentConfiguration"
     },
     {
       "name": "camel.component.aws2-s3-vectors.proxy-protocol",
       "type": "software.amazon.awssdk.core.Protocol",
-      "description": "To define a proxy protocol when instantiating the S3 Vectors client",
+      "description": "The protocol of the proxy that the S3 Vectors client uses. It is used only when the proxyHost and proxyPort options are both set.",
       "sourceType": "org.apache.camel.component.aws2.s3vectors.springboot.AWS2S3VectorsComponentConfiguration",
       "defaultValue": "https"
     },
     {
       "name": "camel.component.aws2-s3-vectors.region",
       "type": "java.lang.String",
-      "description": "The region in which S3 Vectors client needs to work. When using this parameter, the configuration will expect the lowercase name of the region (for example ap-east-1)",
+      "description": "The ID of the AWS region of the S3 Vectors service, in lower case, for example eu-west-1 (the value of Region.EU_WEST_1.id()). If not set, the AWS SDK resolves the region itself, for example from the AWS_REGION environment variable.",
       "sourceType": "org.apache.camel.component.aws2.s3vectors.springboot.AWS2S3VectorsComponentConfiguration"
     },
     {
       "name": "camel.component.aws2-s3-vectors.s3-vectors-client",
       "type": "software.amazon.awssdk.services.s3vectors.S3VectorsClient",
-      "description": "Reference to a software.amazon.awssdk.services.s3vectors.S3VectorsClient in the registry. The option is a software.amazon.awssdk.services.s3vectors.S3VectorsClient type.",
+      "description": "To use a custom software.amazon.awssdk.services.s3vectors.S3VectorsClient, which is autowired when the registry has a single one. When this option is set, the credentials, region, proxy, endpoint override and trustAllCertificates options are not used. The endpoint does not close a client that is set or autowired. The option is a software.amazon.awssdk.services.s3vectors.S3VectorsClient type.",
       "sourceType": "org.apache.camel.component.aws2.s3vectors.springboot.AWS2S3VectorsComponentConfiguration"
     },
     {
       "name": "camel.component.aws2-s3-vectors.secret-key",
       "type": "java.lang.String",
-      "description": "Amazon AWS Secret Key",
+      "description": "The secret access key of the AWS credentials, used together with the accessKey option. The endpoint requires it, unless s3VectorsClient is set or useDefaultCredentialsProvider or useProfileCredentialsProvider is true. It is also required when useSessionCredentials is true.",
       "sourceType": "org.apache.camel.component.aws2.s3vectors.springboot.AWS2S3VectorsComponentConfiguration"
     },
     {
       "name": "camel.component.aws2-s3-vectors.session-token",
       "type": "java.lang.String",
-      "description": "Amazon AWS Session Token used when the user needs to assume an IAM role",
+      "description": "The session token of temporary AWS credentials, for example of an assumed IAM role. It is used only when useSessionCredentials is true, together with the accessKey and secretKey options. All three are then required: if one of the three is missing, creating the client fails.",
       "sourceType": "org.apache.camel.component.aws2.s3vectors.springboot.AWS2S3VectorsComponentConfiguration"
     },
     {
       "name": "camel.component.aws2-s3-vectors.top-k",
       "type": "java.lang.Integer",
-      "description": "The number of top similar vectors to return in a query",
+      "description": "The number of nearest vectors that a similarity search returns. It is used by queryVectors, where the CamelAwsS3VectorsTopK header replaces it, and by each poll of the consumer, where a positive maxMessagesPerPoll caps it.",
       "sourceType": "org.apache.camel.component.aws2.s3vectors.springboot.AWS2S3VectorsComponentConfiguration",
       "defaultValue": 10
     },
     {
       "name": "camel.component.aws2-s3-vectors.trust-all-certificates",
       "type": "java.lang.Boolean",
-      "description": "If we want to trust all certificates in case of overriding the endpoint",
+      "description": "Whether the S3 Vectors client accepts any TLS certificate of the server without checking it. It applies whether or not the endpoint is overridden. Use it only for tests, for example with a local emulator.",
       "sourceType": "org.apache.camel.component.aws2.s3vectors.springboot.AWS2S3VectorsComponentConfiguration",
       "defaultValue": false
     },
     {
       "name": "camel.component.aws2-s3-vectors.uri-endpoint-override",
       "type": "java.lang.String",
-      "description": "Set the overriding uri endpoint. This option needs to be used in combination with overrideEndpoint option",
+      "description": "The URI that the S3 Vectors client sends the requests to, for example http:\/\/localhost:4566 for a local emulator. It is used only when overrideEndpoint is true.",
       "sourceType": "org.apache.camel.component.aws2.s3vectors.springboot.AWS2S3VectorsComponentConfiguration"
     },
     {
       "name": "camel.component.aws2-s3-vectors.use-default-credentials-provider",
       "type": "java.lang.Boolean",
-      "description": "Set whether the S3 Vectors client should expect to load credentials through a default credentials provider.",
+      "description": "Whether to load the credentials with the default credentials provider chain of the AWS SDK, which looks in system properties, environment variables, the shared credentials and config files, and the container or instance role. It takes precedence over the other credentials options.",
       "sourceType": "org.apache.camel.component.aws2.s3vectors.springboot.AWS2S3VectorsComponentConfiguration",
       "defaultValue": false
     },
     {
       "name": "camel.component.aws2-s3-vectors.use-profile-credentials-provider",
       "type": "java.lang.Boolean",
-      "description": "Set whether the S3 Vectors client should expect to load credentials through a profile credentials provider.",
+      "description": "Whether to load the credentials from a profile of the AWS shared credentials and config files, the one of the profileCredentialsName option. It is not used when useDefaultCredentialsProvider is true, and it takes precedence over the session and static credentials.",
       "sourceType": "org.apache.camel.component.aws2.s3vectors.springboot.AWS2S3VectorsComponentConfiguration",
       "defaultValue": false
     },
     {
       "name": "camel.component.aws2-s3-vectors.use-session-credentials",
       "type": "java.lang.Boolean",
-      "description": "Set whether the S3 Vectors client should expect to use Session Credentials. This is useful in a situation in which the user needs to assume an IAM role for doing operations in S3 Vectors.",
+      "description": "Whether to use temporary credentials made of the accessKey, secretKey and sessionToken options, for example those of an assumed IAM role. It is not used when useDefaultCredentialsProvider or useProfileCredentialsProvider is true.",
       "sourceType": "org.apache.camel.component.aws2.s3vectors.springboot.AWS2S3VectorsComponentConfiguration",
       "defaultValue": false
     },
     {
       "name": "camel.component.aws2-s3-vectors.vector-dimensions",
       "type": "java.lang.Integer",
-      "description": "The dimensions of the vector embeddings (default: 1536, which is the dimension for OpenAI text-embedding-3-small)",
+      "description": "The dimension of the index that createVectorIndex creates: the number of values of each vector, which must match the embedding model, for example 1536 for OpenAI text-embedding-3-small. The CamelAwsS3VectorsVectorDimensions header replaces it. Only createVectorIndex uses it.",
       "sourceType": "org.apache.camel.component.aws2.s3vectors.springboot.AWS2S3VectorsComponentConfiguration",
       "defaultValue": 1536
     },
     {
       "name": "camel.component.aws2-s3-vectors.vector-index-name",
       "type": "java.lang.String",
-      "description": "The name of the vector index",
+      "description": "The name of the vector index that the consumer and the producer operations on vectors (putVectors, queryVectors, getVectors, deleteVectors) and on an index (createVectorIndex, deleteVectorIndex, describeVectorIndex) use. The CamelAwsS3VectorsVectorIndexName header replaces it for one message of the producer. The consumer requires it.",
       "sourceType": "org.apache.camel.component.aws2.s3vectors.springboot.AWS2S3VectorsComponentConfiguration"
     },
     {

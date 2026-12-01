@@ -41,7 +41,11 @@ public class GoogleCloudStorageComponentConfiguration
      */
     private Boolean enabled;
     /**
-     * Setting the autocreation of the bucket bucketName.
+     * Whether to create a bucket that does not exist, in the storageLocation
+     * and with the storageClass. The endpoint checks its bucket when it starts,
+     * the consumer checks the destinationBucket of moveAfterRead when it
+     * starts, and the producer checks the destination bucket of each
+     * copyObject. When false, a missing bucket makes the calls fail.
      */
     private Boolean autoCreateBucket = true;
     /**
@@ -51,27 +55,41 @@ public class GoogleCloudStorageComponentConfiguration
      */
     private GoogleCloudStorageConfiguration configuration;
     /**
-     * The Object name inside the bucket
+     * The name of the object (Blob) in the bucket. The consumer then polls only
+     * this object instead of listing the bucket. The producer uses it as the
+     * object of the operation or of the upload, and it takes precedence over
+     * the CamelGoogleCloudStorageObjectName header.
      */
     private String objectName;
     /**
-     * The Service account key that can be used as credentials for the Storage
-     * client. It can be loaded by default from classpath, but you can prefix
-     * with classpath:, file:, or http: to load the resource from different
-     * systems.
+     * The service account key file (JSON) used as the credentials of the
+     * Storage client. It is loaded as a resource: the classpath:, file:, http:
+     * or https: prefix says where from, and a value without a prefix is looked
+     * up on the classpath first and then in the file system. When not set, the
+     * Application Default Credentials are used, for example from the
+     * GOOGLE_APPLICATION_CREDENTIALS environment variable. Not used when
+     * useWorkloadIdentityFederation is enabled or when storageClient is set.
      */
     private String serviceAccountKey;
     /**
-     * The Cloud Storage class to use when creating the new buckets
+     * The default storage class of the buckets that the component creates when
+     * autoCreateBucket is enabled. An object uploaded without a storage class
+     * of its own gets the storage class of its bucket. Not used for a bucket
+     * that already exists.
      */
     private StorageClass storageClass = StorageClass.STANDARD;
     /**
-     * The storage client. The option is a com.google.cloud.storage.Storage
-     * type.
+     * The Storage client to use. When not set, a single Storage in the registry
+     * is used, or else the endpoint creates one, with the credentials that
+     * serviceAccountKey and useWorkloadIdentityFederation describe. Those
+     * options are not used when a client is set. The option is a
+     * com.google.cloud.storage.Storage type.
      */
     private Storage storageClient;
     /**
-     * The Cloud Storage location to use when creating the new buckets
+     * The location, such as US, EU or US-EAST1, of the buckets that the
+     * component creates when autoCreateBucket is enabled. Not used for a bucket
+     * that already exists.
      */
     private String storageLocation = "US-EAST1";
     /**
@@ -89,52 +107,62 @@ public class GoogleCloudStorageComponentConfiguration
      */
     private Boolean bridgeErrorHandler = false;
     /**
-     * Delete objects from the bucket after they have been retrieved. The delete
-     * is only performed if the Exchange is committed. If a rollback occurs, the
-     * object is not deleted. If this option is false, then the same objects
-     * will be retrieve over and over again on the polls.
+     * Whether to delete each consumed object from the bucket after its exchange
+     * completed successfully. When the exchange fails, the object is not
+     * deleted and a later poll consumes it again. When false, the objects stay
+     * in the bucket and every poll consumes them again.
      */
     private Boolean deleteAfterRead = true;
     /**
-     * Define the destination bucket where an object must be moved when
-     * moveAfterRead is set to true.
+     * The bucket that moveAfterRead copies the consumed objects to. Required
+     * when moveAfterRead is enabled. When it does not exist, the consumer
+     * creates it at start if autoCreateBucket is enabled.
      */
     private String destinationBucket;
     /**
-     * The folder or filename to use when downloading the blob. By default, this
-     * specifies the folder name, and the name of the file is the blob name. For
-     * example, setting this to mydownload will be the same as setting
-     * mydownload/${file:name}. You can use dynamic expressions for fine-grained
-     * control. For example, you can specify ${date:now:yyyyMMdd}/${file:name}
-     * to store the blob in sub folders based on today's day. Only ${file:name}
-     * and ${file:name.noext} is supported as dynamic tokens for the blob name.
+     * Downloads the content of each consumed object to a local file, whose
+     * java.io.File is the message body, instead of into memory. A value without
+     * ${...} is a directory, and the file is the object name in it: mydownload
+     * is the same as mydownload/${file:name}. A value with ${...} is a file
+     * language expression in which ${file:name} is the object name, such as
+     * ${date:now:yyyyMMdd}/${file:name}. The consumer does not create
+     * directories: the parent directory of the file must exist. An object name
+     * that is absolute or has a .. segment is rejected, as is a file outside
+     * the directory before the first ${...} (the working directory when there
+     * is none). Used only when includeBody is enabled.
      */
     private String downloadFileName;
     /**
-     * A regular expression to include only blobs with name matching it.
+     * A regular expression that the whole name of an object must match for the
+     * consumer to consume it. Not used when objectName is set.
      */
     private String filter;
     /**
-     * If it is true, the Object exchange will be consumed and put into the
-     * body. If false the Object stream will be put raw into the body and the
-     * headers will be set with the object metadata.
+     * Whether to download the content of the object into the message body. When
+     * false, the body is the Blob, which holds the metadata of the object and
+     * not its content. The headers with the metadata of the object are set in
+     * both cases.
      */
     private Boolean includeBody = true;
     /**
-     * If it is true, the folders/directories will be consumed. If it is false,
-     * they will be ignored, and Exchanges will not be created for those
+     * Whether to consume the objects whose name ends with a slash (/), which
+     * stand for folders. When false, the consumer skips them.
      */
     private Boolean includeFolders = true;
     /**
-     * Move objects from the origin bucket to a different bucket after they have
-     * been retrieved. To accomplish the operation the destinationBucket option
-     * must be set. The copy bucket operation is only performed if the Exchange
-     * is committed. If a rollback occurs, the object is not moved.
+     * Whether to copy each consumed object, under the same name, to the
+     * destinationBucket after its exchange completed successfully. The object
+     * is removed from the bucket only when deleteAfterRead is enabled too (the
+     * default); otherwise it stays and a later poll consumes and copies it
+     * again. When the exchange fails, the object is not copied.
      */
     private Boolean moveAfterRead = false;
     /**
-     * The prefix which is used in the BlobListOptions to only consume objects
-     * we are interested in
+     * Consumes only the objects whose name starts with this prefix, which the
+     * consumer passes to the listing of the bucket as BlobListOption.prefix.
+     * Not used when objectName is set. The listObjects operation of the
+     * producer takes its prefix from the CamelGoogleCloudStoragePrefixName
+     * header instead.
      */
     private String prefix;
     /**
@@ -155,7 +183,9 @@ public class GoogleCloudStorageComponentConfiguration
      */
     private StorageClass objectStorageClass;
     /**
-     * Set the operation for the producer
+     * The operation that the producer performs, when the
+     * CamelGoogleCloudStorageOperation header does not set one. When neither
+     * sets an operation, the producer uploads the message body as an object.
      */
     private GoogleCloudStorageOperations operation;
     /**
@@ -199,8 +229,9 @@ public class GoogleCloudStorageComponentConfiguration
      * type external_account), which says how to exchange a token of an external
      * identity provider, such as AWS, Azure or an OIDC provider, for Google
      * credentials. Used when useWorkloadIdentityFederation is enabled. It is
-     * loaded from the classpath by default; prefix it with classpath:, file:,
-     * http: or https: to load it from another location.
+     * loaded as a resource: the classpath:, file:, http: or https: prefix says
+     * where from, and a value without a prefix is looked up on the classpath
+     * first and then in the file system.
      */
     private String workloadIdentityConfig;
 

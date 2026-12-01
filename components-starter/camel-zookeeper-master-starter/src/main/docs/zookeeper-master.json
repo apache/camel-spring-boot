@@ -30,13 +30,13 @@
     {
       "name": "camel.component.zookeeper-master.container-id-factory",
       "type": "org.apache.camel.component.zookeepermaster.ContainerIdFactory",
-      "description": "To use a custom ContainerIdFactory for creating container ids. The option is a org.apache.camel.component.zookeepermaster.ContainerIdFactory type.",
+      "description": "A custom factory of the container id: the id of this node in the group, which is stored in the znode of the node. The default factory uses the runtime.id system property, or a random UUID. The id must be unique among the nodes of a group: when several znodes of a group have the same container id, only the newest of them counts. The option is a org.apache.camel.component.zookeepermaster.ContainerIdFactory type.",
       "sourceType": "org.apache.camel.component.zookeepermaster.springboot.MasterComponentConfiguration"
     },
     {
       "name": "camel.component.zookeeper-master.curator",
       "type": "org.apache.curator.framework.CuratorFramework",
-      "description": "To use a custom configured CuratorFramework as connection to zookeeper ensemble. The option is a org.apache.curator.framework.CuratorFramework type.",
+      "description": "A started CuratorFramework client to connect to ZooKeeper with, instead of the client that the component creates from zooKeeperUrl, zooKeeperPassword and maximumConnectionTimeout. When not set, a CuratorFramework bean named curator in the registry is used, if there is one. The component does not close a client it did not create. The option is a org.apache.curator.framework.CuratorFramework type.",
       "sourceType": "org.apache.camel.component.zookeepermaster.springboot.MasterComponentConfiguration"
     },
     {
@@ -53,27 +53,27 @@
     {
       "name": "camel.component.zookeeper-master.maximum-connection-timeout",
       "type": "java.lang.Integer",
-      "description": "Timeout in millis to use when connecting to the zookeeper ensemble",
+      "description": "The connection timeout, in milliseconds, of the CuratorFramework client that the component creates: how long a ZooKeeper operation waits for the connection to the ensemble before it fails with a connection loss. The session timeout is not set and stays at the Curator default (60 seconds). Not used when the curator option or a curator bean is used.",
       "sourceType": "org.apache.camel.component.zookeepermaster.springboot.MasterComponentConfiguration",
       "defaultValue": 10000
     },
     {
       "name": "camel.component.zookeeper-master.zk-root",
       "type": "java.lang.String",
-      "description": "The root path to use in zookeeper where information is stored which nodes are master\/slave etc. Will by default use: \/camel\/zookeepermaster\/clusters\/master",
+      "description": "The ZooKeeper path under which each group has its znode (zkRoot\/groupName). Each node of the group creates an ephemeral sequential znode below it, and the node with the lowest sequence number is the master. Missing parent znodes are created.",
       "sourceType": "org.apache.camel.component.zookeepermaster.springboot.MasterComponentConfiguration",
       "defaultValue": "\/camel\/zookeepermaster\/clusters\/master"
     },
     {
       "name": "camel.component.zookeeper-master.zoo-keeper-password",
       "type": "java.lang.String",
-      "description": "The password to use when connecting to the zookeeper ensemble",
+      "description": "The password that the client authenticates to ZooKeeper with, using the digest scheme and the user name fabric (auth info fabric:password). When not set, the zookeeper.password system property is used. The znodes the component creates get the open ACL of Curator (world:anyone), so the password does not protect them. Not used when the curator option or a curator bean is used.",
       "sourceType": "org.apache.camel.component.zookeepermaster.springboot.MasterComponentConfiguration"
     },
     {
       "name": "camel.component.zookeeper-master.zoo-keeper-url",
       "type": "java.lang.String",
-      "description": "The url for the zookeeper ensemble",
+      "description": "The connect string of the ZooKeeper ensemble: a comma-separated list of host:port pairs, such as zk1:2181,zk2:2181,zk3:2181. When not set, the ZOOKEEPER_URL environment variable, then the ZK_CLIENT_SERVICE_HOST and ZK_CLIENT_SERVICE_PORT environment variables, then the zookeeper.url system property are used, and localhost:2181 at last. Not used when the curator option or a curator bean is used.",
       "sourceType": "org.apache.camel.component.zookeepermaster.springboot.MasterComponentConfiguration",
       "defaultValue": "localhost:2181"
     }

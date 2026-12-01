@@ -182,9 +182,9 @@ public class RedshiftData2ComponentConfiguration
     private String sessionToken;
     /**
      * Whether the client uses temporary session credentials made of accessKey,
-     * secretKey and sessionToken, for example after assuming an IAM role. If
-     * sessionToken is not set, the client uses accessKey and secretKey as
-     * static credentials.
+     * secretKey and sessionToken, for example after assuming an IAM role. All
+     * three are required: if one of the three is missing, creating the client
+     * fails.
      */
     private Boolean useSessionCredentials = false;
 

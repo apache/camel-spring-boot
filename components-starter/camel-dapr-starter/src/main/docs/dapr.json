@@ -30,13 +30,13 @@
     {
       "name": "camel.component.dapr.binding-name",
       "type": "java.lang.String",
-      "description": "The name of the Dapr binding to invoke",
+      "description": "The name of the Dapr output binding component to call with the invokeBinding operation.",
       "sourceType": "org.apache.camel.component.dapr.springboot.DaprComponentConfiguration"
     },
     {
       "name": "camel.component.dapr.binding-operation",
       "type": "java.lang.String",
-      "description": "The operation to perform on the binding",
+      "description": "The operation of the output binding to call with the invokeBinding operation, such as create, get, delete or list. The supported operations depend on the binding component.",
       "sourceType": "org.apache.camel.component.dapr.springboot.DaprComponentConfiguration"
     },
     {
@@ -49,43 +49,43 @@
     {
       "name": "camel.component.dapr.client",
       "type": "io.dapr.client.DaprClient",
-      "description": "The Dapr Client. The option is a io.dapr.client.DaprClient type.",
+      "description": "The DaprClient for service invocation, state, publishing to pub\/sub, bindings, secrets and configuration (also the configuration consumer). When not set, the endpoint builds one with DaprClientBuilder, which connects to the Dapr sidecar given by the Dapr properties, such as DAPR_SIDECAR_IP and DAPR_GRPC_PORT. The option is a io.dapr.client.DaprClient type.",
       "sourceType": "org.apache.camel.component.dapr.springboot.DaprComponentConfiguration"
     },
     {
       "name": "camel.component.dapr.concurrency",
       "type": "io.dapr.client.domain.StateOptions$Concurrency",
-      "description": "Concurrency mode to use with state operations",
+      "description": "The concurrency mode of the state save, get and delete operations: FIRST_WRITE (first-write-wins) or LAST_WRITE (last-write-wins). When not set, the state store applies its default, which is last-write-wins.",
       "sourceType": "org.apache.camel.component.dapr.springboot.DaprComponentConfiguration"
     },
     {
       "name": "camel.component.dapr.config-keys",
       "type": "java.lang.String",
-      "description": "List of keys for configuration operation",
+      "description": "The keys of the configuration items to get (producer) or whose changes to receive (consumer) with the configuration operation, as a comma-separated list. Required for the configuration operation.",
       "sourceType": "org.apache.camel.component.dapr.springboot.DaprComponentConfiguration"
     },
     {
       "name": "camel.component.dapr.config-store",
       "type": "java.lang.String",
-      "description": "The name of the Dapr configuration store to interact with, defined in statestore.yaml config",
+      "description": "The name of the Dapr configuration store component of the configuration operation, to get configuration items (producer) or to subscribe to their changes (consumer).",
       "sourceType": "org.apache.camel.component.dapr.springboot.DaprComponentConfiguration"
     },
     {
       "name": "camel.component.dapr.configuration",
       "type": "org.apache.camel.component.dapr.DaprConfiguration",
-      "description": "The component configurations. The option is a org.apache.camel.component.dapr.DaprConfiguration type.",
+      "description": "The configuration shared by the endpoints of this component. The option is a org.apache.camel.component.dapr.DaprConfiguration type.",
       "sourceType": "org.apache.camel.component.dapr.springboot.DaprComponentConfiguration"
     },
     {
       "name": "camel.component.dapr.consistency",
       "type": "io.dapr.client.domain.StateOptions$Consistency",
-      "description": "Consistency level to use with state operations",
+      "description": "The consistency level of the state save, get and delete operations: EVENTUAL or STRONG. When not set, the state store applies its default, which is eventual consistency.",
       "sourceType": "org.apache.camel.component.dapr.springboot.DaprComponentConfiguration"
     },
     {
       "name": "camel.component.dapr.content-type",
       "type": "java.lang.String",
-      "description": "The contentType for the Pub\/Sub component to use.",
+      "description": "The content type of the event data that the pubSub producer publishes. When not set, the Dapr client uses the content type of its serializer, application\/json by default.",
       "sourceType": "org.apache.camel.component.dapr.springboot.DaprComponentConfiguration"
     },
     {
@@ -96,7 +96,7 @@
     {
       "name": "camel.component.dapr.e-tag",
       "type": "java.lang.String",
-      "description": "The eTag for optimistic concurrency during state save or delete operations",
+      "description": "The ETag of the value in the state store, for optimistic concurrency of the state save and delete operations: the state store applies the change only when the ETag matches the current ETag of the value.",
       "sourceType": "org.apache.camel.component.dapr.springboot.DaprComponentConfiguration"
     },
     {
@@ -108,19 +108,19 @@
     {
       "name": "camel.component.dapr.event-name",
       "type": "java.lang.String",
-      "description": "The name of the event. Event names are case-insensitive",
+      "description": "The name of the event to send to the workflow instance with the raiseEvent workflow operation. Event names are case-insensitive.",
       "sourceType": "org.apache.camel.component.dapr.springboot.DaprComponentConfiguration"
     },
     {
       "name": "camel.component.dapr.expiry-in-seconds",
       "type": "java.lang.Integer",
-      "description": "The expiry time in seconds for the lock",
+      "description": "The time in seconds after which the lock expires, if not unlocked before. Required for the tryLock lock operation.",
       "sourceType": "org.apache.camel.component.dapr.springboot.DaprComponentConfiguration"
     },
     {
       "name": "camel.component.dapr.get-workflow-i-o",
       "type": "java.lang.Boolean",
-      "description": "Set true to fetch the workflow instance's inputs, outputs, and custom status, or false to omit",
+      "description": "Whether the state, waitForInstanceStart and waitForInstanceCompletion workflow operations also fetch the inputs, outputs and custom status of the workflow instance.",
       "sourceType": "org.apache.camel.component.dapr.springboot.DaprComponentConfiguration",
       "defaultValue": false
     },
@@ -133,13 +133,13 @@
     {
       "name": "camel.component.dapr.http-extension",
       "type": "io.dapr.client.domain.HttpExtension",
-      "description": "HTTP method to use when invoking the service. Accepts verbs like GET, POST, PUT, DELETE, etc. Creates a minimal HttpExtension with no headers or query params. Takes precedence over verb. The option is a io.dapr.client.domain.HttpExtension type.",
+      "description": "The HttpExtension (HTTP method, query parameters and HTTP headers) of the invokeService operation. A text value is converted to the HttpExtension constant of that HTTP method, without query parameters or HTTP headers: GET, POST, PUT, DELETE, HEAD, CONNECT, OPTIONS or TRACE (any case), and NONE for any other value. When set, the verb option and the CamelDaprVerb, CamelDaprQueryParameters and CamelDaprHttpHeaders headers are not used. The option is a io.dapr.client.domain.HttpExtension type.",
       "sourceType": "org.apache.camel.component.dapr.springboot.DaprComponentConfiguration"
     },
     {
       "name": "camel.component.dapr.key",
       "type": "java.lang.String",
-      "description": "The key used to identify the state\/secret object within the specified state\/secret store",
+      "description": "The key of the value in the state store for the state save, get and delete operations, or the name of the secret to get with the secret operation. When the secret operation has no key, it gets all the secrets of the secret store.",
       "sourceType": "org.apache.camel.component.dapr.springboot.DaprComponentConfiguration"
     },
     {
@@ -152,137 +152,137 @@
     {
       "name": "camel.component.dapr.lock-operation",
       "type": "org.apache.camel.component.dapr.LockOperation",
-      "description": "The lock operation to perform on the store. Required for DaprOperation.lock operation",
+      "description": "The operation on the distributed lock: tryLock acquires the lock (the message body is then true when acquired, false otherwise), unlock releases it.",
       "sourceType": "org.apache.camel.component.dapr.springboot.DaprComponentConfiguration",
       "defaultValue": "trylock"
     },
     {
       "name": "camel.component.dapr.lock-owner",
       "type": "java.lang.String",
-      "description": "The lock owner identifier for the lock",
+      "description": "The ID of the owner of the lock: only the owner that acquired the lock can unlock it. Required for the lock operation.",
       "sourceType": "org.apache.camel.component.dapr.springboot.DaprComponentConfiguration"
     },
     {
       "name": "camel.component.dapr.metadata",
       "type": "java.util.Map<java.lang.String,java.lang.String>",
-      "description": "Additional key-value pairs to pass to the Dapr building block, such as metadata.namespace=production. The CamelDaprMetadata header takes the place of these for one message, except for the secret operation unless allowSecretStoreAndKeyFromHeaders is enabled. This is a multi-value option with prefix: metadata.",
+      "description": "Additional key-value pairs to pass as metadata to the Dapr building block, such as metadata.namespace=production. Used by the state get, getBulk, delete and executeTransaction operations, pubSub, invokeBinding, secret and configuration; the state save and saveBulk, invokeService, lock and workflow operations and the consumers do not pass it. The CamelDaprMetadata header takes the place of these for one message, except for the secret operation unless allowSecretStoreAndKeyFromHeaders is enabled. This is a multi-value option with prefix: metadata.",
       "sourceType": "org.apache.camel.component.dapr.springboot.DaprComponentConfiguration"
     },
     {
       "name": "camel.component.dapr.method-to-invoke",
       "type": "java.lang.String",
-      "description": "The name of the method or route to invoke on the target service",
+      "description": "The method to call on the service with the invokeService operation: the path that follows \/method\/ in the Dapr invocation URL, such as orders or api\/orders.",
       "sourceType": "org.apache.camel.component.dapr.springboot.DaprComponentConfiguration"
     },
     {
       "name": "camel.component.dapr.preview-client",
       "type": "io.dapr.client.DaprPreviewClient",
-      "description": "The Dapr Preview Client. The option is a io.dapr.client.DaprPreviewClient type.",
+      "description": "The DaprPreviewClient for the lock operation and the pubSub consumer (streaming subscription to a topic). When not set, one is built with DaprClientBuilder from the Dapr properties. The option is a io.dapr.client.DaprPreviewClient type.",
       "sourceType": "org.apache.camel.component.dapr.springboot.DaprComponentConfiguration"
     },
     {
       "name": "camel.component.dapr.pub-sub-name",
       "type": "java.lang.String",
-      "description": "The name of the Dapr Pub\/Sub component to use. This identifies which underlying messaging system Dapr will interact with for publishing or subscribing to events.",
+      "description": "The name of the Dapr pub\/sub component to publish to (producer) or to subscribe to (consumer) with the pubSub operation. Required for the pubSub operation.",
       "sourceType": "org.apache.camel.component.dapr.springboot.DaprComponentConfiguration"
     },
     {
       "name": "camel.component.dapr.reason",
       "type": "java.lang.String",
-      "description": "Reason for suspending\/resuming the workflow instance",
+      "description": "The reason for suspending or resuming the workflow instance. Required for the suspend and resume workflow operations.",
       "sourceType": "org.apache.camel.component.dapr.springboot.DaprComponentConfiguration"
     },
     {
       "name": "camel.component.dapr.resource-id",
       "type": "java.lang.String",
-      "description": "The resource Id for the lock",
+      "description": "The ID of the resource to lock or unlock with the lock operation. Required for the lock operation.",
       "sourceType": "org.apache.camel.component.dapr.springboot.DaprComponentConfiguration"
     },
     {
       "name": "camel.component.dapr.secret-store",
       "type": "java.lang.String",
-      "description": "The name of the Dapr secret store to interact with, defined in local-secret-store.yaml config",
+      "description": "The name of the Dapr secret store component of the secret operation. Required for the secret operation.",
       "sourceType": "org.apache.camel.component.dapr.springboot.DaprComponentConfiguration"
     },
     {
       "name": "camel.component.dapr.service-to-invoke",
       "type": "java.lang.String",
-      "description": "Target service to invoke. Can be a Dapr App ID, a named HTTPEndpoint, or a FQDN\/public URL",
+      "description": "The service to call with the invokeService operation: the app ID of a Dapr application, the name of an HTTPEndpoint resource, or the URL of a non-Dapr endpoint.",
       "sourceType": "org.apache.camel.component.dapr.springboot.DaprComponentConfiguration"
     },
     {
       "name": "camel.component.dapr.state-operation",
       "type": "org.apache.camel.component.dapr.StateOperation",
-      "description": "The state operation to perform on the state store. Required for DaprOperation.state operation",
+      "description": "The operation on the state store: save (one key), saveBulk (the states of the CamelDaprStates header), get (one key), getBulk (the keys of the CamelDaprKeys header), delete (one key) or executeTransaction (the operations of the CamelDaprTransactions header in one transaction).",
       "sourceType": "org.apache.camel.component.dapr.springboot.DaprComponentConfiguration",
       "defaultValue": "get"
     },
     {
       "name": "camel.component.dapr.state-store",
       "type": "java.lang.String",
-      "description": "The name of the Dapr state store to interact with, defined in statestore.yaml config",
+      "description": "The name of the Dapr state store component of the state operation. Required for the state operation.",
       "sourceType": "org.apache.camel.component.dapr.springboot.DaprComponentConfiguration"
     },
     {
       "name": "camel.component.dapr.store-name",
       "type": "java.lang.String",
-      "description": "The lock store name",
+      "description": "The name of the Dapr lock store component of the lock operation. Required for the lock operation.",
       "sourceType": "org.apache.camel.component.dapr.springboot.DaprComponentConfiguration"
     },
     {
       "name": "camel.component.dapr.timeout",
       "type": "java.time.Duration",
-      "description": "The amount of time to wait for the workflow instance to start\/complete",
+      "description": "How long the waitForInstanceStart and waitForInstanceCompletion workflow operations wait for the workflow instance to start or to complete, before they fail. Required for these operations.",
       "sourceType": "org.apache.camel.component.dapr.springboot.DaprComponentConfiguration"
     },
     {
       "name": "camel.component.dapr.topic",
       "type": "java.lang.String",
-      "description": "The name of the topic to subscribe to. The topic must exist in the Pub\/Sub component configured under the given pubsubName.",
+      "description": "The topic to publish to (producer) or to subscribe to (consumer) in the pub\/sub component given by pubSubName. Required for the pubSub operation.",
       "sourceType": "org.apache.camel.component.dapr.springboot.DaprComponentConfiguration"
     },
     {
       "name": "camel.component.dapr.verb",
       "type": "java.lang.String",
-      "description": "The HTTP verb to use for invoking the method",
+      "description": "The HTTP method of the invokeService operation, in upper case: GET, POST, PUT, DELETE, PATCH, HEAD, CONNECT, OPTIONS or TRACE. Not used when an HttpExtension is set with the httpExtension option or the CamelDaprHttpExtension header.",
       "sourceType": "org.apache.camel.component.dapr.springboot.DaprComponentConfiguration",
       "defaultValue": "POST"
     },
     {
       "name": "camel.component.dapr.workflow-class",
       "type": "java.lang.String",
-      "description": "The FQCN of the class which implements io.dapr.workflows.Workflow",
+      "description": "The fully qualified name of the workflow class to start with the scheduleNew workflow operation: a class that implements io.dapr.workflows.Workflow and is registered in the workflow runtime. Required for scheduleNew.",
       "sourceType": "org.apache.camel.component.dapr.springboot.DaprComponentConfiguration"
     },
     {
       "name": "camel.component.dapr.workflow-client",
       "type": "io.dapr.workflows.client.DaprWorkflowClient",
-      "description": "The Dapr Workflow Client. The option is a io.dapr.workflows.client.DaprWorkflowClient type.",
+      "description": "The DaprWorkflowClient for the workflow operation. When not set, the endpoint creates one from the Dapr properties. The option is a io.dapr.workflows.client.DaprWorkflowClient type.",
       "sourceType": "org.apache.camel.component.dapr.springboot.DaprComponentConfiguration"
     },
     {
       "name": "camel.component.dapr.workflow-instance-id",
       "type": "java.lang.String",
-      "description": "The instance ID of the workflow",
+      "description": "The ID of the workflow instance. For scheduleNew it is the ID of the new instance, and the Dapr client generates a random UUID when it is not set; the other workflow operations require it.",
       "sourceType": "org.apache.camel.component.dapr.springboot.DaprComponentConfiguration"
     },
     {
       "name": "camel.component.dapr.workflow-operation",
       "type": "org.apache.camel.component.dapr.WorkflowOperation",
-      "description": "The workflow operation to perform. Required for DaprOperation.workflow operation",
+      "description": "The operation of the workflow client: scheduleNew (start a new workflow instance), terminate, purge (delete the state of a completed or terminated instance), suspend, resume, state (get the state of an instance), waitForInstanceStart, waitForInstanceCompletion or raiseEvent (send an event to an instance).",
       "sourceType": "org.apache.camel.component.dapr.springboot.DaprComponentConfiguration",
       "defaultValue": "schedulenew"
     },
     {
       "name": "camel.component.dapr.workflow-start-time",
       "type": "java.time.Instant",
-      "description": "The start time of the new workflow",
+      "description": "The time at which the scheduleNew workflow operation starts the new workflow instance. When not set, the instance starts right away.",
       "sourceType": "org.apache.camel.component.dapr.springboot.DaprComponentConfiguration"
     },
     {
       "name": "camel.component.dapr.workflow-version",
       "type": "java.lang.String",
-      "description": "The version of the workflow to start",
+      "description": "The version of the workflow to start with the scheduleNew workflow operation.",
       "sourceType": "org.apache.camel.component.dapr.springboot.DaprComponentConfiguration"
     }
   ],

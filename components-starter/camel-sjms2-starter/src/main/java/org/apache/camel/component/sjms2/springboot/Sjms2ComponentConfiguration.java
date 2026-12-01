@@ -42,16 +42,20 @@ public class Sjms2ComponentConfiguration
      */
     private Boolean enabled;
     /**
-     * Sets the JMS client ID to use. Note that this value, if specified, must
-     * be unique and can only be used by a single JMS connection instance. It is
-     * typically only required for durable topic subscriptions. If using Apache
-     * ActiveMQ you may prefer to use Virtual Topics instead.
+     * The JMS client ID that the consumers set on their JMS connection
+     * (Connection.setClientID), for the endpoints that do not set their own.
+     * The JMS provider allows a client ID on one connection at a time, so set
+     * it on the component only when it has a single consumer endpoint. A
+     * durable topic subscription that is not shared needs it. A request/reply
+     * producer sets it, with the suffix .CamelReplyManager, on the connection
+     * of its reply consumer.
      */
     private String clientId;
     /**
-     * The connection factory to be use. A connection factory must be configured
-     * either on the component or endpoint. The option is a
-     * jakarta.jms.ConnectionFactory type.
+     * The JMS ConnectionFactory that creates the JMS connections; set it on the
+     * component or on the endpoint. The producer opens and closes a connection
+     * for each message it sends, so use a pooling ConnectionFactory for
+     * producers. The option is a jakarta.jms.ConnectionFactory type.
      */
     private ConnectionFactory connectionFactory;
     /**
@@ -89,32 +93,36 @@ public class Sjms2ComponentConfiguration
      */
     private Boolean autowiredEnabled = true;
     /**
-     * To use a custom DestinationCreationStrategy. The option is a
+     * A custom DestinationCreationStrategy that creates the
+     * jakarta.jms.Destination for a destination name, and the temporary queue
+     * for the replies of request/reply. The default calls Session.createQueue,
+     * Session.createTopic or Session.createTemporaryQueue. The option is a
      * org.apache.camel.component.sjms.jms.DestinationCreationStrategy type.
      */
     private DestinationCreationStrategy destinationCreationStrategy;
     /**
-     * Specifies the JMS Exception Listener that is to be notified of any
-     * underlying JMS exceptions. The option is a jakarta.jms.ExceptionListener
-     * type.
+     * A jakarta.jms.ExceptionListener that the consumer (and the reply consumer
+     * of a request/reply producer) notifies when its JMS connection fails, or
+     * when a JMSException occurs while it handles a message. The consumer
+     * reconnects by itself (see recoveryInterval). The option is a
+     * jakarta.jms.ExceptionListener type.
      */
     private ExceptionListener exceptionListener;
     /**
-     * Pluggable strategy for encoding and decoding JMS keys so they can be
-     * compliant with the JMS specification. Camel provides one implementation
-     * out of the box: default. The default strategy will safely marshal dots
-     * and hyphens (. and -). Can be used for JMS brokers which do not care
-     * whether JMS header keys contain illegal characters. You can provide your
-     * own implementation of the
-     * org.apache.camel.component.jms.JmsKeyFormatStrategy and refer to it using
-     * the # notation. The option is a
+     * The strategy that encodes the names of Camel headers into names that JMS
+     * allows for message properties when sending, and decodes them when
+     * receiving. The default replaces a dot with _DOT_ and a hyphen with
+     * _HYPHEN_, and back. Refer to a custom
+     * org.apache.camel.component.sjms.jms.JmsKeyFormatStrategy with the #
+     * notation. The endpoints do not use the value set on the component: set it
+     * on the endpoint. The option is a
      * org.apache.camel.component.sjms.jms.JmsKeyFormatStrategy type.
      */
     private JmsKeyFormatStrategy jmsKeyFormatStrategy;
     /**
-     * To use the given MessageCreatedStrategy which are invoked when Camel
-     * creates new instances of jakarta.jms.Message objects when Camel is
-     * sending a JMS message. The option is a
+     * A MessageCreatedStrategy that Camel calls each time it creates a
+     * jakarta.jms.Message to send (also for the replies of the consumer), to
+     * change the message before it is sent. The option is a
      * org.apache.camel.component.sjms.jms.MessageCreatedStrategy type.
      */
     private MessageCreatedStrategy messageCreatedStrategy;
@@ -129,22 +137,25 @@ public class Sjms2ComponentConfiguration
      */
     private Boolean objectMessageEnabled = false;
     /**
-     * Specifies the interval between recovery attempts, i.e. when a connection
-     * is being refreshed, in milliseconds. The default is 5000 ms, that is, 5
-     * seconds. The option is a long type.
+     * The time in millis between the attempts of the consumer (and of the reply
+     * consumer of a request/reply producer) to reconnect after its JMS
+     * connection failed. The first attempt is made 1 second after the failure,
+     * and the attempts go on until one succeeds or the consumer stops. The
+     * option is a long type.
      */
     private Long recoveryInterval = 5000L;
     /**
-     * Specifies the maximum number of concurrent consumers for continue routing
-     * when timeout occurred when using request/reply over JMS.
+     * The maximum number of threads, per request/reply (InOut) producer, that
+     * continue routing the exchanges whose reply did not arrive within the
+     * requestTimeout (they continue with an ExchangeTimedOutException). Must be
+     * at least 1.
      */
     private Integer replyToOnTimeoutMaxConcurrentConsumers = 1;
     /**
-     * Configures how often Camel should check for timed out Exchanges when
-     * doing request/reply over JMS. By default Camel checks once per second.
-     * But if you must react faster when a timeout occurs, then you can lower
-     * this interval, to check more frequently. The timeout is determined by the
-     * option requestTimeout. The option is a long type.
+     * How often, in millis, a request/reply (InOut) producer checks for
+     * requests whose requestTimeout has passed, and fails them with an
+     * ExchangeTimedOutException. Lower it to react sooner to a timeout. The
+     * option is a long type.
      */
     private Long requestTimeoutCheckerInterval = 1000L;
     /**

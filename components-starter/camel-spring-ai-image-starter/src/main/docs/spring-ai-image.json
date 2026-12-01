@@ -23,7 +23,7 @@
     {
       "name": "camel.component.spring-ai-image.configuration",
       "type": "org.apache.camel.component.springai.image.SpringAiImageConfiguration",
-      "description": "The configuration. The option is a org.apache.camel.component.springai.image.SpringAiImageConfiguration type.",
+      "description": "The configuration that each endpoint starts from. The options of an endpoint override it. The option is a org.apache.camel.component.springai.image.SpringAiImageConfiguration type.",
       "sourceType": "org.apache.camel.component.springai.image.springboot.SpringAiImageComponentConfiguration"
     },
     {
@@ -40,13 +40,13 @@
     {
       "name": "camel.component.spring-ai-image.height",
       "type": "java.lang.Integer",
-      "description": "Image height in pixels",
+      "description": "The height of the image in pixels. The accepted sizes depend on the provider and the model. OpenAI uses the height only together with the width, as the size WIDTHxHEIGHT (such as 1024x1024).",
       "sourceType": "org.apache.camel.component.springai.image.springboot.SpringAiImageComponentConfiguration"
     },
     {
       "name": "camel.component.spring-ai-image.image-model",
       "type": "org.springframework.ai.image.ImageModel",
-      "description": "The ImageModel to use for generating images. The option is a org.springframework.ai.image.ImageModel type.",
+      "description": "The Spring AI ImageModel that generates the images, such as OpenAiImageModel. When not set, the single ImageModel in the registry is used. The option is a org.springframework.ai.image.ImageModel type.",
       "sourceType": "org.apache.camel.component.springai.image.springboot.SpringAiImageComponentConfiguration"
     },
     {
@@ -59,31 +59,31 @@
     {
       "name": "camel.component.spring-ai-image.model",
       "type": "java.lang.String",
-      "description": "The model to use for image generation",
+      "description": "The name of the model of the provider that generates the images, such as dall-e-3. When not set, the model of the default options of the ImageModel is used.",
       "sourceType": "org.apache.camel.component.springai.image.springboot.SpringAiImageComponentConfiguration"
     },
     {
       "name": "camel.component.spring-ai-image.n",
       "type": "java.lang.Integer",
-      "description": "Number of images to generate",
+      "description": "The number of images to generate. When the model returns more than one image, the message body is a List of Image. When not set, the ImageModel uses its default.",
       "sourceType": "org.apache.camel.component.springai.image.springboot.SpringAiImageComponentConfiguration"
     },
     {
       "name": "camel.component.spring-ai-image.response-format",
       "type": "java.lang.String",
-      "description": "Response format: url or b64_json",
+      "description": "The format of the generated image: url (the Image has a URL to download the image from) or b64_json (the Image has the base64-encoded image data, which converts to byte[]). When not set, the provider default applies. Support depends on the provider and the model.",
       "sourceType": "org.apache.camel.component.springai.image.springboot.SpringAiImageComponentConfiguration"
     },
     {
       "name": "camel.component.spring-ai-image.style",
       "type": "java.lang.String",
-      "description": "Image style (e.g., vivid, natural)",
+      "description": "The style of the generated image, such as vivid or natural for the OpenAI dall-e-3 model. The accepted values depend on the provider and the model.",
       "sourceType": "org.apache.camel.component.springai.image.springboot.SpringAiImageComponentConfiguration"
     },
     {
       "name": "camel.component.spring-ai-image.width",
       "type": "java.lang.Integer",
-      "description": "Image width in pixels",
+      "description": "The width of the image in pixels. The accepted sizes depend on the provider and the model. OpenAI uses the width only together with the height, as the size WIDTHxHEIGHT (such as 1024x1024).",
       "sourceType": "org.apache.camel.component.springai.image.springboot.SpringAiImageComponentConfiguration"
     }
   ],

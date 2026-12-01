@@ -16,14 +16,14 @@
     {
       "name": "camel.component.freemarker.allow-context-map-all",
       "type": "java.lang.Boolean",
-      "description": "Sets whether the context map should allow access to all details. By default only the message body and headers can be accessed. This option can be enabled for full access to the current Exchange and CamelContext. Doing so impose a potential security risk as this opens access to the full power of CamelContext API.",
+      "description": "Whether the data model that the producer builds from the exchange also has the exchange, in, request, out, response, exchangeProperty, exchangeProperties and camelContext entries. If false, it has only the body, header, headers, variable, variables and exception entries. Enabling it gives the template the whole Exchange and CamelContext API. The default for the endpoints of the component.",
       "sourceType": "org.apache.camel.component.freemarker.springboot.FreemarkerComponentConfiguration",
       "defaultValue": false
     },
     {
       "name": "camel.component.freemarker.allow-template-from-header",
       "type": "java.lang.Boolean",
-      "description": "Whether to allow to use resource template from header or not (default false). Enabling this allows to specify dynamic templates via message header. However this can be seen as a potential security vulnerability if the header is coming from a malicious user, so use this with care.",
+      "description": "Whether the producer reads the CamelFreemarkerResourceUri, CamelFreemarkerTemplate and CamelFreemarkerDataModel headers. If false, the producer ignores all three headers. A template from a header can do all that FreeMarker allows, such as calling the methods of the objects in the data model and, with the default settings of FreeMarker, running commands with the ?new built-in, and the CamelFreemarkerResourceUri header can name any resource, such as a file or an http URL. Enable it only when the route sets these headers, not a message sender.",
       "sourceType": "org.apache.camel.component.freemarker.springboot.FreemarkerComponentConfiguration",
       "defaultValue": false
     },
@@ -37,13 +37,13 @@
     {
       "name": "camel.component.freemarker.configuration",
       "type": "freemarker.template.Configuration",
-      "description": "To use an existing freemarker.template.Configuration instance as the configuration. The option is a freemarker.template.Configuration type.",
+      "description": "The freemarker.template.Configuration for the endpoints of the component, each of which uses a copy (clone) of it. If not set, the component creates one with incompatible improvements 2.3.34 and a template loader that loads the templates through Camel, from the classpath unless the name has a scheme such as file:, and applies localizedLookup. The option is a freemarker.template.Configuration type.",
       "sourceType": "org.apache.camel.component.freemarker.springboot.FreemarkerComponentConfiguration"
     },
     {
       "name": "camel.component.freemarker.content-cache",
       "type": "java.lang.Boolean",
-      "description": "Sets whether to use resource content cache or not",
+      "description": "Whether the endpoints of the component cache their template, unless the contentCache option of the endpoint says otherwise. The producer reads a resourceUri with a scheme, such as classpath: or file:, once and keeps its content. A resourceUri without a scheme is loaded by FreeMarker, whose template cache checks whether the template changed once templateUpdateDelay has passed. If false, FreeMarker caches no templates and the producer reads the template on each exchange.",
       "sourceType": "org.apache.camel.component.freemarker.springboot.FreemarkerComponentConfiguration",
       "defaultValue": true
     },
@@ -68,7 +68,7 @@
     {
       "name": "camel.component.freemarker.localized-lookup",
       "type": "java.lang.Boolean",
-      "description": "Enables\/disables localized template lookup. Disabled by default.",
+      "description": "Whether FreeMarker looks for a localized variant of a template first: for foo.ftl and the locale en_US, the default locale of the JVM, it tries foo_en_US.ftl, foo_en.ftl and then foo.ftl. Only for the templates that FreeMarker loads, which are a resourceUri without a scheme and the templates of #include and #import. Not used when the configuration option is set.",
       "sourceType": "org.apache.camel.component.freemarker.springboot.FreemarkerComponentConfiguration",
       "defaultValue": false
     }

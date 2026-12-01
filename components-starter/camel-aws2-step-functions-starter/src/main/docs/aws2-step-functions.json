@@ -16,7 +16,7 @@
     {
       "name": "camel.component.aws2-step-functions.access-key",
       "type": "java.lang.String",
-      "description": "The access key ID of the AWS credentials, used together with the secretKey option. It is required, unless awsSfnClient is set or useDefaultCredentialsProvider, useProfileCredentialsProvider or useSessionCredentials is true.",
+      "description": "The access key ID of the AWS credentials, used together with the secretKey option. It is required, unless awsSfnClient is set or useDefaultCredentialsProvider or useProfileCredentialsProvider is true. It is also required when useSessionCredentials is true.",
       "sourceType": "org.apache.camel.component.aws2.stepfunctions.springboot.StepFunctions2ComponentConfiguration"
     },
     {
@@ -124,13 +124,13 @@
     {
       "name": "camel.component.aws2-step-functions.secret-key",
       "type": "java.lang.String",
-      "description": "The secret access key of the AWS credentials, used together with the accessKey option. It is required, unless awsSfnClient is set or useDefaultCredentialsProvider, useProfileCredentialsProvider or useSessionCredentials is true.",
+      "description": "The secret access key of the AWS credentials, used together with the accessKey option. It is required, unless awsSfnClient is set or useDefaultCredentialsProvider or useProfileCredentialsProvider is true. It is also required when useSessionCredentials is true.",
       "sourceType": "org.apache.camel.component.aws2.stepfunctions.springboot.StepFunctions2ComponentConfiguration"
     },
     {
       "name": "camel.component.aws2-step-functions.session-token",
       "type": "java.lang.String",
-      "description": "The session token of temporary AWS credentials, for example of an assumed IAM role. It is used only when useSessionCredentials is true, together with the accessKey and secretKey options. When it is not set, the accessKey and secretKey options are used without a session token.",
+      "description": "The session token of temporary AWS credentials, for example of an assumed IAM role. It is used only when useSessionCredentials is true, together with the accessKey and secretKey options. All three are then required: if one of the three is missing, creating the client fails.",
       "sourceType": "org.apache.camel.component.aws2.stepfunctions.springboot.StepFunctions2ComponentConfiguration"
     },
     {

@@ -22,7 +22,7 @@
     {
       "name": "camel.component.qdrant.api-key",
       "type": "java.lang.String",
-      "description": "Sets the API key to use for authentication",
+      "description": "The API key that the client sends in the api-key metadata of each gRPC request to authenticate with Qdrant. If not set, the client sends no credentials. Not used when a QdrantClient is set with QdrantConfiguration.setClient().",
       "sourceType": "org.apache.camel.component.qdrant.springboot.QdrantComponentConfiguration"
     },
     {
@@ -35,7 +35,7 @@
     {
       "name": "camel.component.qdrant.configuration",
       "type": "org.apache.camel.component.qdrant.QdrantConfiguration",
-      "description": "The configuration;. The option is a org.apache.camel.component.qdrant.QdrantConfiguration type.",
+      "description": "The configuration that the endpoints of this component start from: each endpoint gets a copy of it, and its own options override the copy. The option is a org.apache.camel.component.qdrant.QdrantConfiguration type.",
       "sourceType": "org.apache.camel.component.qdrant.springboot.QdrantComponentConfiguration"
     },
     {
@@ -52,13 +52,13 @@
     {
       "name": "camel.component.qdrant.filter",
       "type": "io.qdrant.client.grpc.Common$Filter",
-      "description": "Filter for similarity search. The option is a io.qdrant.client.grpc.Common.Filter type.",
+      "description": "The Filter that the points must match in SIMILARITY_SEARCH, such as conditions on payload fields. The other actions do not use it. If the registry has a single Filter bean, it is used automatically (autowired). The option is a io.qdrant.client.grpc.Common.Filter type.",
       "sourceType": "org.apache.camel.component.qdrant.springboot.QdrantComponentConfiguration"
     },
     {
       "name": "camel.component.qdrant.host",
       "type": "java.lang.String",
-      "description": "The host to connect to.",
+      "description": "The host name or IP address of the Qdrant server. Not used when a QdrantClient is set with QdrantConfiguration.setClient().",
       "sourceType": "org.apache.camel.component.qdrant.springboot.QdrantComponentConfiguration",
       "defaultValue": "localhost"
     },
@@ -72,27 +72,27 @@
     {
       "name": "camel.component.qdrant.max-results",
       "type": "java.lang.Integer",
-      "description": "Max results for similarity search",
+      "description": "The maximum number of points that SIMILARITY_SEARCH returns (the limit of the query). The CamelQdrantMaxResults header, when set, wins over this option.",
       "sourceType": "org.apache.camel.component.qdrant.springboot.QdrantComponentConfiguration",
       "defaultValue": 3
     },
     {
       "name": "camel.component.qdrant.port",
       "type": "java.lang.Integer",
-      "description": "The port to connect to.",
+      "description": "The gRPC port of the Qdrant server (the REST port 6333 does not work). Not used when a QdrantClient is set with QdrantConfiguration.setClient().",
       "sourceType": "org.apache.camel.component.qdrant.springboot.QdrantComponentConfiguration",
       "defaultValue": 6334
     },
     {
       "name": "camel.component.qdrant.timeout",
       "type": "java.time.Duration",
-      "description": "Sets a default timeout for all requests",
+      "description": "The deadline of each gRPC request, such as 5s or PT5S (a plain number is milliseconds). A request that takes longer fails with DEADLINE_EXCEEDED. If not set, the requests have no deadline. When a QdrantClient is set with QdrantConfiguration.setClient(), it applies only to SIMILARITY_SEARCH.",
       "sourceType": "org.apache.camel.component.qdrant.springboot.QdrantComponentConfiguration"
     },
     {
       "name": "camel.component.qdrant.tls",
       "type": "java.lang.Boolean",
-      "description": "Whether the client uses Transport Layer Security (TLS) to secure communications",
+      "description": "Whether to connect to the Qdrant server with TLS. The client trusts the certificate authorities of the JVM. If false, the connection is plaintext, and the API key is sent in clear text. Not used when a QdrantClient is set with QdrantConfiguration.setClient().",
       "sourceType": "org.apache.camel.component.qdrant.springboot.QdrantComponentConfiguration",
       "defaultValue": false
     }

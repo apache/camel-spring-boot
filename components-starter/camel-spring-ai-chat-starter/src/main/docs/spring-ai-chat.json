@@ -23,7 +23,7 @@
     {
       "name": "camel.component.spring-ai-chat.chat-model",
       "type": "org.springframework.ai.chat.model.ChatModel",
-      "description": "The ChatModel instance to use for chat operations. The option is a org.springframework.ai.chat.model.ChatModel type.",
+      "description": "The Spring AI ChatModel for every endpoint of this component. When set, it replaces the chatModel option of each endpoint. The option is a org.springframework.ai.chat.model.ChatModel type.",
       "sourceType": "org.apache.camel.component.springai.chat.springboot.SpringAiChatComponentConfiguration"
     },
     {

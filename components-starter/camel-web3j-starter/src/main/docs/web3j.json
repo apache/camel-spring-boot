@@ -16,19 +16,19 @@
     {
       "name": "camel.component.web3j.address",
       "type": "java.lang.String",
-      "description": "Contract address.",
+      "description": "The address of the account or contract, for ETH_GET_BALANCE, ETH_GET_STORAGE_AT, ETH_GET_TRANSACTION_COUNT, ETH_GET_CODE and ETH_SIGN, or the Whisper identity for SHH_HAS_IDENTITY and SHH_ADD_TO_GROUP.",
       "sourceType": "org.apache.camel.component.web3j.springboot.Web3jComponentConfiguration"
     },
     {
       "name": "camel.component.web3j.addresses",
       "type": "java.lang.String",
-      "description": "Contract address or a comma separated list of addresses.",
+      "description": "A comma separated list of the contract addresses whose logs the ETH_LOG_OBSERVABLE consumer receives. The ETH_NEW_FILTER and ETH_GET_LOGS operations of the producer ignore this option: they take the addresses only from the CamelWeb3jAddresses header, as a List.",
       "sourceType": "org.apache.camel.component.web3j.springboot.Web3jComponentConfiguration"
     },
     {
       "name": "camel.component.web3j.at-block",
       "type": "java.lang.String",
-      "description": "The block number, or the string latest for the last mined block or pending, earliest for not yet mined transactions.",
+      "description": "The block that the operation reads the state at: a block number in decimal, or a block tag: earliest, latest, pending, safe, finalized or accepted. Used by ETH_GET_BALANCE, ETH_GET_STORAGE_AT, ETH_GET_TRANSACTION_COUNT, ETH_GET_CODE, ETH_CALL, ETH_GET_BLOCK_BY_NUMBER, ETH_GET_BLOCK_TRANSACTION_COUNT_BY_NUMBER, ETH_GET_UNCLE_COUNT_BY_BLOCK_NUMBER, ETH_GET_TRANSACTION_BY_BLOCK_NUMBER_AND_INDEX and ETH_GET_UNCLE_BY_BLOCK_NUMBER_AND_INDEX.",
       "sourceType": "org.apache.camel.component.web3j.springboot.Web3jComponentConfiguration",
       "defaultValue": "latest"
     },
@@ -42,7 +42,7 @@
     {
       "name": "camel.component.web3j.block-hash",
       "type": "java.lang.String",
-      "description": "Hash of the block where this transaction was in.",
+      "description": "The hash of the block, for ETH_GET_BLOCK_BY_HASH, ETH_GET_BLOCK_TRANSACTION_COUNT_BY_HASH, ETH_GET_UNCLE_COUNT_BY_BLOCK_HASH, ETH_GET_TRANSACTION_BY_BLOCK_HASH_AND_INDEX and ETH_GET_UNCLE_BY_BLOCK_HASH_AND_INDEX.",
       "sourceType": "org.apache.camel.component.web3j.springboot.Web3jComponentConfiguration"
     },
     {
@@ -55,13 +55,13 @@
     {
       "name": "camel.component.web3j.client-id",
       "type": "java.lang.String",
-      "description": "A random hexadecimal(32 bytes) ID identifying the client.",
+      "description": "A random id of 32 bytes, as a hex string, that identifies the client in ETH_SUBMIT_HASHRATE.",
       "sourceType": "org.apache.camel.component.web3j.springboot.Web3jComponentConfiguration"
     },
     {
       "name": "camel.component.web3j.configuration",
       "type": "org.apache.camel.component.web3j.Web3jConfiguration",
-      "description": "Default configuration. The option is a org.apache.camel.component.web3j.Web3jConfiguration type.",
+      "description": "The configuration that the endpoints of this component start from. Each endpoint uses a copy, and the options set on the endpoint override it. The option is a org.apache.camel.component.web3j.Web3jConfiguration type.",
       "sourceType": "org.apache.camel.component.web3j.springboot.Web3jComponentConfiguration"
     },
     {
@@ -72,13 +72,13 @@
     {
       "name": "camel.component.web3j.data",
       "type": "java.lang.String",
-      "description": "The compiled code of a contract OR the hash of the invoked method signature and encoded parameters.",
+      "description": "The data, as a hex string. For ETH_SEND_TRANSACTION, ETH_CALL, ETH_ESTIMATE_GAS and QUORUM_ETH_SEND_TRANSACTION, the data of the transaction: the compiled code of a contract to create, or the hash of the method signature and the encoded parameters of a contract call. For SHH_POST, the payload of the Whisper message. For SHH_NEW_FILTER, the Whisper identity that the messages are sent to.",
       "sourceType": "org.apache.camel.component.web3j.springboot.Web3jComponentConfiguration"
     },
     {
       "name": "camel.component.web3j.database-name",
       "type": "java.lang.String",
-      "description": "The local database name.",
+      "description": "The name of the local database of the node, for the DB_PUT_STRING, DB_GET_STRING, DB_PUT_HEX and DB_GET_HEX operations.",
       "sourceType": "org.apache.camel.component.web3j.springboot.Web3jComponentConfiguration"
     },
     {
@@ -90,63 +90,63 @@
     {
       "name": "camel.component.web3j.filter-id",
       "type": "java.math.BigInteger",
-      "description": "The filter id to use. The option is a java.math.BigInteger type.",
+      "description": "The id of the filter, as a decimal number, for ETH_UNINSTALL_FILTER, ETH_GET_FILTER_CHANGES, ETH_GET_FILTER_LOGS, SHH_UNINSTALL_FILTER, SHH_GET_FILTER_CHANGES and SHH_GET_MESSAGES. The option is a java.math.BigInteger type.",
       "sourceType": "org.apache.camel.component.web3j.springboot.Web3jComponentConfiguration"
     },
     {
       "name": "camel.component.web3j.from-address",
       "type": "java.lang.String",
-      "description": "The address the transaction is send from",
+      "description": "The address that the transaction is sent from, for ETH_SEND_TRANSACTION, ETH_CALL, ETH_ESTIMATE_GAS and QUORUM_ETH_SEND_TRANSACTION, or the Whisper identity of the sender for SHH_POST.",
       "sourceType": "org.apache.camel.component.web3j.springboot.Web3jComponentConfiguration"
     },
     {
       "name": "camel.component.web3j.from-block",
       "type": "java.lang.String",
-      "description": "The block number, or the string latest for the last mined block or pending, earliest for not yet mined transactions.",
+      "description": "The first block of the range: a block number in decimal, or a block tag: earliest, latest, pending, safe, finalized or accepted. Used by the ETH_NEW_FILTER and ETH_GET_LOGS operations of the producer, and the ETH_LOG_OBSERVABLE, REPLAY_BLOCKS_OBSERVABLE and REPLAY_TRANSACTIONS_OBSERVABLE operations of the consumer.",
       "sourceType": "org.apache.camel.component.web3j.springboot.Web3jComponentConfiguration",
       "defaultValue": "latest"
     },
     {
       "name": "camel.component.web3j.full-transaction-objects",
       "type": "java.lang.Boolean",
-      "description": "If true it returns the full transaction objects, if false only the hashes of the transactions.",
+      "description": "Whether a block holds the full transaction objects (true) or only the hashes of its transactions (false). For ETH_GET_BLOCK_BY_HASH and ETH_GET_BLOCK_BY_NUMBER, and the BLOCK_OBSERVABLE and REPLAY_BLOCKS_OBSERVABLE operations of the consumer.",
       "sourceType": "org.apache.camel.component.web3j.springboot.Web3jComponentConfiguration",
       "defaultValue": false
     },
     {
       "name": "camel.component.web3j.gas-limit",
       "type": "java.math.BigInteger",
-      "description": "The maximum gas allowed in this block. The option is a java.math.BigInteger type.",
+      "description": "The maximum amount of gas that the transaction can use, for ETH_SEND_TRANSACTION, ETH_CALL and QUORUM_ETH_SEND_TRANSACTION. When not set, the node chooses it. The option is a java.math.BigInteger type.",
       "sourceType": "org.apache.camel.component.web3j.springboot.Web3jComponentConfiguration"
     },
     {
       "name": "camel.component.web3j.gas-price",
       "type": "java.math.BigInteger",
-      "description": "Gas price used for each paid gas. The option is a java.math.BigInteger type.",
+      "description": "The price in wei of each unit of gas, for ETH_SEND_TRANSACTION and ETH_CALL. When not set, the node chooses it. The option is a java.math.BigInteger type.",
       "sourceType": "org.apache.camel.component.web3j.springboot.Web3jComponentConfiguration"
     },
     {
       "name": "camel.component.web3j.hashrate",
       "type": "java.lang.String",
-      "description": "A hexadecimal string representation (32 bytes) of the hash rate.",
+      "description": "The hash rate that ETH_SUBMIT_HASHRATE reports, as a hex string of 32 bytes.",
       "sourceType": "org.apache.camel.component.web3j.springboot.Web3jComponentConfiguration"
     },
     {
       "name": "camel.component.web3j.header-pow-hash",
       "type": "java.lang.String",
-      "description": "The header's pow-hash (256 bits) used for submitting a proof-of-work solution.",
+      "description": "The proof-of-work hash of the block header (256 bits), as a hex string, for ETH_SUBMIT_WORK.",
       "sourceType": "org.apache.camel.component.web3j.springboot.Web3jComponentConfiguration"
     },
     {
       "name": "camel.component.web3j.index",
       "type": "java.math.BigInteger",
-      "description": "The transactions\/uncle index position in the block. The option is a java.math.BigInteger type.",
+      "description": "The index of the transaction or the uncle in the block, as a decimal number, for ETH_GET_TRANSACTION_BY_BLOCK_HASH_AND_INDEX, ETH_GET_TRANSACTION_BY_BLOCK_NUMBER_AND_INDEX, ETH_GET_UNCLE_BY_BLOCK_HASH_AND_INDEX and ETH_GET_UNCLE_BY_BLOCK_NUMBER_AND_INDEX. The option is a java.math.BigInteger type.",
       "sourceType": "org.apache.camel.component.web3j.springboot.Web3jComponentConfiguration"
     },
     {
       "name": "camel.component.web3j.key-name",
       "type": "java.lang.String",
-      "description": "The key name in the database.",
+      "description": "The key in the local database of the node, for the DB_PUT_STRING, DB_GET_STRING, DB_PUT_HEX and DB_GET_HEX operations.",
       "sourceType": "org.apache.camel.component.web3j.springboot.Web3jComponentConfiguration"
     },
     {
@@ -159,13 +159,13 @@
     {
       "name": "camel.component.web3j.mix-digest",
       "type": "java.lang.String",
-      "description": "The mix digest (256 bits) used for submitting a proof-of-work solution.",
+      "description": "The mix digest (256 bits), as a hex string, for ETH_SUBMIT_WORK.",
       "sourceType": "org.apache.camel.component.web3j.springboot.Web3jComponentConfiguration"
     },
     {
       "name": "camel.component.web3j.nonce",
       "type": "java.lang.String",
-      "description": "The nonce found (64 bits) used for submitting a proof-of-work solution.",
+      "description": "The nonce. For ETH_SEND_TRANSACTION, ETH_CALL and QUORUM_ETH_SEND_TRANSACTION, the nonce of the transaction as a decimal number; when not set, the node chooses it. For ETH_SUBMIT_WORK, the proof-of-work nonce found (64 bits), as a hex string.",
       "sourceType": "org.apache.camel.component.web3j.springboot.Web3jComponentConfiguration"
     },
     {
@@ -178,87 +178,87 @@
     {
       "name": "camel.component.web3j.position",
       "type": "java.math.BigInteger",
-      "description": "The transaction index position within a block. The option is a java.math.BigInteger type.",
+      "description": "The position (slot) in the storage of the contract that ETH_GET_STORAGE_AT reads, as a decimal number. The option is a java.math.BigInteger type.",
       "sourceType": "org.apache.camel.component.web3j.springboot.Web3jComponentConfiguration"
     },
     {
       "name": "camel.component.web3j.priority",
       "type": "java.math.BigInteger",
-      "description": "The priority of a whisper message. The option is a java.math.BigInteger type.",
+      "description": "The priority of the Whisper message that SHH_POST sends. The option is a java.math.BigInteger type.",
       "sourceType": "org.apache.camel.component.web3j.springboot.Web3jComponentConfiguration"
     },
     {
       "name": "camel.component.web3j.private-for",
       "type": "java.lang.String",
-      "description": "A comma separated transaction privateFor nodes with public keys in a Quorum network",
+      "description": "A comma separated list of the public keys of the Quorum nodes that receive the private transaction that QUORUM_ETH_SEND_TRANSACTION sends.",
       "sourceType": "org.apache.camel.component.web3j.springboot.Web3jComponentConfiguration"
     },
     {
       "name": "camel.component.web3j.quorum-a-p-i",
       "type": "java.lang.Boolean",
-      "description": "If true, this will support Quorum API.",
+      "description": "Whether the endpoint builds a Quorum client instead of a Web3j client. The QUORUM_ETH_SEND_TRANSACTION, QUORUM_NODE_INFO and QUORUM_GET_PRIVATE_PAYLOAD operations need it. Not used when the web3j option is set.",
       "sourceType": "org.apache.camel.component.web3j.springboot.Web3jComponentConfiguration",
       "defaultValue": false
     },
     {
       "name": "camel.component.web3j.sha3-hash-of-data-to-sign",
       "type": "java.lang.String",
-      "description": "Message to sign by calculating an Ethereum specific signature.",
+      "description": "The data that ETH_SIGN signs, as a hex string. The node signs it, with the Ethereum signed message prefix, with the key of the account in the address option.",
       "sourceType": "org.apache.camel.component.web3j.springboot.Web3jComponentConfiguration"
     },
     {
       "name": "camel.component.web3j.signed-transaction-data",
       "type": "java.lang.String",
-      "description": "The signed transaction data for a new message call transaction or a contract creation for signed transactions.",
+      "description": "The signed transaction that ETH_SEND_RAW_TRANSACTION sends, RLP encoded as a hex string: a message call or a contract creation.",
       "sourceType": "org.apache.camel.component.web3j.springboot.Web3jComponentConfiguration"
     },
     {
       "name": "camel.component.web3j.source-code",
       "type": "java.lang.String",
-      "description": "The source code to compile.",
+      "description": "The source code that ETH_COMPILE_LLL, ETH_COMPILE_SOLIDITY or ETH_COMPILE_SERPENT compiles.",
       "sourceType": "org.apache.camel.component.web3j.springboot.Web3jComponentConfiguration"
     },
     {
       "name": "camel.component.web3j.to-address",
       "type": "java.lang.String",
-      "description": "The address the transaction is directed to.",
+      "description": "The address that the transaction is sent to, for ETH_SEND_TRANSACTION, ETH_CALL, ETH_ESTIMATE_GAS and QUORUM_ETH_SEND_TRANSACTION (not set for a contract creation), or the Whisper identity of the receiver for SHH_POST.",
       "sourceType": "org.apache.camel.component.web3j.springboot.Web3jComponentConfiguration"
     },
     {
       "name": "camel.component.web3j.to-block",
       "type": "java.lang.String",
-      "description": "The block number, or the string latest for the last mined block or pending, earliest for not yet mined transactions.",
+      "description": "The last block of the range: a block number in decimal, or a block tag: earliest, latest, pending, safe, finalized or accepted. Used by the ETH_NEW_FILTER and ETH_GET_LOGS operations of the producer, and the ETH_LOG_OBSERVABLE, REPLAY_BLOCKS_OBSERVABLE and REPLAY_TRANSACTIONS_OBSERVABLE operations of the consumer.",
       "sourceType": "org.apache.camel.component.web3j.springboot.Web3jComponentConfiguration",
       "defaultValue": "latest"
     },
     {
       "name": "camel.component.web3j.topics",
       "type": "java.lang.String",
-      "description": "Topics are order-dependent. Each topic can also be a list of topics. Specify multiple topics separated by comma.",
+      "description": "A comma separated list of the log topics that the ETH_LOG_OBSERVABLE consumer filters on, matched by position: the first entry matches the first topic of a log, and so on, and an empty entry matches any topic at its position. The ETH_NEW_FILTER, ETH_GET_LOGS, SHH_POST and SHH_NEW_FILTER operations of the producer ignore this option: they take the topics only from the CamelWeb3jTopics header, as a List.",
       "sourceType": "org.apache.camel.component.web3j.springboot.Web3jComponentConfiguration"
     },
     {
       "name": "camel.component.web3j.transaction-hash",
       "type": "java.lang.String",
-      "description": "The information about a transaction requested by transaction hash.",
+      "description": "The hash of the transaction, for ETH_GET_TRANSACTION_BY_HASH and ETH_GET_TRANSACTION_RECEIPT.",
       "sourceType": "org.apache.camel.component.web3j.springboot.Web3jComponentConfiguration"
     },
     {
       "name": "camel.component.web3j.ttl",
       "type": "java.math.BigInteger",
-      "description": "The time to live in seconds of a whisper message. The option is a java.math.BigInteger type.",
+      "description": "The time to live in seconds of the Whisper message that SHH_POST sends. The option is a java.math.BigInteger type.",
       "sourceType": "org.apache.camel.component.web3j.springboot.Web3jComponentConfiguration"
     },
     {
       "name": "camel.component.web3j.value",
       "type": "java.math.BigInteger",
-      "description": "The value sent within a transaction. The option is a java.math.BigInteger type.",
+      "description": "The amount of wei that the transaction transfers, for ETH_SEND_TRANSACTION, ETH_CALL and QUORUM_ETH_SEND_TRANSACTION. The option is a java.math.BigInteger type.",
       "sourceType": "org.apache.camel.component.web3j.springboot.Web3jComponentConfiguration"
     },
     {
       "name": "camel.component.web3j.web3j",
       "type": "org.web3j.protocol.Web3j",
-      "description": "The preconfigured Web3j object. The option is a org.web3j.protocol.Web3j type.",
+      "description": "The Web3j client to use, instead of the one that the endpoint builds from the node address. When set, the node address and the quorumAPI option are not used: set a Quorum client for the QUORUM_ETH_SEND_TRANSACTION, QUORUM_NODE_INFO and QUORUM_GET_PRIVATE_PAYLOAD operations. The option is a org.web3j.protocol.Web3j type.",
       "sourceType": "org.apache.camel.component.web3j.springboot.Web3jComponentConfiguration"
     }
   ],

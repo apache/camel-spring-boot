@@ -196,22 +196,22 @@ public class BedrockAgentComponentConfiguration
     /**
      * The access key ID of the AWS credentials, used together with the
      * secretKey option. It is required, unless bedrockAgentClient is set or
-     * useDefaultCredentialsProvider, useProfileCredentialsProvider or
-     * useSessionCredentials is true.
+     * useDefaultCredentialsProvider or useProfileCredentialsProvider is true.
+     * It is also required when useSessionCredentials is true.
      */
     private String accessKey;
     /**
      * The secret access key of the AWS credentials, used together with the
      * accessKey option. It is required, unless bedrockAgentClient is set or
-     * useDefaultCredentialsProvider, useProfileCredentialsProvider or
-     * useSessionCredentials is true.
+     * useDefaultCredentialsProvider or useProfileCredentialsProvider is true.
+     * It is also required when useSessionCredentials is true.
      */
     private String secretKey;
     /**
      * The session token of temporary AWS credentials, for example of an assumed
      * IAM role. It is used only when useSessionCredentials is true, together
-     * with the accessKey and secretKey options. When it is not set, the
-     * accessKey and secretKey options are used without a session token.
+     * with the accessKey and secretKey options. All three are then required: if
+     * one of the three is missing, creating the client fails.
      */
     private String sessionToken;
     /**

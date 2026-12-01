@@ -28,13 +28,13 @@
     {
       "name": "camel.component.flink.data-stream",
       "type": "org.apache.flink.streaming.api.datastream.DataStream",
-      "description": "DataStream to compute against. The option is a org.apache.flink.streaming.api.datastream.DataStream type.",
+      "description": "The DataStream that flink endpoints of the datastream type use when they set no dataStream. The option is a org.apache.flink.streaming.api.datastream.DataStream type.",
       "sourceType": "org.apache.camel.component.flink.springboot.FlinkComponentConfiguration"
     },
     {
       "name": "camel.component.flink.data-stream-callback",
       "type": "org.apache.camel.component.flink.DataStreamCallback",
-      "description": "Function performing action against a DataStream. The option is a org.apache.camel.component.flink.DataStreamCallback type.",
+      "description": "The callback that flink endpoints of the datastream type use when they set no dataStreamCallback. The option is a org.apache.camel.component.flink.DataStreamCallback type.",
       "sourceType": "org.apache.camel.component.flink.springboot.FlinkComponentConfiguration"
     },
     {
@@ -53,7 +53,7 @@
     {
       "name": "camel.component.flink.data-set-callback",
       "type": "org.apache.camel.component.flink.DataSetCallback",
-      "description": "Function performing action against a DataSet. The option is a org.apache.camel.component.flink.DataSetCallback type.",
+      "description": "The callback that flink endpoints of the dataset type use when they set no dataSetCallback. The DataSet API is deprecated in Apache Flink. The option is a org.apache.camel.component.flink.DataSetCallback type.",
       "sourceType": "org.apache.camel.component.flink.springboot.FlinkComponentConfiguration",
       "deprecated": true,
       "deprecation": {}

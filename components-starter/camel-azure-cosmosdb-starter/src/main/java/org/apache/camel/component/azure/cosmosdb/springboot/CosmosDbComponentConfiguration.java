@@ -16,6 +16,7 @@
  */
 package org.apache.camel.component.azure.cosmosdb.springboot;
 
+import com.azure.cosmos.ConnectionMode;
 import com.azure.cosmos.ConsistencyLevel;
 import com.azure.cosmos.CosmosAsyncClient;
 import com.azure.cosmos.models.ChangeFeedProcessorOptions;
@@ -61,6 +62,14 @@ public class CosmosDbComponentConfiguration
      */
     private CosmosDbConfiguration configuration;
     /**
+     * The connection mode of the client: DIRECT, over TCP to the replicas of
+     * the account, or GATEWAY, over HTTPS through the gateway of the account.
+     * The gateway mode serves the clients that cannot open the connections of
+     * the direct mode, for example behind a firewall, and the emulators that
+     * serve the gateway mode only.
+     */
+    private ConnectionMode connectionMode = ConnectionMode.DIRECT;
+    /**
      * Whether the client shares its connections in Direct mode with the other
      * clients of the JVM that enable this option, such as the clients of other
      * endpoints or of other accounts. The connection settings of the first of
@@ -96,9 +105,9 @@ public class CosmosDbComponentConfiguration
      * credentialType, consistencyLevel, preferredRegions,
      * clientTelemetryEnabled, connectionSharingAcrossClientsEnabled,
      * multipleWriteRegionsEnabled, readRequestsFallbackEnabled and
-     * contentResponseOnWriteEnabled options are not used. The endpoint does not
-     * close a client that is set or autowired. The option is a
-     * com.azure.cosmos.CosmosAsyncClient type.
+     * contentResponseOnWriteEnabled options and the connectionMode option are
+     * not used. The endpoint does not close a client that is set or autowired.
+     * The option is a com.azure.cosmos.CosmosAsyncClient type.
      */
     private CosmosAsyncClient cosmosAsyncClient;
     /**
@@ -304,6 +313,14 @@ public class CosmosDbComponentConfiguration
 
     public void setConfiguration(CosmosDbConfiguration configuration) {
         this.configuration = configuration;
+    }
+
+    public ConnectionMode getConnectionMode() {
+        return connectionMode;
+    }
+
+    public void setConnectionMode(ConnectionMode connectionMode) {
+        this.connectionMode = connectionMode;
     }
 
     public Boolean getConnectionSharingAcrossClientsEnabled() {

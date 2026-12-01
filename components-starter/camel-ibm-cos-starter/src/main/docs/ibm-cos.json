@@ -16,20 +16,20 @@
     {
       "name": "camel.component.ibm-cos.api-key",
       "type": "java.lang.String",
-      "description": "IBM Cloud API Key for authentication",
+      "description": "The IBM Cloud API key that the client exchanges for an IBM Cloud IAM token to authenticate. Required unless cosClient is set. HMAC credentials (an access key and a secret key) are not supported here: use a cosClient configured with them instead.",
       "sourceType": "org.apache.camel.component.ibm.cos.springboot.IBMCOSComponentConfiguration"
     },
     {
       "name": "camel.component.ibm-cos.auto-create-bucket",
       "type": "java.lang.Boolean",
-      "description": "Automatically create the bucket if it doesn't exist",
+      "description": "Whether to create the bucket when the endpoint starts and the bucket does not exist. Not done when fileName is set.",
       "sourceType": "org.apache.camel.component.ibm.cos.springboot.IBMCOSComponentConfiguration",
       "defaultValue": false
     },
     {
       "name": "camel.component.ibm-cos.autoclose-body",
       "type": "java.lang.Boolean",
-      "description": "Whether to automatically close the object input stream after processing",
+      "description": "Whether to close the content stream of the consumed object when its exchange is done. Only applies when includeBody is true. When false, the route must close the stream (the message body) itself, otherwise the HTTP connection is not released.",
       "sourceType": "org.apache.camel.component.ibm.cos.springboot.IBMCOSComponentConfiguration",
       "defaultValue": true
     },
@@ -56,7 +56,7 @@
     {
       "name": "camel.component.ibm-cos.cos-client",
       "type": "com.ibm.cloud.objectstorage.services.s3.AmazonS3",
-      "description": "Reference to an IBM COS Client instance in the registry. The option is a com.ibm.cloud.objectstorage.services.s3.AmazonS3 type.",
+      "description": "The IBM COS client (com.ibm.cloud.objectstorage.services.s3.AmazonS3) to use. When set, the apiKey, serviceInstanceId and endpointUrl options are not used, and Camel does not shut the client down. The option is a com.ibm.cloud.objectstorage.services.s3.AmazonS3 type.",
       "sourceType": "org.apache.camel.component.ibm.cos.springboot.IBMCOSComponentConfiguration"
     },
     {
@@ -67,39 +67,39 @@
     {
       "name": "camel.component.ibm-cos.delete-after-read",
       "type": "java.lang.Boolean",
-      "description": "Delete the object from IBM COS after it has been retrieved",
+      "description": "Whether to delete the object from the bucket after its exchange has been processed successfully. When the processing fails, the object is kept. When false, the object is consumed again by later polls. Not used when moveAfterRead is true.",
       "sourceType": "org.apache.camel.component.ibm.cos.springboot.IBMCOSComponentConfiguration",
       "defaultValue": true
     },
     {
       "name": "camel.component.ibm-cos.delete-after-write",
       "type": "java.lang.Boolean",
-      "description": "Delete the object from the local filesystem after uploading",
+      "description": "Whether to delete the local file that is the message body (a java.io.File, or the file of the File component) after putObject uploaded it. Other bodies are not affected.",
       "sourceType": "org.apache.camel.component.ibm.cos.springboot.IBMCOSComponentConfiguration",
       "defaultValue": false
     },
     {
       "name": "camel.component.ibm-cos.delimiter",
       "type": "java.lang.String",
-      "description": "The delimiter to use for listing objects",
+      "description": "The delimiter, such as \/, that groups keys when the consumer lists the objects. The objects whose key contains the delimiter after the prefix are rolled up into common prefixes and are not consumed, so only the objects at the level of the prefix are consumed. Only used by the consumer: the listObjects operation takes its delimiter from the CamelIBMCOSDelimiter header.",
       "sourceType": "org.apache.camel.component.ibm.cos.springboot.IBMCOSComponentConfiguration"
     },
     {
       "name": "camel.component.ibm-cos.destination-bucket",
       "type": "java.lang.String",
-      "description": "The destination bucket to move objects to",
+      "description": "The bucket that moveAfterRead moves the objects to.",
       "sourceType": "org.apache.camel.component.ibm.cos.springboot.IBMCOSComponentConfiguration"
     },
     {
       "name": "camel.component.ibm-cos.destination-bucket-prefix",
       "type": "java.lang.String",
-      "description": "The prefix to add to objects in the destination bucket",
+      "description": "A prefix to add to the key of the object when moveAfterRead copies it to the destination bucket.",
       "sourceType": "org.apache.camel.component.ibm.cos.springboot.IBMCOSComponentConfiguration"
     },
     {
       "name": "camel.component.ibm-cos.destination-bucket-suffix",
       "type": "java.lang.String",
-      "description": "The suffix to add to objects in the destination bucket",
+      "description": "A suffix to add to the key of the object when moveAfterRead copies it to the destination bucket.",
       "sourceType": "org.apache.camel.component.ibm.cos.springboot.IBMCOSComponentConfiguration"
     },
     {
@@ -111,13 +111,13 @@
     {
       "name": "camel.component.ibm-cos.endpoint-url",
       "type": "java.lang.String",
-      "description": "IBM COS Endpoint URL (e.g., https:\/\/s3.us-south.cloud-object-storage.appdomain.cloud) Note that some operations requires to use a regional endpoint URL instead of a cross-region one.",
+      "description": "The URL of the IBM COS endpoint, such as https:\/\/s3.us-south.cloud-object-storage.appdomain.cloud. Required unless cosClient is set. Some operations, such as createBucket, need a regional endpoint instead of a cross-region one.",
       "sourceType": "org.apache.camel.component.ibm.cos.springboot.IBMCOSComponentConfiguration"
     },
     {
       "name": "camel.component.ibm-cos.file-name",
       "type": "java.lang.String",
-      "description": "To get the object from the bucket with the given file name",
+      "description": "The key of a single object to consume. The consumer then gets only this object on every poll (prefix, delimiter and maxMessagesPerPoll are not used), and the endpoint does not check or create the bucket when it starts.",
       "sourceType": "org.apache.camel.component.ibm.cos.springboot.IBMCOSComponentConfiguration"
     },
     {
@@ -137,21 +137,21 @@
     {
       "name": "camel.component.ibm-cos.include-body",
       "type": "java.lang.Boolean",
-      "description": "Include the object body in the exchange",
+      "description": "Whether to set the content of the consumed object as the message body, as a stream. When false, the message has no body, the object is closed right away, and only the headers carry its key and metadata.",
       "sourceType": "org.apache.camel.component.ibm.cos.springboot.IBMCOSComponentConfiguration",
       "defaultValue": true
     },
     {
       "name": "camel.component.ibm-cos.include-folders",
       "type": "java.lang.Boolean",
-      "description": "Include folders\/directories when listing objects",
+      "description": "Whether the consumer also consumes folder markers: empty objects whose key ends with a slash. When false, they are skipped.",
       "sourceType": "org.apache.camel.component.ibm.cos.springboot.IBMCOSComponentConfiguration",
       "defaultValue": true
     },
     {
       "name": "camel.component.ibm-cos.key-name",
       "type": "java.lang.String",
-      "description": "The key name for the object",
+      "description": "The key of the object for the operations that work on one object (putObject, getObject, getObjectRange, deleteObject and copyObject). The CamelIBMCOSKey header overrides it.",
       "sourceType": "org.apache.camel.component.ibm.cos.springboot.IBMCOSComponentConfiguration"
     },
     {
@@ -164,52 +164,52 @@
     {
       "name": "camel.component.ibm-cos.location",
       "type": "java.lang.String",
-      "description": "IBM COS Location\/Region (e.g., us-south, eu-gb)",
+      "description": "The location (region) of the bucket, such as us-south or eu-gb. Only reported in the service metadata of the endpoint (for example in the services dev console): the client is not configured with it, its region comes from endpointUrl.",
       "sourceType": "org.apache.camel.component.ibm.cos.springboot.IBMCOSComponentConfiguration"
     },
     {
       "name": "camel.component.ibm-cos.move-after-read",
       "type": "java.lang.Boolean",
-      "description": "Move the object to a different bucket after it has been retrieved",
+      "description": "Whether to move the object to the destinationBucket after its exchange has been processed successfully: it is copied to that bucket and then deleted from this one. Takes precedence over deleteAfterRead.",
       "sourceType": "org.apache.camel.component.ibm.cos.springboot.IBMCOSComponentConfiguration",
       "defaultValue": false
     },
     {
       "name": "camel.component.ibm-cos.multi-part-upload",
       "type": "java.lang.Boolean",
-      "description": "Use multi-part upload for large files",
+      "description": "Whether putObject uploads through the TransferManager of the SDK, which sends a body larger than partSize as a multipart upload. A body of partSize or less is still uploaded in a single request.",
       "sourceType": "org.apache.camel.component.ibm.cos.springboot.IBMCOSComponentConfiguration",
       "defaultValue": false
     },
     {
       "name": "camel.component.ibm-cos.operation",
       "type": "org.apache.camel.component.ibm.cos.IBMCOSOperations",
-      "description": "The operation to perform",
+      "description": "The operation to perform. The CamelIBMCOSOperation header overrides it. When neither is set, putObject is used.",
       "sourceType": "org.apache.camel.component.ibm.cos.springboot.IBMCOSComponentConfiguration"
     },
     {
       "name": "camel.component.ibm-cos.part-size",
       "type": "java.lang.Long",
-      "description": "Part size for multi-part uploads (default 25MB)",
+      "description": "The minimum size in bytes of each part of a multipart upload, and the size above which the upload is multipart, when multiPartUpload is true. The TransferManager uses larger parts when needed to stay within 10,000 parts.",
       "sourceType": "org.apache.camel.component.ibm.cos.springboot.IBMCOSComponentConfiguration",
       "defaultValue": 26214400
     },
     {
       "name": "camel.component.ibm-cos.prefix",
       "type": "java.lang.String",
-      "description": "The prefix to use for listing objects",
+      "description": "Only consume the objects whose key starts with this prefix, such as inbox\/. Only used by the consumer: the listObjects operation takes its prefix from the CamelIBMCOSPrefix header.",
       "sourceType": "org.apache.camel.component.ibm.cos.springboot.IBMCOSComponentConfiguration"
     },
     {
       "name": "camel.component.ibm-cos.service-instance-id",
       "type": "java.lang.String",
-      "description": "IBM COS Service Instance ID (CRN)",
+      "description": "The ID of the IBM COS service instance (its resource instance ID, a CRN), sent in the ibm-service-instance-id request header. The createBucket and listBuckets operations, and autoCreateBucket, need it.",
       "sourceType": "org.apache.camel.component.ibm.cos.springboot.IBMCOSComponentConfiguration"
     },
     {
       "name": "camel.component.ibm-cos.storage-class",
       "type": "java.lang.String",
-      "description": "The storage class to use when storing objects (e.g., STANDARD, VAULT, COLD, FLEX)",
+      "description": "The storage class to set on the objects that putObject uploads, sent in the x-amz-storage-class request header.",
       "sourceType": "org.apache.camel.component.ibm.cos.springboot.IBMCOSComponentConfiguration"
     }
   ],

@@ -135,8 +135,9 @@ public class ECS2ComponentConfiguration
     private Protocol proxyProtocol = Protocol.HTTPS;
     /**
      * The access key ID of the AWS credentials, used together with secretKey.
-     * It is required unless ecsClient is set or useDefaultCredentialsProvider,
-     * useProfileCredentialsProvider or useSessionCredentials is true.
+     * It is required unless ecsClient is set or useDefaultCredentialsProvider
+     * or useProfileCredentialsProvider is true. It is also required when
+     * useSessionCredentials is true.
      */
     private String accessKey;
     /**
@@ -148,8 +149,8 @@ public class ECS2ComponentConfiguration
     /**
      * The secret access key of the AWS credentials, used together with
      * accessKey. It is required unless ecsClient is set or
-     * useDefaultCredentialsProvider, useProfileCredentialsProvider or
-     * useSessionCredentials is true.
+     * useDefaultCredentialsProvider or useProfileCredentialsProvider is true.
+     * It is also required when useSessionCredentials is true.
      */
     private String secretKey;
     /**
@@ -180,9 +181,9 @@ public class ECS2ComponentConfiguration
     private Boolean useProfileCredentialsProvider = false;
     /**
      * Whether the ECS client uses the temporary credentials made of accessKey,
-     * secretKey and sessionToken, for example after assuming an IAM role. If
-     * sessionToken is not set, accessKey and secretKey are used without it. It
-     * is ignored when useDefaultCredentialsProvider or
+     * secretKey and sessionToken, for example after assuming an IAM role. All
+     * three are required: if one of the three is missing, creating the client
+     * fails. It is ignored when useDefaultCredentialsProvider or
      * useProfileCredentialsProvider is true.
      */
     private Boolean useSessionCredentials = false;

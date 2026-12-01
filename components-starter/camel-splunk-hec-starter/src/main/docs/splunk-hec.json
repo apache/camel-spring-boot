@@ -41,7 +41,7 @@
     {
       "name": "camel.component.splunk-hec.ssl-context-parameters",
       "type": "org.apache.camel.support.jsse.SSLContextParameters",
-      "description": "Sets the default SSL configuration to use for all the endpoints. You can also configure it directly at the endpoint level. The option is a org.apache.camel.support.jsse.SSLContextParameters type.",
+      "description": "The SSL configuration (such as the trust store) for the HTTPS connections of all the endpoints. An endpoint can override it with its own sslContextParameters. The option is a org.apache.camel.support.jsse.SSLContextParameters type.",
       "sourceType": "org.apache.camel.component.splunkhec.springboot.SplunkHECComponentConfiguration"
     },
     {

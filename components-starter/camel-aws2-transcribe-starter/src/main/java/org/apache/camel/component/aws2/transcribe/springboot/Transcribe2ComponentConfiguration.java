@@ -174,8 +174,9 @@ public class Transcribe2ComponentConfiguration
      * The access key ID of the AWS credentials, used together with the
      * secretKey option. If not set, the aws.accessKeyId system property or the
      * AWS_ACCESS_KEY_ID environment variable is used. It is required, unless
-     * transcribeClient is set or useDefaultCredentialsProvider,
-     * useProfileCredentialsProvider or useSessionCredentials is true.
+     * transcribeClient is set or useDefaultCredentialsProvider or
+     * useProfileCredentialsProvider is true. It is also required when
+     * useSessionCredentials is true.
      */
     private String accessKey;
     /**
@@ -192,15 +193,16 @@ public class Transcribe2ComponentConfiguration
      * The secret access key of the AWS credentials, used together with the
      * accessKey option. If not set, the aws.secretKey system property or the
      * AWS_SECRET_ACCESS_KEY environment variable is used. It is required,
-     * unless transcribeClient is set or useDefaultCredentialsProvider,
-     * useProfileCredentialsProvider or useSessionCredentials is true.
+     * unless transcribeClient is set or useDefaultCredentialsProvider or
+     * useProfileCredentialsProvider is true. It is also required when
+     * useSessionCredentials is true.
      */
     private String secretKey;
     /**
      * The session token of temporary AWS credentials, for example of an assumed
      * IAM role. It is used only when useSessionCredentials is true, together
-     * with the accessKey and secretKey options. When it is not set, the
-     * accessKey and secretKey options are used without a session token.
+     * with the accessKey and secretKey options. All three are then required: if
+     * one of the three is missing, creating the client fails.
      */
     private String sessionToken;
 

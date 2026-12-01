@@ -48,24 +48,30 @@ public class ExecComponentConfiguration
      */
     private Boolean lazyStartProducer = false;
     /**
-     * The timeout, in milliseconds, after which the executable should be
-     * terminated. If execution has not completed within the timeout, the
-     * component will send a termination request.
+     * The timeout, in milliseconds, for the command to finish. When the timeout
+     * is reached, the process is destroyed (Process.destroy()) and the message
+     * continues with the exit value of the destroyed process: no exception is
+     * raised unless exitValues is set and does not contain that value. The
+     * value must be positive. When not set, there is no timeout.
      */
     private Long timeout;
     /**
-     * The directory in which the command should be executed. If null, the
-     * working directory of the current process will be used.
+     * The working directory of the command. A relative path is resolved against
+     * the working directory of the JVM. When not set, the command runs in the
+     * working directory of the JVM. The execution fails with an ExecException
+     * when the directory does not exist.
      */
     private String workingDir;
     /**
-     * Whether CamelExec* in-headers may override URI options (default false
-     * since Camel 4.20). When false, CamelExecCommandExecutable,
-     * CamelExecCommandArgs, CamelExecCommandOutFile,
-     * CamelExecCommandWorkingDir, CamelExecCommandTimeout, CamelExecExitValues,
-     * CamelExecUseStderrOnEmptyStdout, and CamelExecCommandLogLevel are
-     * ignored. Enable only when those headers come from a trusted route, not
-     * from an untrusted consumer.
+     * Whether the CamelExecCommandExecutable, CamelExecCommandArgs,
+     * CamelExecCommandOutFile, CamelExecCommandWorkingDir,
+     * CamelExecCommandTimeout, CamelExecExitValues,
+     * CamelExecUseStderrOnEmptyStdout and CamelExecCommandLogLevel headers
+     * override the matching endpoint options. When false (the default since
+     * Camel 4.20), these headers are ignored and left on the message, and a
+     * WARN is logged once per endpoint. When true, these headers are used and
+     * removed from the message. Enable only when the route sets these headers
+     * itself, not when they can come from an untrusted sender.
      */
     private Boolean allowControlHeaders = false;
     /**
@@ -78,16 +84,19 @@ public class ExecComponentConfiguration
      */
     private Boolean autowiredEnabled = true;
     /**
-     * To use a custom org.apache.commons.exec.ExecBinding for advanced
-     * use-cases. The option is a org.apache.camel.component.exec.ExecBinding
-     * type.
+     * A custom org.apache.camel.component.exec.ExecBinding that creates the
+     * command from the message and the endpoint options, and writes the
+     * ExecResult to the message. The default is DefaultExecBinding. The option
+     * is a org.apache.camel.component.exec.ExecBinding type.
      */
     private ExecBinding binding;
     /**
-     * To use a custom org.apache.commons.exec.ExecCommandExecutor that
-     * customizes the command execution. The default command executor utilizes
-     * the commons-exec library, which adds a shutdown hook for every executed
-     * command. The option is a
+     * A custom org.apache.camel.component.exec.ExecCommandExecutor that runs
+     * the command. When not set, a new default executor is created for each
+     * message: it runs the command with the Apache Commons Exec
+     * DefaultExecutor, reads the standard output and the standard error into
+     * memory, and registers a JVM shutdown hook while the command runs, so that
+     * the process is destroyed when the JVM exits. The option is a
      * org.apache.camel.component.exec.ExecCommandExecutor type.
      */
     private ExecCommandExecutor commandExecutor;

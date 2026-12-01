@@ -38,8 +38,12 @@ public class CoAPComponentConfiguration
      */
     private Boolean enabled;
     /**
-     * Name of COAP configuration file to load and use. Will by default load
-     * from classpath, so use file: as prefix to load from file system.
+     * The Californium configuration file, in Java properties format such as
+     * Californium3.properties, with the CoAP, UDP, TCP and DTLS settings of the
+     * servers and clients, such as COAP.ACK_TIMEOUT and COAP.MAX_RETRANSMIT,
+     * which decide when a request without response times out. Loaded from the
+     * classpath by default; use the file: prefix to load it from the file
+     * system. When not set, the Californium defaults are used.
      */
     private String configurationFile;
     /**
@@ -68,8 +72,12 @@ public class CoAPComponentConfiguration
      */
     private Boolean lazyStartProducer = false;
     /**
-     * To use a shared client for the producers. The option is a
-     * org.eclipse.californium.core.CoapClient type.
+     * A Californium CoapClient that the producers of every endpoint use instead
+     * of creating their own. A producer sends every request to the URI of this
+     * client, through its own CoAP endpoint, so the URI and the security
+     * options of the endpoint are not used, and the producer does not shut it
+     * down. Not used by an observe consumer or a notify producer. The option is
+     * a org.eclipse.californium.core.CoapClient type.
      */
     private CoapClient client;
     /**
@@ -82,9 +90,11 @@ public class CoAPComponentConfiguration
      */
     private Boolean autowiredEnabled = true;
     /**
-     * To use a custom org.apache.camel.spi.HeaderFilterStrategy to filter
-     * header to and from Camel message. The option is a
-     * org.apache.camel.spi.HeaderFilterStrategy type.
+     * To use a custom HeaderFilterStrategy, for every endpoint, that decides
+     * which URI query parameters of an incoming request the consumer maps to
+     * message headers. The default filters out the Camel headers (Camel*, in
+     * any case). The option is a org.apache.camel.spi.HeaderFilterStrategy
+     * type.
      */
     private HeaderFilterStrategy headerFilterStrategy;
 

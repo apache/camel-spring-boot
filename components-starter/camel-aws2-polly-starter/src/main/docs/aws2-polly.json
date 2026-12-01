@@ -16,7 +16,7 @@
     {
       "name": "camel.component.aws2-polly.access-key",
       "type": "java.lang.String",
-      "description": "Amazon AWS Access Key",
+      "description": "The access key ID of the AWS credentials, used together with the secretKey option. The endpoint requires it, unless pollyClient is set or useDefaultCredentialsProvider or useProfileCredentialsProvider is true. It is also required when useSessionCredentials is true.",
       "sourceType": "org.apache.camel.component.aws2.polly.springboot.Polly2ComponentConfiguration"
     },
     {
@@ -29,7 +29,7 @@
     {
       "name": "camel.component.aws2-polly.configuration",
       "type": "org.apache.camel.component.aws2.polly.Polly2Configuration",
-      "description": "Component configuration. The option is a org.apache.camel.component.aws2.polly.Polly2Configuration type.",
+      "description": "The configuration that the endpoints of this component start from. Each endpoint gets a copy of it, and the options of the endpoint replace its values. The option is a org.apache.camel.component.aws2.polly.Polly2Configuration type.",
       "sourceType": "org.apache.camel.component.aws2.polly.springboot.Polly2ComponentConfiguration"
     },
     {
@@ -46,7 +46,7 @@
     {
       "name": "camel.component.aws2-polly.engine",
       "type": "software.amazon.awssdk.services.polly.model.Engine",
-      "description": "The engine to use for synthesis (standard, neural, long-form, generative)",
+      "description": "The engine that synthesizes the speech: standard, neural, long-form or generative. The voice must support it. For synthesizeSpeech and startSpeechSynthesisTask, Amazon Polly uses the standard engine when neither this option nor the CamelAwsPollyEngine header is set; for describeVoices it only lists the voices that support this engine. The header is used only when this option is not set, and neither is used when pojoRequest is true.",
       "sourceType": "org.apache.camel.component.aws2.polly.springboot.Polly2ComponentConfiguration"
     },
     {
@@ -66,7 +66,7 @@
     {
       "name": "camel.component.aws2-polly.language-code",
       "type": "java.lang.String",
-      "description": "The language code for the synthesis",
+      "description": "A language code such as en-US or hi-IN. For synthesizeSpeech and startSpeechSynthesisTask, it selects the language of a bilingual voice, such as Aditi for en-IN or hi-IN, and if not set the voice speaks its default language; for describeVoices, it only lists the voices of this language. The CamelAwsPollyLanguageCode header is used only when this option is not set, and neither is used when pojoRequest is true.",
       "sourceType": "org.apache.camel.component.aws2.polly.springboot.Polly2ComponentConfiguration"
     },
     {
@@ -79,171 +79,171 @@
     {
       "name": "camel.component.aws2-polly.lexicon-content",
       "type": "java.lang.String",
-      "description": "The content of the lexicon in PLS format for putLexicon operation",
+      "description": "The pronunciation lexicon that putLexicon stores, as a PLS (Pronunciation Lexicon Specification) XML document. A lexicon with the same name in the region is replaced. When neither this option nor the CamelAwsPollyLexiconContent header is set, the body is used. It is not used when pojoRequest is true.",
       "sourceType": "org.apache.camel.component.aws2.polly.springboot.Polly2ComponentConfiguration"
     },
     {
       "name": "camel.component.aws2-polly.lexicon-name",
       "type": "java.lang.String",
-      "description": "The name of the lexicon to use for getLexicon, putLexicon, or deleteLexicon operations",
+      "description": "The name of the pronunciation lexicon for getLexicon, putLexicon and deleteLexicon, which fail when neither this option nor the CamelAwsPollyLexiconName header is set. The name is a case-sensitive alphanumeric string of up to 20 characters. The header is used only when this option is not set, and neither is used when pojoRequest is true.",
       "sourceType": "org.apache.camel.component.aws2.polly.springboot.Polly2ComponentConfiguration"
     },
     {
       "name": "camel.component.aws2-polly.lexicon-names",
       "type": "java.lang.String",
-      "description": "Lexicon names to apply during synthesis",
+      "description": "A comma-separated list of up to 5 names of pronunciation lexicons, stored with putLexicon, that Amazon Polly applies during synthesizeSpeech and startSpeechSynthesisTask. A lexicon applies only when its language is the language of the voice. The CamelAwsPollyLexiconNames header is used only when this option is not set, and neither is used when pojoRequest is true.",
       "sourceType": "org.apache.camel.component.aws2.polly.springboot.Polly2ComponentConfiguration"
     },
     {
       "name": "camel.component.aws2-polly.operation",
       "type": "org.apache.camel.component.aws2.polly.Polly2Operations",
-      "description": "The operation to perform",
+      "description": "The operation that the producer performs. The CamelAwsPollyOperation header replaces this option.",
       "sourceType": "org.apache.camel.component.aws2.polly.springboot.Polly2ComponentConfiguration",
       "defaultValue": "synthesizespeech"
     },
     {
       "name": "camel.component.aws2-polly.output-format",
       "type": "software.amazon.awssdk.services.polly.model.OutputFormat",
-      "description": "The audio output format. When neither this option nor the CamelAwsPollyOutputFormat header is set, MP3 is used.",
+      "description": "The format of the output of synthesizeSpeech and startSpeechSynthesisTask: mp3, ogg_vorbis, ogg_opus, pcm (signed 16-bit, mono, little-endian), mulaw or alaw for audio, or json for speech marks. The component cannot set the speech mark types that json needs, so use a request of the AWS SDK with pojoRequest=true for speech marks. When neither this option nor the CamelAwsPollyOutputFormat header is set, mp3 is used. The header is used only when this option is not set, and neither is used when pojoRequest is true.",
       "sourceType": "org.apache.camel.component.aws2.polly.springboot.Polly2ComponentConfiguration"
     },
     {
       "name": "camel.component.aws2-polly.override-endpoint",
       "type": "java.lang.Boolean",
-      "description": "Set the need for overriding the endpoint. This option needs to be used in combination with the uriEndpointOverride option",
+      "description": "Whether to send the requests to the URI of the uriEndpointOverride option instead of the endpoint of the region. It has no effect when uriEndpointOverride is not set.",
       "sourceType": "org.apache.camel.component.aws2.polly.springboot.Polly2ComponentConfiguration",
       "defaultValue": false
     },
     {
       "name": "camel.component.aws2-polly.pojo-request",
       "type": "java.lang.Boolean",
-      "description": "If we want to use a POJO request as body or not",
+      "description": "Whether the body is the request of the AWS SDK for the operation, such as a SynthesizeSpeechRequest for synthesizeSpeech. If true, the producer sends that request as it is, without the options and headers of the operation, and a body of another type fails. Use it for the request fields that the component does not set, such as the speech mark types. If false, the producer builds the request from the options, the headers and the body.",
       "sourceType": "org.apache.camel.component.aws2.polly.springboot.Polly2ComponentConfiguration",
       "defaultValue": false
     },
     {
       "name": "camel.component.aws2-polly.polly-client",
       "type": "software.amazon.awssdk.services.polly.PollyClient",
-      "description": "To use an existing configured AWS Polly client. The option is a software.amazon.awssdk.services.polly.PollyClient type.",
+      "description": "To use a custom software.amazon.awssdk.services.polly.PollyClient, which is autowired when the registry has a single one. When this option is set, the credentials, region, proxy, endpoint override and trustAllCertificates options are not used. The endpoint does not close a client that is set or autowired. The option is a software.amazon.awssdk.services.polly.PollyClient type.",
       "sourceType": "org.apache.camel.component.aws2.polly.springboot.Polly2ComponentConfiguration"
     },
     {
       "name": "camel.component.aws2-polly.profile-credentials-name",
       "type": "java.lang.String",
-      "description": "If using a profile credentials provider, this parameter will set the profile name",
+      "description": "The name of the profile in the AWS shared credentials and config files, used when useProfileCredentialsProvider is true. If not set, the AWS SDK uses its default profile, which the AWS_PROFILE environment variable can change.",
       "sourceType": "org.apache.camel.component.aws2.polly.springboot.Polly2ComponentConfiguration"
     },
     {
       "name": "camel.component.aws2-polly.proxy-host",
       "type": "java.lang.String",
-      "description": "To define a proxy host when instantiating the Polly client",
+      "description": "The host name of the proxy that the HTTP client of Amazon Polly connects through. The proxy is used only when the proxyPort option is set too.",
       "sourceType": "org.apache.camel.component.aws2.polly.springboot.Polly2ComponentConfiguration"
     },
     {
       "name": "camel.component.aws2-polly.proxy-port",
       "type": "java.lang.Integer",
-      "description": "To define a proxy port when instantiating the Polly client",
+      "description": "The port of the proxy that the HTTP client of Amazon Polly connects through. The proxy is used only when the proxyHost option is set too.",
       "sourceType": "org.apache.camel.component.aws2.polly.springboot.Polly2ComponentConfiguration"
     },
     {
       "name": "camel.component.aws2-polly.proxy-protocol",
       "type": "software.amazon.awssdk.core.Protocol",
-      "description": "To define a proxy protocol when instantiating the Polly client",
+      "description": "The protocol that the HTTP client of Amazon Polly uses to connect to the proxy. It is used only when the proxyHost and proxyPort options are set.",
       "sourceType": "org.apache.camel.component.aws2.polly.springboot.Polly2ComponentConfiguration",
       "defaultValue": "https"
     },
     {
       "name": "camel.component.aws2-polly.region",
       "type": "java.lang.String",
-      "description": "The region in which the Polly client needs to work. When using this parameter, the configuration will expect the lowercase name of the region (for example, ap-east-1) You'll need to use the name Region.EU_WEST_1.id()",
+      "description": "The AWS region of Amazon Polly, as a region ID such as eu-west-1, which is the value of Region.EU_WEST_1.id(). If not set, the default region provider chain of the AWS SDK is used. Lexicons and speech synthesis tasks are kept per region, and Amazon Polly is not available in every region.",
       "sourceType": "org.apache.camel.component.aws2.polly.springboot.Polly2ComponentConfiguration"
     },
     {
       "name": "camel.component.aws2-polly.s3-bucket",
       "type": "java.lang.String",
-      "description": "The S3 bucket name for startSpeechSynthesisTask operation output",
+      "description": "The name of the Amazon S3 bucket in which startSpeechSynthesisTask stores the output file, which fails when neither this option nor the CamelAwsPollyS3Bucket header is set. The header is used only when this option is not set, and neither is used when pojoRequest is true.",
       "sourceType": "org.apache.camel.component.aws2.polly.springboot.Polly2ComponentConfiguration"
     },
     {
       "name": "camel.component.aws2-polly.s3-key-prefix",
       "type": "java.lang.String",
-      "description": "The S3 key prefix for startSpeechSynthesisTask operation output",
+      "description": "The prefix of the Amazon S3 key of the output file of startSpeechSynthesisTask, to which Amazon Polly adds the task ID and the file extension: the output URI of the returned task gives the full location. The CamelAwsPollyS3KeyPrefix header is used only when this option is not set, and neither is used when pojoRequest is true.",
       "sourceType": "org.apache.camel.component.aws2.polly.springboot.Polly2ComponentConfiguration"
     },
     {
       "name": "camel.component.aws2-polly.sample-rate",
       "type": "java.lang.String",
-      "description": "The sample rate in Hz for the audio output",
+      "description": "The sample rate of the audio in Hz, as a string, for synthesizeSpeech and startSpeechSynthesisTask: 8000, 16000, 22050 or 24000 for mp3 and ogg_vorbis (also 44100 and 48000 for synthesizeSpeech), 8000 or 16000 for pcm, 48000 for ogg_opus and 8000 for mulaw and alaw. If not set, Amazon Polly uses 22050 for the standard engine and 24000 for the other engines with mp3 and ogg_vorbis, and 16000 with pcm. The CamelAwsPollySampleRate header is used only when this option is not set, and neither is used when pojoRequest is true.",
       "sourceType": "org.apache.camel.component.aws2.polly.springboot.Polly2ComponentConfiguration"
     },
     {
       "name": "camel.component.aws2-polly.secret-key",
       "type": "java.lang.String",
-      "description": "Amazon AWS Secret Key",
+      "description": "The secret access key of the AWS credentials, used together with the accessKey option. The endpoint requires it, unless pollyClient is set or useDefaultCredentialsProvider or useProfileCredentialsProvider is true. It is also required when useSessionCredentials is true.",
       "sourceType": "org.apache.camel.component.aws2.polly.springboot.Polly2ComponentConfiguration"
     },
     {
       "name": "camel.component.aws2-polly.session-token",
       "type": "java.lang.String",
-      "description": "Amazon AWS Session Token used when the user needs to assume an IAM role",
+      "description": "The session token of temporary AWS credentials, for example of an assumed IAM role. It is used only when useSessionCredentials is true, together with the accessKey and secretKey options. All three are then required: if one of the three is missing, creating the client fails.",
       "sourceType": "org.apache.camel.component.aws2.polly.springboot.Polly2ComponentConfiguration"
     },
     {
       "name": "camel.component.aws2-polly.sns-topic-arn",
       "type": "java.lang.String",
-      "description": "The SNS topic ARN for startSpeechSynthesisTask notifications",
+      "description": "The ARN of the Amazon SNS topic to which Amazon Polly sends the status notifications of a task of startSpeechSynthesisTask. If not set, no notification is sent. The CamelAwsPollySnsTopicArn header is used only when this option is not set, and neither is used when pojoRequest is true.",
       "sourceType": "org.apache.camel.component.aws2.polly.springboot.Polly2ComponentConfiguration"
     },
     {
       "name": "camel.component.aws2-polly.task-id",
       "type": "java.lang.String",
-      "description": "The task ID for getSpeechSynthesisTask operation",
+      "description": "The ID of the speech synthesis task to get with getSpeechSynthesisTask, which fails when neither this option nor the CamelAwsPollyTaskId header is set. startSpeechSynthesisTask sets that header, but this option, when set, is used instead of it. Amazon Polly keeps a task for 72 hours. It is not used when pojoRequest is true.",
       "sourceType": "org.apache.camel.component.aws2.polly.springboot.Polly2ComponentConfiguration"
     },
     {
       "name": "camel.component.aws2-polly.text-type",
       "type": "software.amazon.awssdk.services.polly.model.TextType",
-      "description": "The type of text input (text or ssml). When neither this option nor the CamelAwsPollyTextType header is set, TEXT is used.",
+      "description": "Whether the text of the body is plain text (text) or SSML (ssml), for synthesizeSpeech and startSpeechSynthesisTask. SSML must be valid, well-formed SSML in a speak element. When neither this option nor the CamelAwsPollyTextType header is set, text is used. The header is used only when this option is not set, and neither is used when pojoRequest is true.",
       "sourceType": "org.apache.camel.component.aws2.polly.springboot.Polly2ComponentConfiguration"
     },
     {
       "name": "camel.component.aws2-polly.trust-all-certificates",
       "type": "java.lang.Boolean",
-      "description": "If we want to trust all certificates in case of overriding the endpoint",
+      "description": "Whether the HTTP client of Amazon Polly trusts every TLS certificate without checking it. It applies to any endpoint, not only to an overridden one, so use it only for testing, for example against a local emulator.",
       "sourceType": "org.apache.camel.component.aws2.polly.springboot.Polly2ComponentConfiguration",
       "defaultValue": false
     },
     {
       "name": "camel.component.aws2-polly.uri-endpoint-override",
       "type": "java.lang.String",
-      "description": "Set the overriding uri endpoint. This option needs to be used in combination with overrideEndpoint option",
+      "description": "The URI of the endpoint to use instead of the endpoint of the region, for example http:\/\/localhost:4566 for a local emulator. It is used only when overrideEndpoint is true.",
       "sourceType": "org.apache.camel.component.aws2.polly.springboot.Polly2ComponentConfiguration"
     },
     {
       "name": "camel.component.aws2-polly.use-default-credentials-provider",
       "type": "java.lang.Boolean",
-      "description": "Set whether the Polly client should expect to load credentials through a default credentials provider or to expect static credentials to be passed in.",
+      "description": "Whether to load the credentials with the default credentials provider chain of the AWS SDK, which looks in system properties, environment variables, the shared credentials and config files, and the container or instance role. It takes precedence over the other credentials options.",
       "sourceType": "org.apache.camel.component.aws2.polly.springboot.Polly2ComponentConfiguration",
       "defaultValue": false
     },
     {
       "name": "camel.component.aws2-polly.use-profile-credentials-provider",
       "type": "java.lang.Boolean",
-      "description": "Set whether the Polly client should expect to load credentials through a profile credentials provider.",
+      "description": "Whether to load the credentials from a profile of the AWS shared credentials and config files, the one of the profileCredentialsName option. It is not used when useDefaultCredentialsProvider is true, and it takes precedence over the session and static credentials.",
       "sourceType": "org.apache.camel.component.aws2.polly.springboot.Polly2ComponentConfiguration",
       "defaultValue": false
     },
     {
       "name": "camel.component.aws2-polly.use-session-credentials",
       "type": "java.lang.Boolean",
-      "description": "Set whether the Polly client should expect to use Session Credentials. This is useful in a situation in which the user needs to assume an IAM role for doing operations in Polly.",
+      "description": "Whether to use temporary credentials made of the accessKey, secretKey and sessionToken options, for example those of an assumed IAM role. It is not used when useDefaultCredentialsProvider or useProfileCredentialsProvider is true.",
       "sourceType": "org.apache.camel.component.aws2.polly.springboot.Polly2ComponentConfiguration",
       "defaultValue": false
     },
     {
       "name": "camel.component.aws2-polly.voice-id",
       "type": "software.amazon.awssdk.services.polly.model.VoiceId",
-      "description": "The voice ID to use for synthesis",
+      "description": "The ID of the voice that speaks the text, such as Joanna or Matthew, for synthesizeSpeech and startSpeechSynthesisTask, which fail when neither this option nor the CamelAwsPollyVoiceId header is set. The voice must support the engine of the request: describeVoices lists the voices and their engines. The header is used only when this option is not set, and neither is used when pojoRequest is true.",
       "sourceType": "org.apache.camel.component.aws2.polly.springboot.Polly2ComponentConfiguration"
     }
   ],

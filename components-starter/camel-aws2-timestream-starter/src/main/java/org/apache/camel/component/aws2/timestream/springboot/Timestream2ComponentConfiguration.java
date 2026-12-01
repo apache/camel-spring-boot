@@ -193,7 +193,7 @@ public class Timestream2ComponentConfiguration
      * secretKey option. It is required, unless the client option of the
      * clientType (awsTimestreamWriteClient or awsTimestreamQueryClient) is set
      * or useDefaultCredentialsProvider or useProfileCredentialsProvider is
-     * true.
+     * true. It is also required when useSessionCredentials is true.
      */
     private String accessKey;
     /**
@@ -201,21 +201,22 @@ public class Timestream2ComponentConfiguration
      * accessKey option. It is required, unless the client option of the
      * clientType (awsTimestreamWriteClient or awsTimestreamQueryClient) is set
      * or useDefaultCredentialsProvider or useProfileCredentialsProvider is
-     * true.
+     * true. It is also required when useSessionCredentials is true.
      */
     private String secretKey;
     /**
      * The session token of temporary AWS credentials, for example of an assumed
      * IAM role. It is used only when useSessionCredentials is true, together
-     * with the accessKey and secretKey options. When it is not set, the
-     * accessKey and secretKey options are used without a session token.
+     * with the accessKey and secretKey options. All three are then required: if
+     * one of the three is missing, creating the client fails.
      */
     private String sessionToken;
     /**
      * Whether to use temporary credentials made of the accessKey, secretKey and
-     * sessionToken options, for example those of an assumed IAM role. It is not
-     * used when useDefaultCredentialsProvider or useProfileCredentialsProvider
-     * is true.
+     * sessionToken options, for example those of an assumed IAM role. All three
+     * are required: if one of the three is missing, creating the client fails.
+     * It is not used when useDefaultCredentialsProvider or
+     * useProfileCredentialsProvider is true.
      */
     private Boolean useSessionCredentials = false;
 

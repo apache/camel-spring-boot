@@ -41,13 +41,13 @@
     {
       "name": "camel.component.lumberjack.ssl-context-parameters",
       "type": "org.apache.camel.support.jsse.SSLContextParameters",
-      "description": "Sets the default SSL configuration to use for all the endpoints. You can also configure it directly at the endpoint level. The option is a org.apache.camel.support.jsse.SSLContextParameters type.",
+      "description": "The SSL configuration to accept the connections of the Lumberjack clients over TLS: the key store with the server certificate and, to require client certificates, the trust store and the clientAuthentication of the server parameters. It applies to the endpoints that do not set their own sslContextParameters, unless useGlobalSslContextParameters is enabled and the CamelContext has a global SSL configuration, which then takes precedence. The option is a org.apache.camel.support.jsse.SSLContextParameters type.",
       "sourceType": "org.apache.camel.component.lumberjack.springboot.LumberjackComponentConfiguration"
     },
     {
       "name": "camel.component.lumberjack.use-global-ssl-context-parameters",
       "type": "java.lang.Boolean",
-      "description": "Enable usage of global SSL context parameters.",
+      "description": "Whether to use the global SSL configuration of the CamelContext for the endpoints that do not set their own sslContextParameters. When the CamelContext has a global SSL configuration, it takes precedence over the sslContextParameters of this component.",
       "sourceType": "org.apache.camel.component.lumberjack.springboot.LumberjackComponentConfiguration",
       "defaultValue": false
     }

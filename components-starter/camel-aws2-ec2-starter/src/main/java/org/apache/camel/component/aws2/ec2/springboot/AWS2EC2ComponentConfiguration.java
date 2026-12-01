@@ -179,8 +179,10 @@ public class AWS2EC2ComponentConfiguration
     private Boolean useProfileCredentialsProvider = false;
     /**
      * Whether the EC2 client uses temporary credentials made of the accessKey,
-     * secretKey and sessionToken options, for example to assume an IAM role. If
-     * one of the three is not set, the session credentials are not used.
+     * secretKey and sessionToken options, for example to assume an IAM role.
+     * All three are required: if one of the three is missing, creating the
+     * client fails. It is ignored when useDefaultCredentialsProvider or
+     * useProfileCredentialsProvider is true.
      */
     private Boolean useSessionCredentials = false;
 

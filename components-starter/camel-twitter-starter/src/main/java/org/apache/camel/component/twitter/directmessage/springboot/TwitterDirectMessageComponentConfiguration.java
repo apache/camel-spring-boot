@@ -81,35 +81,47 @@ public class TwitterDirectMessageComponentConfiguration
      */
     private Boolean healthCheckProducerEnabled = true;
     /**
-     * The http proxy host which can be used for the camel-twitter.
+     * The host name of an HTTP proxy to call the Twitter API through, for all
+     * endpoints of the component. When set, httpProxyPort must be set too. An
+     * endpoint can override it.
      */
     private String httpProxyHost;
     /**
-     * The http proxy password which can be used for the camel-twitter.
+     * The password of httpProxyUser on the HTTP proxy, for all endpoints of the
+     * component. An endpoint can override it.
      */
     private String httpProxyPassword;
     /**
-     * The http proxy port which can be used for the camel-twitter.
+     * The port of the HTTP proxy, required when httpProxyHost is set, for all
+     * endpoints of the component. An endpoint can override it.
      */
     private Integer httpProxyPort;
     /**
-     * The http proxy user which can be used for the camel-twitter.
+     * The user name to authenticate on the HTTP proxy with, together with
+     * httpProxyPassword, for all endpoints of the component. An endpoint can
+     * override it.
      */
     private String httpProxyUser;
     /**
-     * The access token
+     * The OAuth access token of the Twitter account that the endpoints act as,
+     * for all endpoints of the component. An endpoint can override it.
      */
     private String accessToken;
     /**
-     * The access token secret
+     * The OAuth access token secret that goes with accessToken, for all
+     * endpoints of the component. An endpoint can override it.
      */
     private String accessTokenSecret;
     /**
-     * The consumer key
+     * The OAuth consumer key (API key) of the Twitter app, for all endpoints of
+     * the component. An endpoint can override it. The four consumerKey,
+     * consumerSecret, accessToken and accessTokenSecret options are required,
+     * here or on the endpoint.
      */
     private String consumerKey;
     /**
-     * The consumer secret
+     * The OAuth consumer secret (API key secret) of the Twitter app, for all
+     * endpoints of the component. An endpoint can override it.
      */
     private String consumerSecret;
 
