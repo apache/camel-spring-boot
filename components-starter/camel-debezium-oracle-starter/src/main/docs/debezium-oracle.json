@@ -81,7 +81,7 @@
     {
       "name": "camel.component.debezium-oracle.configuration",
       "type": "org.apache.camel.component.debezium.oracle.configuration.OracleConnectorEmbeddedDebeziumConfiguration",
-      "description": "Allow pre-configured Configurations to be set. The option is a org.apache.camel.component.debezium.oracle.configuration.OracleConnectorEmbeddedDebeziumConfiguration type.",
+      "description": "A shared configuration with the default connector options of all the endpoints of this component. Each endpoint uses a copy, which its own options override. The option is a org.apache.camel.component.debezium.oracle.configuration.OracleConnectorEmbeddedDebeziumConfiguration type.",
       "sourceType": "org.apache.camel.component.debezium.oracle.springboot.DebeziumOracleComponentConfiguration"
     },
     {

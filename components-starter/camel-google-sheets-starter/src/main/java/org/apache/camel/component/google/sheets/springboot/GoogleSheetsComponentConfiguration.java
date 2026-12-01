@@ -37,27 +37,35 @@ public class GoogleSheetsComponentConfiguration
      */
     private Boolean enabled;
     /**
-     * Google Sheets application name. Example would be camel-google-sheets/1.0
+     * The application name that the client sends in the User-Agent header of
+     * each request, such as camel-google-sheets/1.0.
      */
     private String applicationName;
     /**
-     * Client ID of the sheets application
+     * The OAuth 2.0 client ID of the application. When clientId and
+     * clientSecret are both set, the client uses OAuth 2.0 with accessToken and
+     * refreshToken; otherwise it uses serviceAccountKey, or the Application
+     * Default Credentials when that is not set either.
      */
     private String clientId;
     /**
-     * To use the shared configuration. The option is a
+     * The shared configuration, whose options the endpoints use as defaults.
+     * The option is a
      * org.apache.camel.component.google.sheets.GoogleSheetsConfiguration type.
      */
     private GoogleSheetsConfiguration configuration;
     /**
-     * Delegate for wide-domain service account
+     * The email address of the user that the service account impersonates, with
+     * domain-wide delegation. Used only with serviceAccountKey.
      */
     private String delegate;
     /**
-     * Specifies the level of permissions you want a sheets application to have
-     * to a user account. See
-     * https://developers.google.com/identity/protocols/googlescopes for more
-     * info. Multiple scopes can be separated by comma.
+     * The OAuth 2.0 scopes to request, separated by commas, such as
+     * https://www.googleapis.com/auth/spreadsheets (see SheetsScopes). They
+     * apply to serviceAccountKey and to the Application Default Credentials;
+     * with clientId and clientSecret the scopes are those granted with the
+     * refresh token, and this option is not used. No scopes are requested by
+     * default.
      */
     private String scopes;
     /**
@@ -102,28 +110,32 @@ public class GoogleSheetsComponentConfiguration
      */
     private Boolean autowiredEnabled = true;
     /**
-     * To use the GoogleSheetsClientFactory as factory for creating the client.
-     * Will by default use BatchGoogleSheetsClientFactory. The option is a
+     * The factory that creates the Google Sheets client of each endpoint. By
+     * default, BatchGoogleSheetsClientFactory. The option is a
      * org.apache.camel.component.google.sheets.GoogleSheetsClientFactory type.
      */
     private GoogleSheetsClientFactory clientFactory;
     /**
-     * OAuth 2 access token. This typically expires after an hour so
-     * refreshToken is recommended for long term usage.
+     * The OAuth 2.0 access token, used with clientId and clientSecret. An
+     * access token typically expires after an hour, so set refreshToken for
+     * long-running use.
      */
     private String accessToken;
     /**
-     * Client secret of the sheets application
+     * The OAuth 2.0 client secret of the application, used together with
+     * clientId.
      */
     private String clientSecret;
     /**
-     * OAuth 2 refresh token. Using this, the Google Sheets component can obtain
-     * a new accessToken whenever the current one expires - a necessity if the
-     * application is long-lived.
+     * The OAuth 2.0 refresh token, used with clientId and clientSecret to
+     * obtain a new access token whenever the current one expires. Needed when
+     * the application runs for a long time.
      */
     private String refreshToken;
     /**
-     * Sets *.json file with credentials for Service account
+     * The JSON key file of a service account, used when clientId and
+     * clientSecret are not set. It is loaded from the classpath by default; use
+     * a prefix such as file: for another location.
      */
     private String serviceAccountKey;
 

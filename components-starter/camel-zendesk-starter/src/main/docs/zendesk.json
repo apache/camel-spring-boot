@@ -54,37 +54,37 @@
     {
       "name": "camel.component.zendesk.oauth-token",
       "type": "java.lang.String",
-      "description": "The OAuth token.",
+      "description": "The OAuth access token, sent as a bearer token without username. Not used when password is set; takes precedence over token.",
       "sourceType": "org.apache.camel.component.zendesk.springboot.ZendeskComponentConfiguration"
     },
     {
       "name": "camel.component.zendesk.password",
       "type": "java.lang.String",
-      "description": "The password.",
+      "description": "The password of the Zendesk user, sent with username in basic authentication. Takes precedence over oauthToken and token.",
       "sourceType": "org.apache.camel.component.zendesk.springboot.ZendeskComponentConfiguration"
     },
     {
       "name": "camel.component.zendesk.server-url",
       "type": "java.lang.String",
-      "description": "The server URL to connect.",
+      "description": "The URL of the Zendesk account, such as https:\/\/yourcompany.zendesk.com. The client adds \/api\/v2 to it.",
       "sourceType": "org.apache.camel.component.zendesk.springboot.ZendeskComponentConfiguration"
     },
     {
       "name": "camel.component.zendesk.token",
       "type": "java.lang.String",
-      "description": "The security token.",
+      "description": "The Zendesk API token, sent with username as username\/token in basic authentication. Not used when password or oauthToken is set.",
       "sourceType": "org.apache.camel.component.zendesk.springboot.ZendeskComponentConfiguration"
     },
     {
       "name": "camel.component.zendesk.username",
       "type": "java.lang.String",
-      "description": "The user name.",
+      "description": "The email address of the Zendesk user, sent with password or token in basic authentication. Not used with oauthToken.",
       "sourceType": "org.apache.camel.component.zendesk.springboot.ZendeskComponentConfiguration"
     },
     {
       "name": "camel.component.zendesk.zendesk",
       "type": "org.zendesk.client.v2.Zendesk",
-      "description": "To use a shared Zendesk instance. The option is a org.zendesk.client.v2.Zendesk type.",
+      "description": "A Zendesk client to share. An endpoint uses it only when all its settings, the method included, are equal to those of the component configuration; otherwise the endpoint creates its own client. The option is a org.zendesk.client.v2.Zendesk type.",
       "sourceType": "org.apache.camel.component.zendesk.springboot.ZendeskComponentConfiguration"
     }
   ],

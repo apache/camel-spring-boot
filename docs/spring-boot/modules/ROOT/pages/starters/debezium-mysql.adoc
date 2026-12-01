@@ -3,7 +3,7 @@
 = Debezium MySQL Connector
 :artifactid: camel-debezium-mysql-starter
 
-Capture changes from a MySQL database.
+Capture the row changes of tables in a MySQL database with the Debezium MySQL connector.
 
 == What's inside
 
@@ -39,7 +39,7 @@ The starter supports 146 options, which are listed below.
 | camel.component.debezium-mysql.column-exclude-list | Regular expressions matching columns to exclude from change events |  | String
 | camel.component.debezium-mysql.column-include-list | Regular expressions matching columns to include in change events |  | String
 | camel.component.debezium-mysql.column-propagate-source-type | A comma-separated list of regular expressions matching fully-qualified names of columns that adds the columns original type and original length as parameters to the corresponding field schemas in the emitted change records. |  | String
-| camel.component.debezium-mysql.configuration | Allow pre-configured Configurations to be set. The option is a org.apache.camel.component.debezium.mysql.configuration.MySqlConnectorEmbeddedDebeziumConfiguration type. |  | MySqlConnectorEmbeddedDebeziumConfiguration
+| camel.component.debezium-mysql.configuration | A shared configuration with the default connector options of all the endpoints of this component. Each endpoint uses a copy, which its own options override. The option is a org.apache.camel.component.debezium.mysql.configuration.MySqlConnectorEmbeddedDebeziumConfiguration type. |  | MySqlConnectorEmbeddedDebeziumConfiguration
 | camel.component.debezium-mysql.connect-keep-alive | Whether a separate thread should be used to ensure the connection is kept alive. | true | Boolean
 | camel.component.debezium-mysql.connect-keep-alive-interval-ms | Interval for connection checking if keep alive thread is used, given in milliseconds Defaults to 1 minute (60,000 ms). The option is a long type. | 60000 | Long
 | camel.component.debezium-mysql.connect-keep-alive-max-reconnect-attempts | Number of consecutive attempts the keep alive thread makes to restore a lost binlog connection before the connector fails. A connection that can never be restored otherwise leaves the connector running without emitting any change events. Defaults to 0, meaning the keep alive thread retries indefinitely. | 0 | Integer

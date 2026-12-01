@@ -30,20 +30,20 @@
     {
       "name": "camel.component.olingo4.configuration",
       "type": "org.apache.camel.component.olingo4.Olingo4Configuration",
-      "description": "To use the shared configuration. The option is a org.apache.camel.component.olingo4.Olingo4Configuration type.",
+      "description": "The configuration shared by the endpoints of this component. The option is a org.apache.camel.component.olingo4.Olingo4Configuration type.",
       "sourceType": "org.apache.camel.component.olingo4.springboot.Olingo4ComponentConfiguration"
     },
     {
       "name": "camel.component.olingo4.connect-timeout",
       "type": "java.lang.Integer",
-      "description": "HTTP connection creation timeout in milliseconds, defaults to 30,000 (30 seconds)",
+      "description": "The timeout in milliseconds to establish the HTTP connection to the service. 0 means no timeout. Not used when httpAsyncClientBuilder is set.",
       "sourceType": "org.apache.camel.component.olingo4.springboot.Olingo4ComponentConfiguration",
       "defaultValue": 30000
     },
     {
       "name": "camel.component.olingo4.content-type",
       "type": "java.lang.String",
-      "description": "Content-Type header value can be used to specify JSON or XML message format, defaults to application\/json;charset=utf-8",
+      "description": "The content type of the OData payloads: application\/json or an XML type such as application\/atom+xml. It sets the Accept header of the requests and the format of the request bodies made from a ClientEntity, and the responses of read are parsed in this format. A JSON String body is always sent as application\/json, and $metadata, the service document, $count and $value use their own content types.",
       "sourceType": "org.apache.camel.component.olingo4.springboot.Olingo4ComponentConfiguration",
       "defaultValue": "application\/json;charset=utf-8"
     },
@@ -61,26 +61,26 @@
     {
       "name": "camel.component.olingo4.filter-already-seen",
       "type": "java.lang.Boolean",
-      "description": "Set this to true to filter out results that have already been communicated by this component.",
+      "description": "Whether to leave out the results that this consumer or producer has already returned: a result counts as seen when an earlier one had the same hash code, which Olingo computes from the content. The hash codes are kept in memory. For an entity set or a collection, only the entities or values not seen before are kept; a single result seen before is dropped (the producer returns null).",
       "sourceType": "org.apache.camel.component.olingo4.springboot.Olingo4ComponentConfiguration",
       "defaultValue": false
     },
     {
       "name": "camel.component.olingo4.http-async-client-builder",
       "type": "org.apache.http.impl.nio.client.HttpAsyncClientBuilder",
-      "description": "Custom HTTP async client builder for more complex HTTP client configuration, overrides connectionTimeout, socketTimeout, proxy and sslContext. Note that a socketTimeout MUST be specified in the builder, otherwise OData requests could block indefinitely. The option is a org.apache.http.impl.nio.client.HttpAsyncClientBuilder type.",
+      "description": "A custom Apache HttpAsyncClient builder to create the HTTP client with. When set, connectTimeout, socketTimeout, proxy and sslContextParameters are not used. Set a socket timeout on the builder, otherwise a request can wait forever for the response. The option is a org.apache.http.impl.nio.client.HttpAsyncClientBuilder type.",
       "sourceType": "org.apache.camel.component.olingo4.springboot.Olingo4ComponentConfiguration"
     },
     {
       "name": "camel.component.olingo4.http-client-builder",
       "type": "org.apache.http.impl.client.HttpClientBuilder",
-      "description": "Custom HTTP client builder for more complex HTTP client configuration, overrides connectionTimeout, socketTimeout, proxy and sslContext. Note that a socketTimeout MUST be specified in the builder, otherwise OData requests could block indefinitely. The option is a org.apache.http.impl.client.HttpClientBuilder type.",
+      "description": "A custom Apache HttpClient builder for a synchronous HTTP client. Currently not used: the component always creates an asynchronous client, from httpAsyncClientBuilder or from connectTimeout, socketTimeout, proxy and sslContextParameters. The option is a org.apache.http.impl.client.HttpClientBuilder type.",
       "sourceType": "org.apache.camel.component.olingo4.springboot.Olingo4ComponentConfiguration"
     },
     {
       "name": "camel.component.olingo4.http-headers",
       "type": "java.util.Map<java.lang.String,java.lang.String>",
-      "description": "Custom HTTP headers to inject into every request, this could include OAuth tokens, etc.",
+      "description": "HTTP headers to add to every request to the service, for example an Authorization header. They replace the headers of the same name that the component sets.",
       "sourceType": "org.apache.camel.component.olingo4.springboot.Olingo4ComponentConfiguration"
     },
     {
@@ -93,39 +93,39 @@
     {
       "name": "camel.component.olingo4.proxy",
       "type": "org.apache.http.HttpHost",
-      "description": "HTTP proxy server configuration. The option is a org.apache.http.HttpHost type.",
+      "description": "The HTTP proxy to send the requests through, as an org.apache.http.HttpHost. Not used when httpAsyncClientBuilder is set. The option is a org.apache.http.HttpHost type.",
       "sourceType": "org.apache.camel.component.olingo4.springboot.Olingo4ComponentConfiguration"
     },
     {
       "name": "camel.component.olingo4.service-uri",
       "type": "java.lang.String",
-      "description": "Target OData service base URI, e.g. http:\/\/services.odata.org\/OData\/OData.svc",
+      "description": "The base URI of the OData service, for example https:\/\/services.odata.org\/TripPinRESTierService. The resource paths are relative to it.",
       "sourceType": "org.apache.camel.component.olingo4.springboot.Olingo4ComponentConfiguration"
     },
     {
       "name": "camel.component.olingo4.socket-timeout",
       "type": "java.lang.Integer",
-      "description": "HTTP request timeout in milliseconds, defaults to 30,000 (30 seconds)",
+      "description": "The socket timeout (SO_TIMEOUT) in milliseconds: the longest time to wait for data from the service between two packets. 0 means no timeout. Not used when httpAsyncClientBuilder is set.",
       "sourceType": "org.apache.camel.component.olingo4.springboot.Olingo4ComponentConfiguration",
       "defaultValue": 30000
     },
     {
       "name": "camel.component.olingo4.split-result",
       "type": "java.lang.Boolean",
-      "description": "For endpoints that return an array or collection, a consumer endpoint will map every element to distinct messages, unless splitResult is set to false.",
+      "description": "Whether the consumer sends one message per entity of an entity set, or per value of a collection, instead of one message with the whole result.",
       "sourceType": "org.apache.camel.component.olingo4.springboot.Olingo4ComponentConfiguration",
       "defaultValue": true
     },
     {
       "name": "camel.component.olingo4.ssl-context-parameters",
       "type": "org.apache.camel.support.jsse.SSLContextParameters",
-      "description": "To configure security using SSLContextParameters. The option is a org.apache.camel.support.jsse.SSLContextParameters type.",
+      "description": "The SSL\/TLS configuration for HTTPS connections to the service. When not set, the global SSL context parameters are used if useGlobalSslContextParameters is enabled, otherwise the default SSL context of the JVM. Not used when httpAsyncClientBuilder is set. The option is a org.apache.camel.support.jsse.SSLContextParameters type.",
       "sourceType": "org.apache.camel.component.olingo4.springboot.Olingo4ComponentConfiguration"
     },
     {
       "name": "camel.component.olingo4.use-global-ssl-context-parameters",
       "type": "java.lang.Boolean",
-      "description": "Enable usage of global SSL context parameters.",
+      "description": "Whether to use the global SSL context parameters of the CamelContext when sslContextParameters is not set.",
       "sourceType": "org.apache.camel.component.olingo4.springboot.Olingo4ComponentConfiguration",
       "defaultValue": false
     }

@@ -89,7 +89,7 @@
     {
       "name": "camel.component.debezium-mysql.configuration",
       "type": "org.apache.camel.component.debezium.mysql.configuration.MySqlConnectorEmbeddedDebeziumConfiguration",
-      "description": "Allow pre-configured Configurations to be set. The option is a org.apache.camel.component.debezium.mysql.configuration.MySqlConnectorEmbeddedDebeziumConfiguration type.",
+      "description": "A shared configuration with the default connector options of all the endpoints of this component. Each endpoint uses a copy, which its own options override. The option is a org.apache.camel.component.debezium.mysql.configuration.MySqlConnectorEmbeddedDebeziumConfiguration type.",
       "sourceType": "org.apache.camel.component.debezium.mysql.springboot.DebeziumMySqlComponentConfiguration"
     },
     {

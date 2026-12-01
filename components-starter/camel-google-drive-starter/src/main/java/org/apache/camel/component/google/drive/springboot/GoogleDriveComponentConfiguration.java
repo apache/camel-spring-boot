@@ -37,11 +37,13 @@ public class GoogleDriveComponentConfiguration
      */
     private Boolean enabled;
     /**
-     * Google drive application name. Example would be camel-google-drive/1.0
+     * The name of the application, which the client sends in the User-Agent
+     * header of each request, such as camel-google-drive/1.0.
      */
     private String applicationName;
     /**
-     * Client ID of the drive application
+     * The OAuth 2.0 client ID of the application, used together with
+     * clientSecret.
      */
     private String clientId;
     /**
@@ -50,14 +52,14 @@ public class GoogleDriveComponentConfiguration
      */
     private GoogleDriveConfiguration configuration;
     /**
-     * Delegate for wide-domain service account
+     * The email address of the user that the service account impersonates with
+     * domain-wide delegation. Used together with serviceAccountKey.
      */
     private String delegate;
     /**
-     * Specifies the level of permissions you want a calendar application to
-     * have to a user account. See
-     * https://developers.google.com/identity/protocols/googlescopes for more
-     * info. Multiple scopes can be separated by comma.
+     * The OAuth 2.0 scopes, which set the level of access to Google Drive, such
+     * as https://www.googleapis.com/auth/drive (see the constants of
+     * DriveScopes). Separate several scopes with a comma.
      */
     private String scopes;
     /**
@@ -95,37 +97,43 @@ public class GoogleDriveComponentConfiguration
      */
     private Boolean autowiredEnabled = true;
     /**
-     * To use the GoogleCalendarClientFactory as factory for creating the
-     * client. Will by default use BatchGoogleDriveClientFactory. The option is
-     * a org.apache.camel.component.google.drive.GoogleDriveClientFactory type.
+     * To use a custom GoogleDriveClientFactory to create the client. The
+     * default is BatchGoogleDriveClientFactory. The option is a
+     * org.apache.camel.component.google.drive.GoogleDriveClientFactory type.
      */
     private GoogleDriveClientFactory clientFactory;
     /**
-     * Proxy server host
+     * The host name of the HTTP proxy server to connect to Google Drive
+     * through. Used together with proxyPort.
      */
     private String proxyHost;
     /**
-     * Proxy server port
+     * The port of the HTTP proxy server to connect to Google Drive through.
+     * Used together with proxyHost.
      */
     private Integer proxyPort;
     /**
-     * OAuth 2 access token. This typically expires after an hour so
-     * refreshToken is recommended for long term usage.
+     * The OAuth 2.0 access token, used together with clientId and clientSecret.
+     * An access token typically expires after an hour, so set refreshToken for
+     * long-running applications.
      */
     private String accessToken;
     /**
-     * Client secret of the drive application
+     * The OAuth 2.0 client secret of the application, used together with
+     * clientId.
      */
     private String clientSecret;
     /**
-     * OAuth 2 refresh token. Using this, the Google Drive component can obtain
-     * a new accessToken whenever the current one expires - a necessity if the
-     * application is long-lived.
+     * The OAuth 2.0 refresh token, used together with clientId and
+     * clientSecret. With it the client gets a new access token whenever the
+     * current one expires, which a long-running application needs.
      */
     private String refreshToken;
     /**
-     * Service account key in json format to authenticate an application as a
-     * service account. Accept base64 adding the prefix base64:
+     * The key of a service account in JSON format, to authenticate the
+     * application as that service account. The value is the location of the key
+     * file, loaded from the classpath by default (use the file: prefix for a
+     * file), or the key itself encoded in base64 with the base64: prefix.
      */
     private String serviceAccountKey;
 

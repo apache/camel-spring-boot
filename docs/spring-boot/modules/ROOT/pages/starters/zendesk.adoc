@@ -3,7 +3,7 @@
 = Zendesk
 :artifactid: camel-zendesk-starter
 
-Manage Zendesk tickets, users, organizations, etc.
+Manage tickets, users, organizations and other resources of Zendesk Support through the Zendesk REST API.
 
 == What's inside
 
@@ -33,10 +33,10 @@ The starter supports 11 options, which are listed below.
 | camel.component.zendesk.configuration | Component configuration. The option is a org.apache.camel.component.zendesk.ZendeskConfiguration type. |  | ZendeskConfiguration
 | camel.component.zendesk.enabled | Whether to enable auto configuration of the zendesk component. This is enabled by default. |  | Boolean
 | camel.component.zendesk.lazy-start-producer | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel's routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | Boolean
-| camel.component.zendesk.oauth-token | The OAuth token. |  | String
-| camel.component.zendesk.password | The password. |  | String
-| camel.component.zendesk.server-url | The server URL to connect. |  | String
-| camel.component.zendesk.token | The security token. |  | String
-| camel.component.zendesk.username | The user name. |  | String
-| camel.component.zendesk.zendesk | To use a shared Zendesk instance. The option is a org.zendesk.client.v2.Zendesk type. |  | Zendesk
+| camel.component.zendesk.oauth-token | The OAuth access token, sent as a bearer token without username. Not used when password is set; takes precedence over token. |  | String
+| camel.component.zendesk.password | The password of the Zendesk user, sent with username in basic authentication. Takes precedence over oauthToken and token. |  | String
+| camel.component.zendesk.server-url | The URL of the Zendesk account, such as https://yourcompany.zendesk.com. The client adds /api/v2 to it. |  | String
+| camel.component.zendesk.token | The Zendesk API token, sent with username as username/token in basic authentication. Not used when password or oauthToken is set. |  | String
+| camel.component.zendesk.username | The email address of the Zendesk user, sent with password or token in basic authentication. Not used with oauthToken. |  | String
+| camel.component.zendesk.zendesk | A Zendesk client to share. An endpoint uses it only when all its settings, the method included, are equal to those of the component configuration; otherwise the endpoint creates its own client. The option is a org.zendesk.client.v2.Zendesk type. |  | Zendesk
 |===

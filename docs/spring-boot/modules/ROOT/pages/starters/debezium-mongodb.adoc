@@ -3,7 +3,7 @@
 = Debezium MongoDB Connector
 :artifactid: camel-debezium-mongodb-starter
 
-Capture changes from a MongoDB database.
+Capture the document changes of collections in a MongoDB replica set or sharded cluster with the Debezium MongoDB connector.
 
 == What's inside
 
@@ -37,7 +37,7 @@ The starter supports 106 options, which are listed below.
 | camel.component.debezium-mongodb.capture-target | The target to capture changes from. For 'database' scope, this is the database name. For 'collection' scope, this is the collection name as \{databaseName}.\{collectionName}. |  | String
 | camel.component.debezium-mongodb.collection-exclude-list | A comma-separated list of regular expressions or literals that match the collection names for which changes are to be excluded |  | String
 | camel.component.debezium-mongodb.collection-include-list | A comma-separated list of regular expressions or literals that match the collection names for which changes are to be captured |  | String
-| camel.component.debezium-mongodb.configuration | Allow pre-configured Configurations to be set. The option is a org.apache.camel.component.debezium.mongodb.configuration.MongoDbConnectorEmbeddedDebeziumConfiguration type. |  | MongoDbConnectorEmbeddedDebeziumConfiguration
+| camel.component.debezium-mongodb.configuration | A shared configuration with the default connector options of all the endpoints of this component. Each endpoint uses a copy, which its own options override. The option is a org.apache.camel.component.debezium.mongodb.configuration.MongoDbConnectorEmbeddedDebeziumConfiguration type. |  | MongoDbConnectorEmbeddedDebeziumConfiguration
 | camel.component.debezium-mongodb.connection-validation-timeout-ms | The maximum time in milliseconds to wait for connection validation to complete. Defaults to 60 seconds. The option is a long type. | 60000 | Long
 | camel.component.debezium-mongodb.converters | Optional list of custom converters that would be used instead of default ones. The converters are defined using '\{converter.prefix}.type' config option and configured using options '\{converter.prefix}.\{option}' |  | String
 | camel.component.debezium-mongodb.cursor-max-await-time-ms | The maximum processing time in milliseconds to wait for the oplog cursor to process a single poll request. The option is a int type. |  | Integer

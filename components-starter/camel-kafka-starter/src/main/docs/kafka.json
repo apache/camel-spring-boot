@@ -158,14 +158,14 @@
     {
       "name": "camel.component.kafka.create-consumer-backoff-interval",
       "type": "java.lang.Long",
-      "description": "The delay in millis seconds to wait before trying again to create the kafka consumer (kafka-client).",
+      "description": "The delay in milliseconds between two attempts to create the Kafka consumer (see createConsumerBackoffMaxAttempts).",
       "sourceType": "org.apache.camel.component.kafka.springboot.KafkaComponentConfiguration",
       "defaultValue": 5000
     },
     {
       "name": "camel.component.kafka.create-consumer-backoff-max-attempts",
       "type": "java.lang.Integer",
-      "description": "Maximum attempts to create the kafka consumer (kafka-client), before eventually giving up and failing. Error during creating the consumer may be fatal due to invalid configuration and as such recovery is not possible. However, one part of the validation is DNS resolution of the bootstrap broker hostnames. This may be a temporary networking problem, and could potentially be recoverable. While other errors are fatal, such as some invalid kafka configurations. Unfortunately, kafka-client does not separate this kind of errors. Camel will by default retry forever, and therefore never give up. If you want to give up after many attempts then set this option and Camel will then when giving up terminate the consumer. To try again, you can manually restart the consumer by stopping, and starting the route.",
+      "description": "The maximum number of attempts to create and subscribe the Kafka consumer of a consumer thread (also when it is created again after a reconnect), after which Camel gives up and terminates that consumer thread. Creating the consumer fails both for temporary causes, such as a broker host name that cannot be resolved yet, and for lasting ones, such as an invalid configuration, and the Kafka client does not tell them apart. 0 (the default) or a negative value retries forever. To try again after Camel gave up, restart the route.",
       "sourceType": "org.apache.camel.component.kafka.springboot.KafkaComponentConfiguration"
     },
     {
@@ -510,7 +510,7 @@
     {
       "name": "camel.component.kafka.poll-exception-strategy",
       "type": "org.apache.camel.component.kafka.PollExceptionStrategy",
-      "description": "To use a custom strategy with the consumer to control how to handle exceptions thrown from the Kafka broker while polling messages. The option is a org.apache.camel.component.kafka.PollExceptionStrategy type.",
+      "description": "A custom PollExceptionStrategy that decides how the consumer handles an exception thrown while polling records, instead of pollOnError. One instance is shared by all consumer threads; pollExceptionStrategyFactory takes precedence. Only used by the kafka component. The option is a org.apache.camel.component.kafka.PollExceptionStrategy type.",
       "sourceType": "org.apache.camel.component.kafka.springboot.KafkaComponentConfiguration"
     },
     {
@@ -876,7 +876,7 @@
     {
       "name": "camel.component.kafka.use-global-ssl-context-parameters",
       "type": "java.lang.Boolean",
-      "description": "Enable usage of global SSL context parameters.",
+      "description": "Whether to use the global SSL context parameters of the CamelContext when the endpoint has no sslContextParameters.",
       "sourceType": "org.apache.camel.component.kafka.springboot.KafkaComponentConfiguration",
       "defaultValue": false
     },

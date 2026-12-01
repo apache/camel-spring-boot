@@ -3,7 +3,7 @@
 = FHIR
 :artifactid: camel-fhir-starter
 
-Exchange information in the healthcare domain using the FHIR (Fast Healthcare Interoperability Resources) standard.
+Create, read, update, delete and search healthcare resources on a FHIR (Fast Healthcare Interoperability Resources) server with the HAPI FHIR client.
 
 == What's inside
 
@@ -30,34 +30,34 @@ The starter supports 66 options, which are listed below.
 [width="100%",cols="2,5,^1,2",options="header"]
 |===
 | Name | Description | Default | Type
-| camel.component.fhir.access-token | OAuth access token |  | String
+| camel.component.fhir.access-token | The access token sent as a bearer token in the Authorization header of each request, such as an OAuth 2.0 access token. |  | String
 | camel.component.fhir.autowired-enabled | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | Boolean
 | camel.component.fhir.bridge-error-handler | Allows for bridging the consumer to the Camel routing Error Handler, which mean any exceptions (if possible) occurred while the Camel consumer is trying to pickup incoming messages, or the likes, will now be processed as a message and handled by the routing Error Handler. Important: This is only possible if the 3rd party component allows Camel to be alerted if an exception was thrown. Some components handle this internally only, and therefore bridgeErrorHandler is not possible. In other situations we may improve the Camel component to hook into the 3rd party component and make this possible for future releases. By default the consumer will use the org.apache.camel.spi.ExceptionHandler to deal with exceptions, that will be logged at WARN or ERROR level and ignored. | false | Boolean
-| camel.component.fhir.client | To use the custom client. The option is a ca.uhn.fhir.rest.client.api.IGenericClient type. |  | IGenericClient
-| camel.component.fhir.client-factory | To use the custom client factory. The option is a ca.uhn.fhir.rest.client.api.IRestfulClientFactory type. |  | IRestfulClientFactory
-| camel.component.fhir.compress | Compresses outgoing (POST/PUT) contents to the GZIP format | false | Boolean
-| camel.component.fhir.configuration | To use the shared configuration. The option is a org.apache.camel.component.fhir.FhirConfiguration type. |  | FhirConfiguration
-| camel.component.fhir.connection-timeout | How long to try and establish the initial TCP connection (in ms) | 10000 | Integer
-| camel.component.fhir.defer-model-scanning | When this option is set, model classes will not be scanned for children until the child list for the given type is actually accessed. | false | Boolean
+| camel.component.fhir.client | The HAPI FHIR IGenericClient to use. When set, the endpoint uses it as is and the options that configure the client, such as serverUrl, the timeouts and the authentication, are not used. The option is a ca.uhn.fhir.rest.client.api.IGenericClient type. |  | IGenericClient
+| camel.component.fhir.client-factory | The HAPI FHIR IRestfulClientFactory that the FhirContext uses to create the HTTP client. The timeout, proxy and validationMode options are applied to it. The option is a ca.uhn.fhir.rest.client.api.IRestfulClientFactory type. |  | IRestfulClientFactory
+| camel.component.fhir.compress | Whether to compress the request bodies (of POST, PUT and PATCH requests) with GZIP, and set the Content-Encoding: gzip header. | false | Boolean
+| camel.component.fhir.configuration | The shared configuration of the endpoints: the options set in it apply to every endpoint, unless the endpoint sets them. The option is a org.apache.camel.component.fhir.FhirConfiguration type. |  | FhirConfiguration
+| camel.component.fhir.connection-timeout | The timeout in milliseconds to establish the TCP connection to the server. | 10000 | Integer
+| camel.component.fhir.defer-model-scanning | Whether the FhirContext scans a model class for its children only when they are first accessed, rather than up front. This makes the startup faster. | false | Boolean
 | camel.component.fhir.enabled | Whether to enable auto configuration of the fhir component. This is enabled by default. |  | Boolean
-| camel.component.fhir.encoding | Encoding to use for all request |  | String
-| camel.component.fhir.fhir-context | FhirContext is an expensive object to create. To avoid creating multiple instances, it can be set directly. The option is a ca.uhn.fhir.context.FhirContext type. |  | FhirContext
-| camel.component.fhir.fhir-version | The FHIR Version to use | R4 | String
-| camel.component.fhir.force-conformance-check | Force conformance check | false | Boolean
+| camel.component.fhir.encoding | The encoding of the request bodies and of the responses that the client asks the server for, with the Accept header and, on GET requests, the _format parameter. When not set, the requests are encoded as JSON. |  | String
+| camel.component.fhir.fhir-context | The HAPI FHIR FhirContext to use. A FhirContext is expensive to create, so set it to share one between endpoints. When set, fhirVersion is not used. The option is a ca.uhn.fhir.context.FhirContext type. |  | FhirContext
+| camel.component.fhir.fhir-version | The FHIR version of the server and of the HAPI FHIR model classes, used to create the FhirContext. Not used when fhirContext or client is set. | R4 | String
+| camel.component.fhir.force-conformance-check | Whether to fetch and check the capability statement of the server when the endpoint creates its client, whatever validationMode is set to. | false | Boolean
 | camel.component.fhir.lazy-start-producer | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel's routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | Boolean
-| camel.component.fhir.log | Will log every requests and responses | false | Boolean
-| camel.component.fhir.password | Password to use for basic authentication |  | String
-| camel.component.fhir.pretty-print | Pretty print all request | false | Boolean
-| camel.component.fhir.proxy-host | The proxy host |  | String
-| camel.component.fhir.proxy-password | The proxy password |  | String
-| camel.component.fhir.proxy-port | The proxy port |  | Integer
-| camel.component.fhir.proxy-user | The proxy username |  | String
-| camel.component.fhir.server-url | The FHIR server base URL |  | String
-| camel.component.fhir.session-cookie | HTTP session cookie to add to every request |  | String
-| camel.component.fhir.socket-timeout | How long to block for individual read/write operations (in ms) | 10000 | Integer
-| camel.component.fhir.summary | Request that the server modify the response using the _summary param |  | String
-| camel.component.fhir.username | Username to use for basic authentication |  | String
-| camel.component.fhir.validation-mode | When should Camel validate the FHIR Server's conformance statement | ONCE | String
+| camel.component.fhir.log | Whether to log the summary, headers and body of each request and response, with the HAPI FHIR LoggingInterceptor. | false | Boolean
+| camel.component.fhir.password | The password for HTTP basic authentication, used when username is set. |  | String
+| camel.component.fhir.pretty-print | Whether to pretty-print the request bodies and to ask the server for pretty-printed responses with the _pretty=true parameter. | false | Boolean
+| camel.component.fhir.proxy-host | The host of the HTTP proxy to connect through. Used only together with proxyPort. |  | String
+| camel.component.fhir.proxy-password | The password to authenticate to the HTTP proxy with, used when proxyUser is set. |  | String
+| camel.component.fhir.proxy-port | The port of the HTTP proxy to connect through. Used only together with proxyHost. |  | Integer
+| camel.component.fhir.proxy-user | The user name to authenticate to the HTTP proxy with. |  | String
+| camel.component.fhir.server-url | The base URL of the FHIR server, such as http://localhost:8080/fhir. Required unless client is set. |  | String
+| camel.component.fhir.session-cookie | The value of the Cookie header to add to each request, such as name=value for an HTTP session cookie. |  | String
+| camel.component.fhir.socket-timeout | The socket timeout in milliseconds: the longest time to wait for data from the server. | 10000 | Integer
+| camel.component.fhir.summary | Asks the server to return a summary of the resources with the _summary parameter on each request: COUNT (only the count of matches), TEXT (only the text, id, meta and mandatory elements), DATA (all elements but the text), TRUE (only the elements marked as summary) or FALSE (all elements). |  | String
+| camel.component.fhir.username | The user name for HTTP basic authentication. The password option is used with it. |  | String
+| camel.component.fhir.validation-mode | Whether the client fetches the capability statement (metadata) of the server and checks its FHIR version before the first request to that server: ONCE does it once for each server base URL, NEVER does not. | ONCE | String
 | camel.dataformat.fhir-json.content-type-header | Whether the data format should set the Content-Type header with the type from the data format. For example application/xml for data formats marshalling to XML, or application/json for data formats marshalling to JSON | true | Boolean
 | camel.dataformat.fhir-json.dont-encode-elements | If provided, specifies the elements which should NOT be encoded. Multiple elements can be separated by comma. |  | String
 | camel.dataformat.fhir-json.dont-strip-versions-from-references-at-paths | If supplied value(s), any resource references at the specified paths will have their resource versions encoded instead of being automatically stripped during the encoding process. Multiple elements can be separated by comma. |  | String

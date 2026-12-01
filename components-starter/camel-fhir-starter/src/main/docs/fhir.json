@@ -38,7 +38,7 @@
     {
       "name": "camel.component.fhir.access-token",
       "type": "java.lang.String",
-      "description": "OAuth access token",
+      "description": "The access token sent as a bearer token in the Authorization header of each request, such as an OAuth 2.0 access token.",
       "sourceType": "org.apache.camel.component.fhir.springboot.FhirComponentConfiguration"
     },
     {
@@ -58,32 +58,32 @@
     {
       "name": "camel.component.fhir.client",
       "type": "ca.uhn.fhir.rest.client.api.IGenericClient",
-      "description": "To use the custom client. The option is a ca.uhn.fhir.rest.client.api.IGenericClient type.",
+      "description": "The HAPI FHIR IGenericClient to use. When set, the endpoint uses it as is and the options that configure the client, such as serverUrl, the timeouts and the authentication, are not used. The option is a ca.uhn.fhir.rest.client.api.IGenericClient type.",
       "sourceType": "org.apache.camel.component.fhir.springboot.FhirComponentConfiguration"
     },
     {
       "name": "camel.component.fhir.client-factory",
       "type": "ca.uhn.fhir.rest.client.api.IRestfulClientFactory",
-      "description": "To use the custom client factory. The option is a ca.uhn.fhir.rest.client.api.IRestfulClientFactory type.",
+      "description": "The HAPI FHIR IRestfulClientFactory that the FhirContext uses to create the HTTP client. The timeout, proxy and validationMode options are applied to it. The option is a ca.uhn.fhir.rest.client.api.IRestfulClientFactory type.",
       "sourceType": "org.apache.camel.component.fhir.springboot.FhirComponentConfiguration"
     },
     {
       "name": "camel.component.fhir.compress",
       "type": "java.lang.Boolean",
-      "description": "Compresses outgoing (POST\/PUT) contents to the GZIP format",
+      "description": "Whether to compress the request bodies (of POST, PUT and PATCH requests) with GZIP, and set the Content-Encoding: gzip header.",
       "sourceType": "org.apache.camel.component.fhir.springboot.FhirComponentConfiguration",
       "defaultValue": false
     },
     {
       "name": "camel.component.fhir.configuration",
       "type": "org.apache.camel.component.fhir.FhirConfiguration",
-      "description": "To use the shared configuration. The option is a org.apache.camel.component.fhir.FhirConfiguration type.",
+      "description": "The shared configuration of the endpoints: the options set in it apply to every endpoint, unless the endpoint sets them. The option is a org.apache.camel.component.fhir.FhirConfiguration type.",
       "sourceType": "org.apache.camel.component.fhir.springboot.FhirComponentConfiguration"
     },
     {
       "name": "camel.component.fhir.connection-timeout",
       "type": "java.lang.Integer",
-      "description": "How long to try and establish the initial TCP connection (in ms)",
+      "description": "The timeout in milliseconds to establish the TCP connection to the server.",
       "sourceType": "org.apache.camel.component.fhir.springboot.FhirComponentConfiguration",
       "defaultValue": 10000
     },
@@ -95,7 +95,7 @@
     {
       "name": "camel.component.fhir.defer-model-scanning",
       "type": "java.lang.Boolean",
-      "description": "When this option is set, model classes will not be scanned for children until the child list for the given type is actually accessed.",
+      "description": "Whether the FhirContext scans a model class for its children only when they are first accessed, rather than up front. This makes the startup faster.",
       "sourceType": "org.apache.camel.component.fhir.springboot.FhirComponentConfiguration",
       "defaultValue": false
     },
@@ -108,26 +108,26 @@
     {
       "name": "camel.component.fhir.encoding",
       "type": "java.lang.String",
-      "description": "Encoding to use for all request",
+      "description": "The encoding of the request bodies and of the responses that the client asks the server for, with the Accept header and, on GET requests, the _format parameter. When not set, the requests are encoded as JSON.",
       "sourceType": "org.apache.camel.component.fhir.springboot.FhirComponentConfiguration"
     },
     {
       "name": "camel.component.fhir.fhir-context",
       "type": "ca.uhn.fhir.context.FhirContext",
-      "description": "FhirContext is an expensive object to create. To avoid creating multiple instances, it can be set directly. The option is a ca.uhn.fhir.context.FhirContext type.",
+      "description": "The HAPI FHIR FhirContext to use. A FhirContext is expensive to create, so set it to share one between endpoints. When set, fhirVersion is not used. The option is a ca.uhn.fhir.context.FhirContext type.",
       "sourceType": "org.apache.camel.component.fhir.springboot.FhirComponentConfiguration"
     },
     {
       "name": "camel.component.fhir.fhir-version",
       "type": "java.lang.String",
-      "description": "The FHIR Version to use",
+      "description": "The FHIR version of the server and of the HAPI FHIR model classes, used to create the FhirContext. Not used when fhirContext or client is set.",
       "sourceType": "org.apache.camel.component.fhir.springboot.FhirComponentConfiguration",
       "defaultValue": "R4"
     },
     {
       "name": "camel.component.fhir.force-conformance-check",
       "type": "java.lang.Boolean",
-      "description": "Force conformance check",
+      "description": "Whether to fetch and check the capability statement of the server when the endpoint creates its client, whatever validationMode is set to.",
       "sourceType": "org.apache.camel.component.fhir.springboot.FhirComponentConfiguration",
       "defaultValue": false
     },
@@ -141,82 +141,82 @@
     {
       "name": "camel.component.fhir.log",
       "type": "java.lang.Boolean",
-      "description": "Will log every requests and responses",
+      "description": "Whether to log the summary, headers and body of each request and response, with the HAPI FHIR LoggingInterceptor.",
       "sourceType": "org.apache.camel.component.fhir.springboot.FhirComponentConfiguration",
       "defaultValue": false
     },
     {
       "name": "camel.component.fhir.password",
       "type": "java.lang.String",
-      "description": "Password to use for basic authentication",
+      "description": "The password for HTTP basic authentication, used when username is set.",
       "sourceType": "org.apache.camel.component.fhir.springboot.FhirComponentConfiguration"
     },
     {
       "name": "camel.component.fhir.pretty-print",
       "type": "java.lang.Boolean",
-      "description": "Pretty print all request",
+      "description": "Whether to pretty-print the request bodies and to ask the server for pretty-printed responses with the _pretty=true parameter.",
       "sourceType": "org.apache.camel.component.fhir.springboot.FhirComponentConfiguration",
       "defaultValue": false
     },
     {
       "name": "camel.component.fhir.proxy-host",
       "type": "java.lang.String",
-      "description": "The proxy host",
+      "description": "The host of the HTTP proxy to connect through. Used only together with proxyPort.",
       "sourceType": "org.apache.camel.component.fhir.springboot.FhirComponentConfiguration"
     },
     {
       "name": "camel.component.fhir.proxy-password",
       "type": "java.lang.String",
-      "description": "The proxy password",
+      "description": "The password to authenticate to the HTTP proxy with, used when proxyUser is set.",
       "sourceType": "org.apache.camel.component.fhir.springboot.FhirComponentConfiguration"
     },
     {
       "name": "camel.component.fhir.proxy-port",
       "type": "java.lang.Integer",
-      "description": "The proxy port",
+      "description": "The port of the HTTP proxy to connect through. Used only together with proxyHost.",
       "sourceType": "org.apache.camel.component.fhir.springboot.FhirComponentConfiguration"
     },
     {
       "name": "camel.component.fhir.proxy-user",
       "type": "java.lang.String",
-      "description": "The proxy username",
+      "description": "The user name to authenticate to the HTTP proxy with.",
       "sourceType": "org.apache.camel.component.fhir.springboot.FhirComponentConfiguration"
     },
     {
       "name": "camel.component.fhir.server-url",
       "type": "java.lang.String",
-      "description": "The FHIR server base URL",
+      "description": "The base URL of the FHIR server, such as http:\/\/localhost:8080\/fhir. Required unless client is set.",
       "sourceType": "org.apache.camel.component.fhir.springboot.FhirComponentConfiguration"
     },
     {
       "name": "camel.component.fhir.session-cookie",
       "type": "java.lang.String",
-      "description": "HTTP session cookie to add to every request",
+      "description": "The value of the Cookie header to add to each request, such as name=value for an HTTP session cookie.",
       "sourceType": "org.apache.camel.component.fhir.springboot.FhirComponentConfiguration"
     },
     {
       "name": "camel.component.fhir.socket-timeout",
       "type": "java.lang.Integer",
-      "description": "How long to block for individual read\/write operations (in ms)",
+      "description": "The socket timeout in milliseconds: the longest time to wait for data from the server.",
       "sourceType": "org.apache.camel.component.fhir.springboot.FhirComponentConfiguration",
       "defaultValue": 10000
     },
     {
       "name": "camel.component.fhir.summary",
       "type": "java.lang.String",
-      "description": "Request that the server modify the response using the _summary param",
+      "description": "Asks the server to return a summary of the resources with the _summary parameter on each request: COUNT (only the count of matches), TEXT (only the text, id, meta and mandatory elements), DATA (all elements but the text), TRUE (only the elements marked as summary) or FALSE (all elements).",
       "sourceType": "org.apache.camel.component.fhir.springboot.FhirComponentConfiguration"
     },
     {
       "name": "camel.component.fhir.username",
       "type": "java.lang.String",
-      "description": "Username to use for basic authentication",
+      "description": "The user name for HTTP basic authentication. The password option is used with it.",
       "sourceType": "org.apache.camel.component.fhir.springboot.FhirComponentConfiguration"
     },
     {
       "name": "camel.component.fhir.validation-mode",
       "type": "java.lang.String",
-      "description": "When should Camel validate the FHIR Server's conformance statement",
+      "description": "Whether the client fetches the capability statement (metadata) of the server and checks its FHIR version before the first request to that server: ONCE does it once for each server base URL, NEVER does not.",
       "sourceType": "org.apache.camel.component.fhir.springboot.FhirComponentConfiguration",
       "defaultValue": "ONCE"
     },

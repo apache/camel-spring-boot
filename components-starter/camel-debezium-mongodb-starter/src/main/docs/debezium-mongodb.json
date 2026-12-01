@@ -75,7 +75,7 @@
     {
       "name": "camel.component.debezium-mongodb.configuration",
       "type": "org.apache.camel.component.debezium.mongodb.configuration.MongoDbConnectorEmbeddedDebeziumConfiguration",
-      "description": "Allow pre-configured Configurations to be set. The option is a org.apache.camel.component.debezium.mongodb.configuration.MongoDbConnectorEmbeddedDebeziumConfiguration type.",
+      "description": "A shared configuration with the default connector options of all the endpoints of this component. Each endpoint uses a copy, which its own options override. The option is a org.apache.camel.component.debezium.mongodb.configuration.MongoDbConnectorEmbeddedDebeziumConfiguration type.",
       "sourceType": "org.apache.camel.component.debezium.mongodb.springboot.DebeziumMongodbComponentConfiguration"
     },
     {

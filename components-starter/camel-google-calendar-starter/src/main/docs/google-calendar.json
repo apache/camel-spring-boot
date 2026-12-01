@@ -27,13 +27,13 @@
     {
       "name": "camel.component.google-calendar-stream.access-token",
       "type": "java.lang.String",
-      "description": "OAuth 2 access token. This typically expires after an hour so refreshToken is recommended for long term usage.",
+      "description": "The OAuth 2.0 access token. It typically expires after an hour, so set refreshToken for long-term use.",
       "sourceType": "org.apache.camel.component.google.calendar.stream.springboot.GoogleCalendarStreamComponentConfiguration"
     },
     {
       "name": "camel.component.google-calendar-stream.application-name",
       "type": "java.lang.String",
-      "description": "Google Calendar application name. Example would be camel-google-calendar\/1.0",
+      "description": "The name of the application, sent in the User-Agent header of the requests, for example camel-google-calendar\/1.0.",
       "sourceType": "org.apache.camel.component.google.calendar.stream.springboot.GoogleCalendarStreamComponentConfiguration"
     },
     {
@@ -53,45 +53,45 @@
     {
       "name": "camel.component.google-calendar-stream.calendar-id",
       "type": "java.lang.String",
-      "description": "The calendarId to be used",
+      "description": "The id of the calendar to read the events from. The keyword primary selects the primary calendar of the user.",
       "sourceType": "org.apache.camel.component.google.calendar.stream.springboot.GoogleCalendarStreamComponentConfiguration",
       "defaultValue": "primary"
     },
     {
       "name": "camel.component.google-calendar-stream.client-factory",
       "type": "org.apache.camel.component.google.calendar.GoogleCalendarClientFactory",
-      "description": "The client Factory. The option is a org.apache.camel.component.google.calendar.GoogleCalendarClientFactory type.",
+      "description": "The factory that creates the Google Calendar client of each endpoint. The default is BatchGoogleCalendarClientFactory. The option is a org.apache.camel.component.google.calendar.GoogleCalendarClientFactory type.",
       "sourceType": "org.apache.camel.component.google.calendar.stream.springboot.GoogleCalendarStreamComponentConfiguration"
     },
     {
       "name": "camel.component.google-calendar-stream.client-id",
       "type": "java.lang.String",
-      "description": "Client ID of the calendar application",
+      "description": "The client ID of the OAuth 2.0 application.",
       "sourceType": "org.apache.camel.component.google.calendar.stream.springboot.GoogleCalendarStreamComponentConfiguration"
     },
     {
       "name": "camel.component.google-calendar-stream.client-secret",
       "type": "java.lang.String",
-      "description": "Client secret of the calendar application",
+      "description": "The client secret of the OAuth 2.0 application.",
       "sourceType": "org.apache.camel.component.google.calendar.stream.springboot.GoogleCalendarStreamComponentConfiguration"
     },
     {
       "name": "camel.component.google-calendar-stream.configuration",
       "type": "org.apache.camel.component.google.calendar.stream.GoogleCalendarStreamConfiguration",
-      "description": "The configuration. The option is a org.apache.camel.component.google.calendar.stream.GoogleCalendarStreamConfiguration type.",
+      "description": "Shared configuration, whose options are the defaults of every endpoint of this component. The option is a org.apache.camel.component.google.calendar.stream.GoogleCalendarStreamConfiguration type.",
       "sourceType": "org.apache.camel.component.google.calendar.stream.springboot.GoogleCalendarStreamComponentConfiguration"
     },
     {
       "name": "camel.component.google-calendar-stream.consider-last-update",
       "type": "java.lang.Boolean",
-      "description": "Take into account the lastUpdate of the last event polled as start date for the next poll",
+      "description": "Whether each poll only reads the events modified since the newest last modification time of the events delivered so far (the updatedMin filter, which also returns the events deleted since then). Cannot be used with syncFlow.",
       "sourceType": "org.apache.camel.component.google.calendar.stream.springboot.GoogleCalendarStreamComponentConfiguration",
       "defaultValue": false
     },
     {
       "name": "camel.component.google-calendar-stream.consume-from-now",
       "type": "java.lang.Boolean",
-      "description": "Consume events in the selected calendar from now on",
+      "description": "Whether to only read the events that end after the current time: each poll sets the timeMin filter to the time of the poll. With syncFlow it is set only on the full sync.",
       "sourceType": "org.apache.camel.component.google.calendar.stream.springboot.GoogleCalendarStreamComponentConfiguration",
       "defaultValue": true
     },
@@ -103,13 +103,13 @@
     {
       "name": "camel.component.google-calendar-stream.delegate",
       "type": "java.lang.String",
-      "description": "Delegate for wide-domain service account",
+      "description": "The email address of the user to impersonate with the domain-wide delegation of the service account.",
       "sourceType": "org.apache.camel.component.google.calendar.stream.springboot.GoogleCalendarStreamComponentConfiguration"
     },
     {
       "name": "camel.component.google-calendar-stream.email-address",
       "type": "java.lang.String",
-      "description": "The emailAddress of the Google Service Account.",
+      "description": "The email address of the Google service account.",
       "sourceType": "org.apache.camel.component.google.calendar.stream.springboot.GoogleCalendarStreamComponentConfiguration"
     },
     {
@@ -142,56 +142,56 @@
     {
       "name": "camel.component.google-calendar-stream.p12-file-name",
       "type": "java.lang.String",
-      "description": "The name of the p12 file which has the private key to use with the Google Service Account.",
+      "description": "The path of the P12 file with the private key of the Google service account.",
       "sourceType": "org.apache.camel.component.google.calendar.stream.springboot.GoogleCalendarStreamComponentConfiguration"
     },
     {
       "name": "camel.component.google-calendar-stream.query",
       "type": "java.lang.String",
-      "description": "The query to execute on calendar",
+      "description": "Free text search terms: only the events that match them are read (the q parameter of events.list). Cannot be used with syncFlow.",
       "sourceType": "org.apache.camel.component.google.calendar.stream.springboot.GoogleCalendarStreamComponentConfiguration"
     },
     {
       "name": "camel.component.google-calendar-stream.refresh-token",
       "type": "java.lang.String",
-      "description": "OAuth 2 refresh token. Using this, the Google Calendar component can obtain a new accessToken whenever the current one expires - a necessity if the application is long-lived.",
+      "description": "The OAuth 2.0 refresh token, with which the component obtains a new access token whenever the current one expires. A long-lived application needs it.",
       "sourceType": "org.apache.camel.component.google.calendar.stream.springboot.GoogleCalendarStreamComponentConfiguration"
     },
     {
       "name": "camel.component.google-calendar-stream.scopes",
       "type": "java.lang.String",
-      "description": "Specifies the level of permissions you want a calendar application to have to a user account. See https:\/\/developers.google.com\/identity\/protocols\/googlescopes for more info. Multiple scopes can be separated by comma.",
+      "description": "The OAuth 2.0 scopes, which set the permissions of the application on the user account, separated by comma. See https:\/\/developers.google.com\/identity\/protocols\/googlescopes.",
       "sourceType": "org.apache.camel.component.google.calendar.stream.springboot.GoogleCalendarStreamComponentConfiguration"
     },
     {
       "name": "camel.component.google-calendar-stream.service-account-key",
       "type": "java.lang.String",
-      "description": "Service account key in json format to authenticate an application as a service account. Accept base64 adding the prefix base64:",
+      "description": "The service account key in JSON format, to authenticate the application as a service account. Accepts base64 with the prefix base64:.",
       "sourceType": "org.apache.camel.component.google.calendar.stream.springboot.GoogleCalendarStreamComponentConfiguration"
     },
     {
       "name": "camel.component.google-calendar-stream.sync-flow",
       "type": "java.lang.Boolean",
-      "description": "Sync events, see https:\/\/developers.google.com\/calendar\/v3\/sync Note: not compatible with: 'query' and 'considerLastUpdate' parameters",
+      "description": "Whether to use the incremental synchronization of the Calendar API with sync tokens: the first poll starts a full sync, and later polls read only the events changed since the previous sync, one page per poll. Cannot be used with query or considerLastUpdate. See https:\/\/developers.google.com\/calendar\/v3\/sync.",
       "sourceType": "org.apache.camel.component.google.calendar.stream.springboot.GoogleCalendarStreamComponentConfiguration",
       "defaultValue": false
     },
     {
       "name": "camel.component.google-calendar-stream.user",
       "type": "java.lang.String",
-      "description": "The email address of the user the application is trying to impersonate in the service account flow.",
+      "description": "The email address of the user to impersonate in the service account flow.",
       "sourceType": "org.apache.camel.component.google.calendar.stream.springboot.GoogleCalendarStreamComponentConfiguration"
     },
     {
       "name": "camel.component.google-calendar.access-token",
       "type": "java.lang.String",
-      "description": "OAuth 2 access token. This typically expires after an hour so refreshToken is recommended for long term usage.",
+      "description": "The OAuth 2.0 access token. It typically expires after an hour, so set refreshToken for long-term use.",
       "sourceType": "org.apache.camel.component.google.calendar.springboot.GoogleCalendarComponentConfiguration"
     },
     {
       "name": "camel.component.google-calendar.application-name",
       "type": "java.lang.String",
-      "description": "Google calendar application name. Example would be camel-google-calendar\/1.0",
+      "description": "The name of the application, sent in the User-Agent header of the requests, for example camel-google-calendar\/1.0.",
       "sourceType": "org.apache.camel.component.google.calendar.springboot.GoogleCalendarComponentConfiguration"
     },
     {
@@ -211,25 +211,25 @@
     {
       "name": "camel.component.google-calendar.client-factory",
       "type": "org.apache.camel.component.google.calendar.GoogleCalendarClientFactory",
-      "description": "To use the GoogleCalendarClientFactory as factory for creating the client. Will by default use BatchGoogleCalendarClientFactory. The option is a org.apache.camel.component.google.calendar.GoogleCalendarClientFactory type.",
+      "description": "The factory that creates the Google Calendar client of each endpoint. The default is BatchGoogleCalendarClientFactory. The option is a org.apache.camel.component.google.calendar.GoogleCalendarClientFactory type.",
       "sourceType": "org.apache.camel.component.google.calendar.springboot.GoogleCalendarComponentConfiguration"
     },
     {
       "name": "camel.component.google-calendar.client-id",
       "type": "java.lang.String",
-      "description": "Client ID of the calendar application",
+      "description": "The client ID of the OAuth 2.0 application.",
       "sourceType": "org.apache.camel.component.google.calendar.springboot.GoogleCalendarComponentConfiguration"
     },
     {
       "name": "camel.component.google-calendar.client-secret",
       "type": "java.lang.String",
-      "description": "Client secret of the calendar application",
+      "description": "The client secret of the OAuth 2.0 application.",
       "sourceType": "org.apache.camel.component.google.calendar.springboot.GoogleCalendarComponentConfiguration"
     },
     {
       "name": "camel.component.google-calendar.configuration",
       "type": "org.apache.camel.component.google.calendar.GoogleCalendarConfiguration",
-      "description": "To use the shared configuration. The option is a org.apache.camel.component.google.calendar.GoogleCalendarConfiguration type.",
+      "description": "Shared configuration, whose options are the defaults of every endpoint of this component. The option is a org.apache.camel.component.google.calendar.GoogleCalendarConfiguration type.",
       "sourceType": "org.apache.camel.component.google.calendar.springboot.GoogleCalendarComponentConfiguration"
     },
     {
@@ -240,13 +240,13 @@
     {
       "name": "camel.component.google-calendar.delegate",
       "type": "java.lang.String",
-      "description": "Delegate for wide-domain service account",
+      "description": "The email address of the user to impersonate with the domain-wide delegation of the service account.",
       "sourceType": "org.apache.camel.component.google.calendar.springboot.GoogleCalendarComponentConfiguration"
     },
     {
       "name": "camel.component.google-calendar.email-address",
       "type": "java.lang.String",
-      "description": "The emailAddress of the Google Service Account.",
+      "description": "The email address of the Google service account.",
       "sourceType": "org.apache.camel.component.google.calendar.springboot.GoogleCalendarComponentConfiguration"
     },
     {
@@ -265,32 +265,32 @@
     {
       "name": "camel.component.google-calendar.p12-file-name",
       "type": "java.lang.String",
-      "description": "The name of the p12 file which has the private key to use with the Google Service Account.",
+      "description": "The path of the P12 file with the private key of the Google service account.",
       "sourceType": "org.apache.camel.component.google.calendar.springboot.GoogleCalendarComponentConfiguration"
     },
     {
       "name": "camel.component.google-calendar.refresh-token",
       "type": "java.lang.String",
-      "description": "OAuth 2 refresh token. Using this, the Google Calendar component can obtain a new accessToken whenever the current one expires - a necessity if the application is long-lived.",
+      "description": "The OAuth 2.0 refresh token, with which the component obtains a new access token whenever the current one expires. A long-lived application needs it.",
       "sourceType": "org.apache.camel.component.google.calendar.springboot.GoogleCalendarComponentConfiguration"
     },
     {
       "name": "camel.component.google-calendar.scopes",
       "type": "java.lang.String",
-      "description": "Specifies the level of permissions you want a calendar application to have to a user account. See https:\/\/developers.google.com\/identity\/protocols\/googlescopes for more info. Multiple scopes can be separated by comma.",
+      "description": "The OAuth 2.0 scopes, which set the permissions of the application on the user account, separated by comma. See https:\/\/developers.google.com\/identity\/protocols\/googlescopes.",
       "sourceType": "org.apache.camel.component.google.calendar.springboot.GoogleCalendarComponentConfiguration",
       "defaultValue": "https:\/\/www.googleapis.com\/auth\/calendar"
     },
     {
       "name": "camel.component.google-calendar.service-account-key",
       "type": "java.lang.String",
-      "description": "Service account key in json format to authenticate an application as a service account. Accept base64 adding the prefix base64:",
+      "description": "The service account key in JSON format, to authenticate the application as a service account. Accepts base64 with the prefix base64:.",
       "sourceType": "org.apache.camel.component.google.calendar.springboot.GoogleCalendarComponentConfiguration"
     },
     {
       "name": "camel.component.google-calendar.user",
       "type": "java.lang.String",
-      "description": "The email address of the user the application is trying to impersonate in the service account flow",
+      "description": "The email address of the user to impersonate in the service account flow.",
       "sourceType": "org.apache.camel.component.google.calendar.springboot.GoogleCalendarComponentConfiguration"
     }
   ],

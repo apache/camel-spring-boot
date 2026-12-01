@@ -327,29 +327,27 @@ public class KafkaShareComponentConfiguration
      */
     private String acquireMode = "batch_optimized";
     /**
-     * The delay in millis seconds to wait before trying again to create the
-     * kafka consumer (kafka-client).
+     * The delay in milliseconds between two attempts to create the Kafka
+     * consumer (see createConsumerBackoffMaxAttempts).
      */
     private Long createConsumerBackoffInterval = 5000L;
     /**
-     * Maximum attempts to create the kafka consumer (kafka-client), before
-     * eventually giving up and failing. Error during creating the consumer may
-     * be fatal due to invalid configuration and as such recovery is not
-     * possible. However, one part of the validation is DNS resolution of the
-     * bootstrap broker hostnames. This may be a temporary networking problem,
-     * and could potentially be recoverable. While other errors are fatal, such
-     * as some invalid kafka configurations. Unfortunately, kafka-client does
-     * not separate this kind of errors. Camel will by default retry forever,
-     * and therefore never give up. If you want to give up after many attempts
-     * then set this option and Camel will then when giving up terminate the
-     * consumer. To try again, you can manually restart the consumer by
-     * stopping, and starting the route.
+     * The maximum number of attempts to create and subscribe the Kafka consumer
+     * of a consumer thread (also when it is created again after a reconnect),
+     * after which Camel gives up and terminates that consumer thread. Creating
+     * the consumer fails both for temporary causes, such as a broker host name
+     * that cannot be resolved yet, and for lasting ones, such as an invalid
+     * configuration, and the Kafka client does not tell them apart. 0 (the
+     * default) or a negative value retries forever. To try again after Camel
+     * gave up, restart the route.
      */
     private Integer createConsumerBackoffMaxAttempts;
     /**
-     * To use a custom strategy with the consumer to control how to handle
-     * exceptions thrown from the Kafka broker while polling messages. The
-     * option is a org.apache.camel.component.kafka.PollExceptionStrategy type.
+     * A custom PollExceptionStrategy that decides how the consumer handles an
+     * exception thrown while polling records, instead of pollOnError. One
+     * instance is shared by all consumer threads; pollExceptionStrategyFactory
+     * takes precedence. Only used by the kafka component. The option is a
+     * org.apache.camel.component.kafka.PollExceptionStrategy type.
      */
     private PollExceptionStrategy pollExceptionStrategy;
     /**
@@ -638,7 +636,8 @@ public class KafkaShareComponentConfiguration
      */
     private String sslTruststoreType = "JKS";
     /**
-     * Enable usage of global SSL context parameters.
+     * Whether to use the global SSL context parameters of the CamelContext when
+     * the endpoint has no sslContextParameters.
      */
     private Boolean useGlobalSslContextParameters = false;
 

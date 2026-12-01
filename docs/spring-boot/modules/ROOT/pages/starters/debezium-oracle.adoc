@@ -3,7 +3,7 @@
 = Debezium Oracle Connector
 :artifactid: camel-debezium-oracle-starter
 
-Capture changes from an Oracle database.
+Capture the row changes of tables in an Oracle database with the Debezium Oracle connector.
 
 == What's inside
 
@@ -38,7 +38,7 @@ The starter supports 173 options, which are listed below.
 | camel.component.debezium-oracle.column-exclude-list | Regular expressions matching columns to exclude from change events |  | String
 | camel.component.debezium-oracle.column-include-list | Regular expressions matching columns to include in change events |  | String
 | camel.component.debezium-oracle.column-propagate-source-type | A comma-separated list of regular expressions matching fully-qualified names of columns that adds the columns original type and original length as parameters to the corresponding field schemas in the emitted change records. |  | String
-| camel.component.debezium-oracle.configuration | Allow pre-configured Configurations to be set. The option is a org.apache.camel.component.debezium.oracle.configuration.OracleConnectorEmbeddedDebeziumConfiguration type. |  | OracleConnectorEmbeddedDebeziumConfiguration
+| camel.component.debezium-oracle.configuration | A shared configuration with the default connector options of all the endpoints of this component. Each endpoint uses a copy, which its own options override. The option is a org.apache.camel.component.debezium.oracle.configuration.OracleConnectorEmbeddedDebeziumConfiguration type. |  | OracleConnectorEmbeddedDebeziumConfiguration
 | camel.component.debezium-oracle.connection-validation-timeout-ms | The maximum time in milliseconds to wait for connection validation to complete. Defaults to 60 seconds. The option is a long type. | 60000 | Long
 | camel.component.debezium-oracle.converters | Optional list of custom converters that would be used instead of default ones. The converters are defined using '\{converter.prefix}.type' config option and configured using options '\{converter.prefix}.\{option}' |  | String
 | camel.component.debezium-oracle.custom-metric-tags | A comma-separated list of key-value pairs that are appended to the MBean object name. Keys must be valid JMX ObjectName property keys. For example: k1=v1,k2=v2 |  | String

@@ -16,7 +16,7 @@
     {
       "name": "camel.component.twilio.account-sid",
       "type": "java.lang.String",
-      "description": "The account SID to use.",
+      "description": "The SID of the account the requests act on, used when a method is called without pathAccountSid. Set it when username is an API key SID, or to act on a subaccount. When not set, username is used.",
       "sourceType": "org.apache.camel.component.twilio.springboot.TwilioComponentConfiguration"
     },
     {
@@ -36,7 +36,7 @@
     {
       "name": "camel.component.twilio.configuration",
       "type": "org.apache.camel.component.twilio.TwilioConfiguration",
-      "description": "To use the shared configuration. The option is a org.apache.camel.component.twilio.TwilioConfiguration type.",
+      "description": "The shared configuration of the endpoints. It holds only apiName and methodName, which each endpoint takes from its URI, so setting it has no effect. The option is a org.apache.camel.component.twilio.TwilioConfiguration type.",
       "sourceType": "org.apache.camel.component.twilio.springboot.TwilioComponentConfiguration"
     },
     {
@@ -60,19 +60,19 @@
     {
       "name": "camel.component.twilio.password",
       "type": "java.lang.String",
-      "description": "Auth token for the account.",
+      "description": "The password of the HTTP basic authentication with Twilio: the Auth Token of the account, or the secret of the API key set in username.",
       "sourceType": "org.apache.camel.component.twilio.springboot.TwilioComponentConfiguration"
     },
     {
       "name": "camel.component.twilio.rest-client",
       "type": "com.twilio.http.TwilioRestClient",
-      "description": "To use the shared REST client. The option is a com.twilio.http.TwilioRestClient type.",
+      "description": "The TwilioRestClient to use for all calls. When set, username, password and accountSid are not used. When not set, the component builds a client from them when it starts. The option is a com.twilio.http.TwilioRestClient type.",
       "sourceType": "org.apache.camel.component.twilio.springboot.TwilioComponentConfiguration"
     },
     {
       "name": "camel.component.twilio.username",
       "type": "java.lang.String",
-      "description": "The account to use.",
+      "description": "The user name of the HTTP basic authentication with Twilio: the Account SID, or the SID of an API key (SK...). Used with password to build the REST client when restClient is not set.",
       "sourceType": "org.apache.camel.component.twilio.springboot.TwilioComponentConfiguration"
     }
   ],
