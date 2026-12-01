@@ -16,21 +16,21 @@
     {
       "name": "camel.component.robotframework.allow-context-map-all",
       "type": "java.lang.Boolean",
-      "description": "Sets whether the context map should allow access to all details. By default only the message body and headers can be accessed. This option can be enabled for full access to the current Exchange and CamelContext. Doing so impose a potential security risk as this opens access to the full power of CamelContext API.",
+      "description": "Whether to also pass the exchange properties to the test, as properties.name variables. By default only the message body, headers and exchange variables are passed.",
       "sourceType": "org.apache.camel.component.robotframework.springboot.RobotFrameworkComponentConfiguration",
       "defaultValue": false
     },
     {
       "name": "camel.component.robotframework.allow-template-from-header",
       "type": "java.lang.Boolean",
-      "description": "Whether to allow to use resource template from header or not (default false). Enabling this allows to specify dynamic templates via message header. However this can be seen as a potential security vulnerability if the header is coming from a malicious user, so use this with care.",
+      "description": "Whether the CamelRobotResourceUri header can set the test suite file or directory to run instead of the resourceUri of the endpoint. Enabling this lets a message choose which tests run, which is a security risk if the header comes from an untrusted sender, so use this with care.",
       "sourceType": "org.apache.camel.component.robotframework.springboot.RobotFrameworkComponentConfiguration",
       "defaultValue": false
     },
     {
       "name": "camel.component.robotframework.argument-files",
       "type": "java.lang.String",
-      "description": "A text String to read more arguments from.",
+      "description": "The path of a text file to read more robot command line arguments from, one per line (the robot --argumentfile option).",
       "sourceType": "org.apache.camel.component.robotframework.springboot.RobotFrameworkComponentConfiguration"
     },
     {
@@ -50,19 +50,19 @@
     {
       "name": "camel.component.robotframework.combined-tag-stats",
       "type": "java.lang.String",
-      "description": "Creates combined statistics based on tags. Use the format tags:title. Multiple values can be separated by comma.",
+      "description": "Creates combined statistics based on tags, in the format tags:name, which are added to the Statistics by Tag table (the robot --tagstatcombine option). The tags can be combined with AND, OR and NOT, such as tag1ANDtag2:My_name. Separate several entries with comma.",
       "sourceType": "org.apache.camel.component.robotframework.springboot.RobotFrameworkComponentConfiguration"
     },
     {
       "name": "camel.component.robotframework.configuration",
       "type": "org.apache.camel.component.robotframework.RobotFrameworkCamelConfiguration",
-      "description": "The configuration. The option is a org.apache.camel.component.robotframework.RobotFrameworkCamelConfiguration type.",
+      "description": "The shared configuration of the endpoints. Each endpoint gets a copy of it, which its own options then change. The option is a org.apache.camel.component.robotframework.RobotFrameworkCamelConfiguration type.",
       "sourceType": "org.apache.camel.component.robotframework.springboot.RobotFrameworkComponentConfiguration"
     },
     {
       "name": "camel.component.robotframework.critical-tags",
       "type": "java.lang.String",
-      "description": "Tests that have the given tags are considered critical. Multiple values can be separated by comma.",
+      "description": "Deprecated since Robot Framework 4.0 (the robot --critical option): a test case that has none of these tags is marked as skipped instead of failed when it fails. Separate several tags with comma.",
       "sourceType": "org.apache.camel.component.robotframework.springboot.RobotFrameworkComponentConfiguration"
     },
     {
@@ -73,19 +73,19 @@
     {
       "name": "camel.component.robotframework.debug-file",
       "type": "java.lang.String",
-      "description": "A debug String that is written during execution.",
+      "description": "The path of a debug file that Robot Framework writes during the execution (the robot --debugfile option), relative to outputDirectory unless absolute. Not written unless set.",
       "sourceType": "org.apache.camel.component.robotframework.springboot.RobotFrameworkComponentConfiguration"
     },
     {
       "name": "camel.component.robotframework.document",
       "type": "java.lang.String",
-      "description": "Sets the documentation of the top-level tests suites.",
+      "description": "The documentation of the top-level test suite (the robot --doc option). If the value is the path of an existing file, Robot Framework reads the documentation from that file.",
       "sourceType": "org.apache.camel.component.robotframework.springboot.RobotFrameworkComponentConfiguration"
     },
     {
       "name": "camel.component.robotframework.dryrun",
       "type": "java.lang.Boolean",
-      "description": "Sets dryrun mode on use. In the dry run mode tests are run without executing keywords originating from test libraries. Useful for validating test data syntax.",
+      "description": "Whether to run in dry run mode (the robot --dryrun option): Robot Framework verifies the test data and runs the test cases without executing the keywords of test libraries. Useful to validate the syntax of the test data.",
       "sourceType": "org.apache.camel.component.robotframework.springboot.RobotFrameworkComponentConfiguration",
       "defaultValue": false
     },
@@ -98,20 +98,20 @@
     {
       "name": "camel.component.robotframework.excludes",
       "type": "java.lang.String",
-      "description": "Selects the tests cases by tags. Multiple values can be separated by comma.",
+      "description": "Selects the test cases not to run by tag (the robot --exclude option). These test cases are not run even if they match includes. Separate several tags with comma.",
       "sourceType": "org.apache.camel.component.robotframework.springboot.RobotFrameworkComponentConfiguration"
     },
     {
       "name": "camel.component.robotframework.exit-on-failure",
       "type": "java.lang.Boolean",
-      "description": "Sets robot to stop execution immediately if a critical test fails.",
+      "description": "Whether to stop the test execution as soon as a test case fails (the robot --exitonfailure option). The remaining test cases are marked as failed without running.",
       "sourceType": "org.apache.camel.component.robotframework.springboot.RobotFrameworkComponentConfiguration",
       "defaultValue": false
     },
     {
       "name": "camel.component.robotframework.includes",
       "type": "java.lang.String",
-      "description": "Selects the tests cases by tags. Multiple values can be separated by comma.",
+      "description": "Selects the test cases to run by tag (the robot --include option). A tag can be a pattern, and tags can be combined with AND, OR and NOT, such as fooANDbar. Separate several tags with comma.",
       "sourceType": "org.apache.camel.component.robotframework.springboot.RobotFrameworkComponentConfiguration"
     },
     {
@@ -124,223 +124,223 @@
     {
       "name": "camel.component.robotframework.listener",
       "type": "java.lang.String",
-      "description": "Sets a single listener for monitoring tests execution",
+      "description": "A single listener that gets notified of the test execution (the robot --listener option), as a class name or the path of a listener file, with arguments after the name separated with colon. Use listeners for several.",
       "sourceType": "org.apache.camel.component.robotframework.springboot.RobotFrameworkComponentConfiguration"
     },
     {
       "name": "camel.component.robotframework.listeners",
       "type": "java.lang.String",
-      "description": "Sets multiple listeners for monitoring tests execution. Use the format ListenerWithArgs:arg1:arg2 or simply ListenerWithoutArgs. Multiple values can be separated by comma.",
+      "description": "Listeners that get notified of the test execution, such as when test cases start and end (the robot --listener option). A listener is a class name or the path of a listener file, and arguments can be given after the name separated with colon, such as MyListener:arg1:arg2. Separate several listeners with comma.",
       "sourceType": "org.apache.camel.component.robotframework.springboot.RobotFrameworkComponentConfiguration"
     },
     {
       "name": "camel.component.robotframework.log",
       "type": "java.lang.String",
-      "description": "Sets the path to the generated log String.",
+      "description": "The path of the HTML log file (the robot --log option), relative to outputDirectory unless absolute. Robot Framework uses log.html by default; NONE disables it.",
       "sourceType": "org.apache.camel.component.robotframework.springboot.RobotFrameworkComponentConfiguration"
     },
     {
       "name": "camel.component.robotframework.log-level",
       "type": "java.lang.String",
-      "description": "Sets the threshold level for logging.",
+      "description": "The threshold level for logging (the robot --loglevel option): TRACE, DEBUG, INFO (the default of Robot Framework), WARN or NONE. Use LEVEL:DEFAULT, such as DEBUG:INFO, to also set the log level that the log file shows by default.",
       "sourceType": "org.apache.camel.component.robotframework.springboot.RobotFrameworkComponentConfiguration"
     },
     {
       "name": "camel.component.robotframework.log-title",
       "type": "java.lang.String",
-      "description": "Sets a title for the generated tests log.",
+      "description": "The title of the HTML log file (the robot --logtitle option). By default the suite name followed by Test Log.",
       "sourceType": "org.apache.camel.component.robotframework.springboot.RobotFrameworkComponentConfiguration"
     },
     {
       "name": "camel.component.robotframework.metadata",
       "type": "java.lang.String",
-      "description": "Sets free metadata for the top level tests suites. Multiple values can be separated by comma.",
+      "description": "Metadata of the top-level test suite, in the format name:value (the robot --metadata option). Separate several entries with comma.",
       "sourceType": "org.apache.camel.component.robotframework.springboot.RobotFrameworkComponentConfiguration"
     },
     {
       "name": "camel.component.robotframework.monitor-colors",
       "type": "java.lang.String",
-      "description": "Using ANSI colors in console. Normally colors work in unixes but not in Windows. Default is 'on'. 'on' - use colors in unixes but not in Windows 'off' - never use colors 'force' - always use colors (also in Windows)",
+      "description": "Passed as the robot --monitorcolors option, which the Robot Framework version of this component (4.1.2) does not have (it is now --consolecolors): setting it makes the run fail with return code 252.",
       "sourceType": "org.apache.camel.component.robotframework.springboot.RobotFrameworkComponentConfiguration"
     },
     {
       "name": "camel.component.robotframework.monitor-width",
       "type": "java.lang.String",
-      "description": "Width of the monitor output. Default is 78.",
+      "description": "Passed as the robot --monitorwidth option, which the Robot Framework version of this component (4.1.2) does not have (it is now --consolewidth): setting it makes the run fail with return code 252. Not passed unless set.",
       "sourceType": "org.apache.camel.component.robotframework.springboot.RobotFrameworkComponentConfiguration",
       "defaultValue": "78"
     },
     {
       "name": "camel.component.robotframework.name",
       "type": "java.lang.String",
-      "description": "Sets the name of the top-level tests suites.",
+      "description": "The name of the top-level test suite (the robot --name option). By default Robot Framework derives it from the name of the test suite file or directory.",
       "sourceType": "org.apache.camel.component.robotframework.springboot.RobotFrameworkComponentConfiguration"
     },
     {
       "name": "camel.component.robotframework.no-status-return-code",
       "type": "java.lang.Boolean",
-      "description": "If true, sets the return code to zero regardless of failures in test cases. Error codes are returned normally.",
+      "description": "Whether the return code in the CamelRobotReturnCode header is 0 even if test cases fail (the robot --nostatusrc option). Error codes, such as for invalid test data, are returned as usual.",
       "sourceType": "org.apache.camel.component.robotframework.springboot.RobotFrameworkComponentConfiguration",
       "defaultValue": false
     },
     {
       "name": "camel.component.robotframework.non-critical-tags",
       "type": "java.lang.String",
-      "description": "Tests that have the given tags are not critical. Multiple values can be separated by comma.",
+      "description": "Deprecated since Robot Framework 4.0 (the robot --noncritical option, an alias of --skiponfailure): a test case that has one of these tags is marked as skipped instead of failed when it fails. Separate several tags with comma.",
       "sourceType": "org.apache.camel.component.robotframework.springboot.RobotFrameworkComponentConfiguration"
     },
     {
       "name": "camel.component.robotframework.output",
       "type": "java.lang.String",
-      "description": "Sets the path to the generated output String.",
+      "description": "The path of the XML output file (the robot --output option), relative to outputDirectory unless absolute. Robot Framework uses output.xml by default; NONE disables it, which also disables the log file.",
       "sourceType": "org.apache.camel.component.robotframework.springboot.RobotFrameworkComponentConfiguration"
     },
     {
       "name": "camel.component.robotframework.output-directory",
       "type": "java.lang.String",
-      "description": "Configures where generated reports are to be placed.",
+      "description": "The directory where Robot Framework writes the output files (the robot --outputdir option). The relative paths of output, log, report, xunitFile and debugFile are resolved against it. By default the current working directory.",
       "sourceType": "org.apache.camel.component.robotframework.springboot.RobotFrameworkComponentConfiguration"
     },
     {
       "name": "camel.component.robotframework.randomize",
       "type": "java.lang.String",
-      "description": "Sets the test execution order to be randomized. Valid values are all, suite, and test",
+      "description": "Randomizes the execution order (the robot --randomize option): all (suites and test cases), suites, tests or none. Add :seed to use a given integer random seed, such as tests:1234.",
       "sourceType": "org.apache.camel.component.robotframework.springboot.RobotFrameworkComponentConfiguration"
     },
     {
       "name": "camel.component.robotframework.report",
       "type": "java.lang.String",
-      "description": "Sets the path to the generated report String.",
+      "description": "The path of the HTML report file (the robot --report option), relative to outputDirectory unless absolute. Robot Framework uses report.html by default; NONE disables it.",
       "sourceType": "org.apache.camel.component.robotframework.springboot.RobotFrameworkComponentConfiguration"
     },
     {
       "name": "camel.component.robotframework.report-background",
       "type": "java.lang.String",
-      "description": "Sets background colors for the generated report and summary.",
+      "description": "The background colors of the HTML report file, in the order passed:failed:skipped, where skipped can be omitted (the robot --reportbackground option). Color names and codes both work, such as green:red:yellow.",
       "sourceType": "org.apache.camel.component.robotframework.springboot.RobotFrameworkComponentConfiguration"
     },
     {
       "name": "camel.component.robotframework.report-title",
       "type": "java.lang.String",
-      "description": "Sets a title for the generated tests report.",
+      "description": "The title of the HTML report file (the robot --reporttitle option). By default the suite name followed by Test Report.",
       "sourceType": "org.apache.camel.component.robotframework.springboot.RobotFrameworkComponentConfiguration"
     },
     {
       "name": "camel.component.robotframework.run-empty-suite",
       "type": "java.lang.Boolean",
-      "description": "Executes tests also if the top level test suite is empty. Useful e.g. with --include\/--exclude when it is not an error that no test matches the condition.",
+      "description": "Whether to run the test suite even if it has no test cases, for example when includes or excludes match none (the robot --runemptysuite option). Otherwise an empty test suite is an error.",
       "sourceType": "org.apache.camel.component.robotframework.springboot.RobotFrameworkComponentConfiguration",
       "defaultValue": false
     },
     {
       "name": "camel.component.robotframework.run-failed",
       "type": "java.lang.String",
-      "description": "Re-run failed tests, based on output.xml String.",
+      "description": "The path of the XML output file of an earlier run, to run again only the test cases that failed in it (the robot --rerunfailed option).",
       "sourceType": "org.apache.camel.component.robotframework.springboot.RobotFrameworkComponentConfiguration"
     },
     {
       "name": "camel.component.robotframework.run-mode",
       "type": "java.lang.String",
-      "description": "Sets the execution mode for this tests run. Note that this setting has been deprecated in Robot Framework 2.8. Use separate dryryn, skipTeardownOnExit, exitOnFailure, and randomize settings instead.",
+      "description": "Passed as the robot --runmode option, which the Robot Framework version of this component (4.1.2) no longer has: setting it makes the run fail with return code 252. Use dryrun, exitOnFailure, skipTeardownOnExit and randomize instead.",
       "sourceType": "org.apache.camel.component.robotframework.springboot.RobotFrameworkComponentConfiguration"
     },
     {
       "name": "camel.component.robotframework.skip-teardown-on-exit",
       "type": "java.lang.Boolean",
-      "description": "Sets whether the teardowns are skipped if the test execution is prematurely stopped.",
+      "description": "Whether to skip the teardowns when the test execution is stopped prematurely, such as with exitOnFailure (the robot --skipteardownonexit option).",
       "sourceType": "org.apache.camel.component.robotframework.springboot.RobotFrameworkComponentConfiguration",
       "defaultValue": false
     },
     {
       "name": "camel.component.robotframework.split-outputs",
       "type": "java.lang.String",
-      "description": "Splits output and log files.",
+      "description": "Passed as the robot --splitoutputs option, which the Robot Framework version of this component (4.1.2) does not have: setting it makes the run fail with return code 252.",
       "sourceType": "org.apache.camel.component.robotframework.springboot.RobotFrameworkComponentConfiguration"
     },
     {
       "name": "camel.component.robotframework.suite-stat-level",
       "type": "java.lang.String",
-      "description": "Defines how many levels to show in the Statistics by Suite table in outputs.",
+      "description": "How many suite levels to show in the Statistics by Suite table of the log and report files (the robot --suitestatlevel option). By default all levels are shown.",
       "sourceType": "org.apache.camel.component.robotframework.springboot.RobotFrameworkComponentConfiguration"
     },
     {
       "name": "camel.component.robotframework.suites",
       "type": "java.lang.String",
-      "description": "Selects the tests suites by name. Multiple values can be separated by comma.",
+      "description": "Selects the test suites to run by name (the robot --suite option). The name can be a pattern and contain the parent suite name, such as Parent.Suite. Separate several names with comma.",
       "sourceType": "org.apache.camel.component.robotframework.springboot.RobotFrameworkComponentConfiguration"
     },
     {
       "name": "camel.component.robotframework.summary-title",
       "type": "java.lang.String",
-      "description": "Sets a title for the generated summary report.",
+      "description": "Passed as the robot --summarytitle option, which the Robot Framework version of this component (4.1.2) does not have: setting it makes the run fail with return code 252.",
       "sourceType": "org.apache.camel.component.robotframework.springboot.RobotFrameworkComponentConfiguration"
     },
     {
       "name": "camel.component.robotframework.tag-docs",
       "type": "java.lang.String",
-      "description": "Adds documentation to the specified tags. Multiple values can be separated by comma.",
+      "description": "Adds documentation to the tags matching a pattern, in the format pattern:doc (the robot --tagdoc option). Separate several entries with comma.",
       "sourceType": "org.apache.camel.component.robotframework.springboot.RobotFrameworkComponentConfiguration"
     },
     {
       "name": "camel.component.robotframework.tag-stat-excludes",
       "type": "java.lang.String",
-      "description": "Excludes these tags from the Statistics by Tag and Test Details by Tag tables in outputs. Multiple values can be separated by comma.",
+      "description": "Excludes the matching tags from the Statistics by Tag table of the log and report files (the robot --tagstatexclude option). A tag can be a pattern. Separate several tags with comma.",
       "sourceType": "org.apache.camel.component.robotframework.springboot.RobotFrameworkComponentConfiguration"
     },
     {
       "name": "camel.component.robotframework.tag-stat-includes",
       "type": "java.lang.String",
-      "description": "Includes only these tags in the Statistics by Tag and Test Details by Tag tables in outputs. Multiple values can be separated by comma.",
+      "description": "Includes only the matching tags in the Statistics by Tag table of the log and report files (the robot --tagstatinclude option). A tag can be a pattern. Separate several tags with comma.",
       "sourceType": "org.apache.camel.component.robotframework.springboot.RobotFrameworkComponentConfiguration"
     },
     {
       "name": "camel.component.robotframework.tag-stat-links",
       "type": "java.lang.String",
-      "description": "Adds external links to the Statistics by Tag table in outputs. Use the format pattern:link:title. Multiple values can be separated by comma.",
+      "description": "Adds external links to the Statistics by Tag table, in the format pattern:link:title (the robot --tagstatlink option). Separate several entries with comma.",
       "sourceType": "org.apache.camel.component.robotframework.springboot.RobotFrameworkComponentConfiguration"
     },
     {
       "name": "camel.component.robotframework.tags",
       "type": "java.lang.String",
-      "description": "Sets the tags(s) to all executed tests cases. Multiple values can be separated by comma.",
+      "description": "Tags that are set to all executed test cases (the robot --settag option). Separate several tags with comma.",
       "sourceType": "org.apache.camel.component.robotframework.springboot.RobotFrameworkComponentConfiguration"
     },
     {
       "name": "camel.component.robotframework.tests",
       "type": "java.lang.String",
-      "description": "Selects the tests cases by name. Multiple values can be separated by comma.",
+      "description": "Selects the test cases to run by name or long name, such as Parent.Test (the robot --test option). The name is case and space insensitive, and can be a pattern with * and ? wildcards. Separate several names with comma.",
       "sourceType": "org.apache.camel.component.robotframework.springboot.RobotFrameworkComponentConfiguration"
     },
     {
       "name": "camel.component.robotframework.timestamp-outputs",
       "type": "java.lang.Boolean",
-      "description": "Adds a timestamp to all output files.",
+      "description": "Whether to add a timestamp in the format YYYYMMDD-hhmmss to the names of all output files, between the base name and the extension (the robot --timestampoutputs option).",
       "sourceType": "org.apache.camel.component.robotframework.springboot.RobotFrameworkComponentConfiguration",
       "defaultValue": false
     },
     {
       "name": "camel.component.robotframework.variable-files",
       "type": "java.lang.String",
-      "description": "Sets variables using variables files. Use the format path:args. Multiple values can be separated by comma.",
+      "description": "Variable files to read variables from (the robot --variablefile option). Arguments to a variable file can be given after its path, separated with colon, such as vars.py:arg1. Separate several files with comma.",
       "sourceType": "org.apache.camel.component.robotframework.springboot.RobotFrameworkComponentConfiguration"
     },
     {
       "name": "camel.component.robotframework.variables",
       "type": "java.lang.String",
-      "description": "Sets individual variables. Use the format name:value. Multiple values can be separated by comma.",
+      "description": "Variables in the format name:value, which Robot Framework would get with the robot --variable option. Separate several variables with comma. Note that the component does not pass this option to Robot Framework: only the variables created from the message are passed.",
       "sourceType": "org.apache.camel.component.robotframework.springboot.RobotFrameworkComponentConfiguration"
     },
     {
       "name": "camel.component.robotframework.warn-on-skipped-files",
       "type": "java.lang.Boolean",
-      "description": "Show a warning when an invalid String is skipped.",
+      "description": "Passed as the robot --warnonskippedfiles option, which the Robot Framework version of this component (4.1.2) does not have: enabling it makes the run fail with return code 252.",
       "sourceType": "org.apache.camel.component.robotframework.springboot.RobotFrameworkComponentConfiguration",
       "defaultValue": false
     },
     {
       "name": "camel.component.robotframework.xunit-file",
       "type": "java.lang.String",
-      "description": "Sets the path to the generated XUnit compatible result String, relative to outputDirectory. The String is in xml format. By default, the String name is derived from the testCasesDirectory parameter, replacing blanks in the directory name by underscores.",
+      "description": "The path of the xUnit compatible XML result file (the robot --xunit option), relative to outputDirectory unless absolute. If not set, the component uses TEST-{resourceUri}.xml (the path of the test suite with its blanks replaced by underscores), so the file is always written.",
       "sourceType": "org.apache.camel.component.robotframework.springboot.RobotFrameworkComponentConfiguration"
     }
   ],

@@ -38,7 +38,8 @@ public class IBMCOSComponentConfiguration
      */
     private Boolean enabled;
     /**
-     * Automatically create the bucket if it doesn't exist
+     * Whether to create the bucket when the endpoint starts and the bucket does
+     * not exist. Not done when fileName is set.
      */
     private Boolean autoCreateBucket = false;
     /**
@@ -47,22 +48,32 @@ public class IBMCOSComponentConfiguration
      */
     private IBMCOSConfiguration configuration;
     /**
-     * The delimiter to use for listing objects
+     * The delimiter, such as /, that groups keys when the consumer lists the
+     * objects. The objects whose key contains the delimiter after the prefix
+     * are rolled up into common prefixes and are not consumed, so only the
+     * objects at the level of the prefix are consumed. Only used by the
+     * consumer: the listObjects operation takes its delimiter from the
+     * CamelIBMCOSDelimiter header.
      */
     private String delimiter;
     /**
-     * IBM COS Endpoint URL (e.g.,
-     * https://s3.us-south.cloud-object-storage.appdomain.cloud) Note that some
-     * operations requires to use a regional endpoint URL instead of a
-     * cross-region one.
+     * The URL of the IBM COS endpoint, such as
+     * https://s3.us-south.cloud-object-storage.appdomain.cloud. Required unless
+     * cosClient is set. Some operations, such as createBucket, need a regional
+     * endpoint instead of a cross-region one.
      */
     private String endpointUrl;
     /**
-     * IBM COS Location/Region (e.g., us-south, eu-gb)
+     * The location (region) of the bucket, such as us-south or eu-gb. Only
+     * reported in the service metadata of the endpoint (for example in the
+     * services dev console): the client is not configured with it, its region
+     * comes from endpointUrl.
      */
     private String location;
     /**
-     * The prefix to use for listing objects
+     * Only consume the objects whose key starts with this prefix, such as
+     * inbox/. Only used by the consumer: the listObjects operation takes its
+     * prefix from the CamelIBMCOSPrefix header.
      */
     private String prefix;
     /**
@@ -80,47 +91,67 @@ public class IBMCOSComponentConfiguration
      */
     private Boolean bridgeErrorHandler = false;
     /**
-     * Delete the object from IBM COS after it has been retrieved
+     * Whether to delete the object from the bucket after its exchange has been
+     * processed successfully. When the processing fails, the object is kept.
+     * When false, the object is consumed again by later polls. Not used when
+     * moveAfterRead is true.
      */
     private Boolean deleteAfterRead = true;
     /**
-     * The destination bucket to move objects to
+     * The bucket that moveAfterRead moves the objects to.
      */
     private String destinationBucket;
     /**
-     * The prefix to add to objects in the destination bucket
+     * A prefix to add to the key of the object when moveAfterRead copies it to
+     * the destination bucket.
      */
     private String destinationBucketPrefix;
     /**
-     * The suffix to add to objects in the destination bucket
+     * A suffix to add to the key of the object when moveAfterRead copies it to
+     * the destination bucket.
      */
     private String destinationBucketSuffix;
     /**
-     * To get the object from the bucket with the given file name
+     * The key of a single object to consume. The consumer then gets only this
+     * object on every poll (prefix, delimiter and maxMessagesPerPoll are not
+     * used), and the endpoint does not check or create the bucket when it
+     * starts.
      */
     private String fileName;
     /**
-     * Include the object body in the exchange
+     * Whether to set the content of the consumed object as the message body, as
+     * a stream. When false, the message has no body, the object is closed right
+     * away, and only the headers carry its key and metadata.
      */
     private Boolean includeBody = true;
     /**
-     * Include folders/directories when listing objects
+     * Whether the consumer also consumes folder markers: empty objects whose
+     * key ends with a slash. When false, they are skipped.
      */
     private Boolean includeFolders = true;
     /**
-     * Move the object to a different bucket after it has been retrieved
+     * Whether to move the object to the destinationBucket after its exchange
+     * has been processed successfully: it is copied to that bucket and then
+     * deleted from this one. Takes precedence over deleteAfterRead.
      */
     private Boolean moveAfterRead = false;
     /**
-     * Whether to automatically close the object input stream after processing
+     * Whether to close the content stream of the consumed object when its
+     * exchange is done. Only applies when includeBody is true. When false, the
+     * route must close the stream (the message body) itself, otherwise the HTTP
+     * connection is not released.
      */
     private Boolean autocloseBody = true;
     /**
-     * Delete the object from the local filesystem after uploading
+     * Whether to delete the local file that is the message body (a
+     * java.io.File, or the file of the File component) after putObject uploaded
+     * it. Other bodies are not affected.
      */
     private Boolean deleteAfterWrite = false;
     /**
-     * The key name for the object
+     * The key of the object for the operations that work on one object
+     * (putObject, getObject, getObjectRange, deleteObject and copyObject). The
+     * CamelIBMCOSKey header overrides it.
      */
     private String keyName;
     /**
@@ -135,20 +166,26 @@ public class IBMCOSComponentConfiguration
      */
     private Boolean lazyStartProducer = false;
     /**
-     * Use multi-part upload for large files
+     * Whether putObject uploads through the TransferManager of the SDK, which
+     * sends a body larger than partSize as a multipart upload. A body of
+     * partSize or less is still uploaded in a single request.
      */
     private Boolean multiPartUpload = false;
     /**
-     * The operation to perform
+     * The operation to perform. The CamelIBMCOSOperation header overrides it.
+     * When neither is set, putObject is used.
      */
     private IBMCOSOperations operation;
     /**
-     * Part size for multi-part uploads (default 25MB)
+     * The minimum size in bytes of each part of a multipart upload, and the
+     * size above which the upload is multipart, when multiPartUpload is true.
+     * The TransferManager uses larger parts when needed to stay within 10,000
+     * parts.
      */
     private Long partSize = 26214400L;
     /**
-     * The storage class to use when storing objects (e.g., STANDARD, VAULT,
-     * COLD, FLEX)
+     * The storage class to set on the objects that putObject uploads, sent in
+     * the x-amz-storage-class request header.
      */
     private String storageClass;
     /**
@@ -161,7 +198,9 @@ public class IBMCOSComponentConfiguration
      */
     private Boolean autowiredEnabled = true;
     /**
-     * Reference to an IBM COS Client instance in the registry. The option is a
+     * The IBM COS client (com.ibm.cloud.objectstorage.services.s3.AmazonS3) to
+     * use. When set, the apiKey, serviceInstanceId and endpointUrl options are
+     * not used, and Camel does not shut the client down. The option is a
      * com.ibm.cloud.objectstorage.services.s3.AmazonS3 type.
      */
     private AmazonS3 cosClient;
@@ -178,11 +217,16 @@ public class IBMCOSComponentConfiguration
      */
     private Boolean healthCheckProducerEnabled = true;
     /**
-     * IBM Cloud API Key for authentication
+     * The IBM Cloud API key that the client exchanges for an IBM Cloud IAM
+     * token to authenticate. Required unless cosClient is set. HMAC credentials
+     * (an access key and a secret key) are not supported here: use a cosClient
+     * configured with them instead.
      */
     private String apiKey;
     /**
-     * IBM COS Service Instance ID (CRN)
+     * The ID of the IBM COS service instance (its resource instance ID, a CRN),
+     * sent in the ibm-service-instance-id request header. The createBucket and
+     * listBuckets operations, and autoCreateBucket, need it.
      */
     private String serviceInstanceId;
 

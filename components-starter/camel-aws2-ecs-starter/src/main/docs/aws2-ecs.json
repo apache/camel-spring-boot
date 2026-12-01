@@ -16,7 +16,7 @@
     {
       "name": "camel.component.aws2-ecs.access-key",
       "type": "java.lang.String",
-      "description": "The access key ID of the AWS credentials, used together with secretKey. It is required unless ecsClient is set or useDefaultCredentialsProvider, useProfileCredentialsProvider or useSessionCredentials is true.",
+      "description": "The access key ID of the AWS credentials, used together with secretKey. It is required unless ecsClient is set or useDefaultCredentialsProvider or useProfileCredentialsProvider is true. It is also required when useSessionCredentials is true.",
       "sourceType": "org.apache.camel.component.aws2.ecs.springboot.ECS2ComponentConfiguration"
     },
     {
@@ -124,7 +124,7 @@
     {
       "name": "camel.component.aws2-ecs.secret-key",
       "type": "java.lang.String",
-      "description": "The secret access key of the AWS credentials, used together with accessKey. It is required unless ecsClient is set or useDefaultCredentialsProvider, useProfileCredentialsProvider or useSessionCredentials is true.",
+      "description": "The secret access key of the AWS credentials, used together with accessKey. It is required unless ecsClient is set or useDefaultCredentialsProvider or useProfileCredentialsProvider is true. It is also required when useSessionCredentials is true.",
       "sourceType": "org.apache.camel.component.aws2.ecs.springboot.ECS2ComponentConfiguration"
     },
     {
@@ -163,7 +163,7 @@
     {
       "name": "camel.component.aws2-ecs.use-session-credentials",
       "type": "java.lang.Boolean",
-      "description": "Whether the ECS client uses the temporary credentials made of accessKey, secretKey and sessionToken, for example after assuming an IAM role. If sessionToken is not set, accessKey and secretKey are used without it. It is ignored when useDefaultCredentialsProvider or useProfileCredentialsProvider is true.",
+      "description": "Whether the ECS client uses the temporary credentials made of accessKey, secretKey and sessionToken, for example after assuming an IAM role. All three are required: if one of the three is missing, creating the client fails. It is ignored when useDefaultCredentialsProvider or useProfileCredentialsProvider is true.",
       "sourceType": "org.apache.camel.component.aws2.ecs.springboot.ECS2ComponentConfiguration",
       "defaultValue": false
     }

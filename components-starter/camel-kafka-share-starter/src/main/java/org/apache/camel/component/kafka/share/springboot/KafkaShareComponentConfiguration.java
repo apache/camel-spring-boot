@@ -51,7 +51,7 @@ public class KafkaShareComponentConfiguration
      * case they can't be set directly on the camel configurations (e.g.: new
      * Kafka properties that are not reflected yet in Camel configurations), the
      * properties have to be prefixed with additionalProperties., e.g.:
-     * additionalProperties.transactional.id=12345&additionalProperties.schema.registry.url=http://localhost:8811/avro. If the properties are set in the application.properties file, they must be prefixed with camel.component.kafka.additional-properties (camel.component.kafka-share.additional-properties for the Kafka Share component) followed by the property name enclosed in square brackets, for example the delivery.timeout.ms property in square brackets. This is a multi-value option with prefix: additionalProperties.
+     * additionalProperties.transactional.id=12345&additionalProperties.schema.registry.url=http://localhost:8811/avro. If the properties are set in the application.properties file, they must be prefixed with camel.component.kafka.additional-properties (camel.component.kafka-share.additional-properties for the Kafka Share component) followed by the property name enclosed in square brackets, for example the delivery.timeout.ms property in square brackets. When sslContextParameters is configured, additional properties whose names start with ssl. are ignored because that SSL context configures the complete TLS engine. This is a multi-value option with prefix: additionalProperties.
      */
     private Map<String, Object> additionalProperties;
     /**
@@ -177,10 +177,12 @@ public class KafkaShareComponentConfiguration
      */
     private Boolean checkCrcs = true;
     /**
-     * How the acknowledgements of a poll are committed to the broker. SYNC
-     * commits them after the records of the poll are processed, and waits for
-     * the result, so a failure to commit is reported to the exception handler.
-     * ASYNC commits them without waiting, and a failure to commit is logged.
+     * How the acknowledgements of the records of a poll are committed to the
+     * broker, once all the records of the poll are processed. SYNC waits for
+     * the result, up to commitTimeoutMs, and a failure to commit is reported to
+     * the exception handler of the consumer. ASYNC does not wait, and a failure
+     * to commit is logged as a WARN. The broker delivers the records again when
+     * their acknowledgements are not committed.
      */
     private KafkaShareCommitMode commitMode = KafkaShareCommitMode.SYNC;
     /**
@@ -189,18 +191,19 @@ public class KafkaShareComponentConfiguration
      */
     private Long commitTimeoutMs = 5000L;
     /**
-     * The configuration controls the maximum amount of time the client will
-     * wait for the response of a request. If the response is not received
-     * before the timeout elapses, the client will resend the request if
-     * necessary or fail the request if retries are exhausted.
+     * The maximum time in milliseconds that the share consumer waits for the
+     * response of a request to the broker (request.timeout.ms). When no
+     * response arrives in time, the client sends the request again or fails it.
+     * It is also the timeout to set the shareAutoOffsetReset group
+     * configuration with the Admin client.
      */
     private Integer consumerRequestTimeoutMs = 30000;
     /**
-     * The number of consumers that connect to the Kafka server. Each consumer
-     * runs on its own thread and receives records, as the records of a
-     * partition are shared by all the consumers of a share group. Unlike a
-     * consumer group, the number of consumers is not limited by the number of
-     * partitions.
+     * The number of share consumers (KafkaShareConsumer of the Kafka client)
+     * that the endpoint creates, each on its own thread. They all join the
+     * share group, and the broker shares the records of every partition among
+     * the consumers of the group, so unlike a consumer group, consumers beyond
+     * the number of partitions also receive records.
      */
     private Integer consumersCount = 1;
     /**
@@ -218,9 +221,9 @@ public class KafkaShareComponentConfiguration
      */
     private Integer fetchMinBytes = 1;
     /**
-     * The maximum amount of time the server will block before answering the
-     * fetch request if there isn't enough data to immediately satisfy
-     * fetch.min.bytes.
+     * The maximum time in milliseconds that the broker waits before answering a
+     * fetch request when it does not have the fetchMinBytes amount of data yet
+     * (fetch.max.wait.ms).
      */
     private Integer fetchWaitMaxMs = 500;
     /**
@@ -241,7 +244,10 @@ public class KafkaShareComponentConfiguration
      */
     private String keyDeserializer = "org.apache.kafka.common.serialization.StringDeserializer";
     /**
-     * The maximum amount of data per-partition the server will return.
+     * The maximum amount of data per partition that the broker returns
+     * (max.partition.fetch.bytes). The share consumer of the Kafka client in
+     * use (4.4) reads this setting but does not send it in its fetch requests,
+     * so a fetch is limited by fetchMaxBytes and maxPollRecords only.
      */
     private Integer maxPartitionFetchBytes = 1048576;
     /**
@@ -251,26 +257,28 @@ public class KafkaShareComponentConfiguration
      */
     private Integer maxPollRecords = 500;
     /**
-     * How to acknowledge a record whose exchange failed or was rolled back.
-     * RELEASE makes the record available again, to this or another consumer,
-     * until the broker delivery count limit is reached. REJECT discards the
-     * record. ACCEPT marks the record as consumed.
+     * How to acknowledge a record whose exchange failed or was rolled back,
+     * unless the route set the CamelKafkaShareAcknowledge header. RELEASE makes
+     * the record available again, to this or another consumer of the share
+     * group, until the delivery count limit of the share group is reached.
+     * REJECT discards the record. ACCEPT marks the record as consumed.
      */
     private KafkaShareAcknowledgeType onFailure = KafkaShareAcknowledgeType.RELEASE;
     /**
-     * What to do if the share consumer throws an exception while polling for
-     * new records. DISCARD and RETRY log the exception and poll again: unlike
-     * the kafka component, there is no record to skip or to retry, as the poll
-     * itself failed, and the records that fail in the route are handled with
-     * onFailure. ERROR_HANDLER lets the exception handler of the consumer
-     * handle the exception, and polls again. RECONNECT closes the share
-     * consumer and creates a new one. STOP stops consuming. An authentication
-     * or authorization failure always stops consuming.
+     * What to do when the poll() of the share consumer throws an exception.
+     * DISCARD and RETRY log the exception and poll again: unlike the kafka
+     * component, there is no record to skip or to retry, as the poll itself
+     * failed, and the records that fail in the route are acknowledged with
+     * onFailure. ERROR_HANDLER logs the exception, passes it to the error
+     * handler of the route, and polls again. RECONNECT closes the share
+     * consumer and creates a new one. STOP stops the consumer thread. An
+     * authentication or authorization failure always stops the consumer thread.
      */
     private PollOnError pollOnError = PollOnError.ERROR_HANDLER;
     /**
-     * The timeout used when polling the share consumer. The option is a
-     * java.lang.Long type.
+     * The maximum time that a poll() of the share consumer waits for records.
+     * The poll returns at once when records are available, and returns no
+     * records when the time is up. The option is a java.lang.Long type.
      */
     private Long pollTimeoutMs = 5000L;
     /**
@@ -354,10 +362,10 @@ public class KafkaShareComponentConfiguration
      */
     private Boolean autowiredEnabled = true;
     /**
-     * Factory to use for creating
-     * org.apache.kafka.clients.consumer.KafkaShareConsumer instances. This
-     * allows configuring a custom factory to create instances with logic that
-     * extends the vanilla Kafka clients. The option is a
+     * A custom factory that creates the Kafka ShareConsumer of each consumer
+     * thread, and the Admin client that sets the shareAutoOffsetReset group
+     * configuration, for example to create clients with logic that extends the
+     * Kafka clients. The option is a
      * org.apache.camel.component.kafka.share.KafkaShareClientFactory type.
      */
     private KafkaShareClientFactory kafkaShareClientFactory;
@@ -540,11 +548,13 @@ public class KafkaShareComponentConfiguration
      */
     private String sslCipherSuites;
     /**
-     * SSL configuration using a Camel SSLContextParameters object. If
-     * configured, it's applied before the other SSL endpoint parameters. NOTE:
-     * Kafka only supports loading keystore from file locations, so prefix the
-     * location with file: in the KeyStoreParameters.resource option. The option
-     * is a org.apache.camel.support.jsse.SSLContextParameters type.
+     * SSL configuration using a Camel SSLContextParameters object. When
+     * configured, Camel creates Kafka TLS engines with its own SslEngineFactory
+     * and this SSL context. It takes precedence over the other SSL endpoint
+     * options and additionalProperties entries whose names start with ssl.;
+     * only sslEndpointAlgorithm remains applicable for broker hostname
+     * verification. The option is a
+     * org.apache.camel.support.jsse.SSLContextParameters type.
      */
     private SSLContextParameters sslContextParameters;
     /**

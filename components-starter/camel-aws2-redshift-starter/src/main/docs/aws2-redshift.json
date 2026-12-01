@@ -163,7 +163,7 @@
     {
       "name": "camel.component.aws2-redshift-data.use-session-credentials",
       "type": "java.lang.Boolean",
-      "description": "Whether the client uses temporary session credentials made of accessKey, secretKey and sessionToken, for example after assuming an IAM role. If sessionToken is not set, the client uses accessKey and secretKey as static credentials.",
+      "description": "Whether the client uses temporary session credentials made of accessKey, secretKey and sessionToken, for example after assuming an IAM role. All three are required: if one of the three is missing, creating the client fails.",
       "sourceType": "org.apache.camel.component.aws2.redshift.data.springboot.RedshiftData2ComponentConfiguration",
       "defaultValue": false
     }

@@ -41,7 +41,7 @@
     {
       "name": "camel.component.vertx.host",
       "type": "java.lang.String",
-      "description": "Hostname for creating an embedded clustered EventBus",
+      "description": "The host that the event bus binds to for the messages between the cluster nodes, when the component creates a clustered Vert.x instance. Setting it makes the component create a clustered instance, which needs a Vert.x cluster manager (such as vertx-hazelcast) on the classpath. When not set, the event bus binds to the host of the cluster manager. Not used when the vertx or vertxOptions option is set.",
       "sourceType": "org.apache.camel.component.vertx.springboot.VertxComponentConfiguration"
     },
     {
@@ -54,32 +54,32 @@
     {
       "name": "camel.component.vertx.port",
       "type": "java.lang.Integer",
-      "description": "Port for creating an embedded clustered EventBus",
+      "description": "The port that the event bus listens on for the messages between the cluster nodes, when the component creates a clustered Vert.x instance. A port above 0 makes the component create a clustered instance, which needs a Vert.x cluster manager (such as vertx-hazelcast) on the classpath. When not set (0), a clustered event bus uses a random port. Not used when the vertx or vertxOptions option is set.",
       "sourceType": "org.apache.camel.component.vertx.springboot.VertxComponentConfiguration"
     },
     {
       "name": "camel.component.vertx.timeout",
       "type": "java.lang.Integer",
-      "description": "Timeout in seconds to wait for clustered Vertx EventBus to be ready. The default value is 60.",
+      "description": "The time in seconds to wait for a clustered Vert.x instance, which the component creates, to be ready. The component fails to start when the instance is not ready in time. Must be a positive number. Not used for a non-clustered instance.",
       "sourceType": "org.apache.camel.component.vertx.springboot.VertxComponentConfiguration",
       "defaultValue": 60
     },
     {
       "name": "camel.component.vertx.vertx",
       "type": "io.vertx.core.Vertx",
-      "description": "To use the given vertx EventBus instead of creating a new embedded EventBus. The option is a io.vertx.core.Vertx type.",
+      "description": "The Vert.x instance whose event bus the component uses, such as the instance the application already has. The component does not close it when it stops. When not set, the component creates its own Vert.x instance, which it closes when it stops; the host, port, timeout, vertxOptions and vertxFactory options only apply to an instance that the component creates. The option is a io.vertx.core.Vertx type.",
       "sourceType": "org.apache.camel.component.vertx.springboot.VertxComponentConfiguration"
     },
     {
       "name": "camel.component.vertx.vertx-factory",
       "type": "io.vertx.core.VertxBuilder",
-      "description": "To use a custom VertxFactory implementation. The option is a io.vertx.core.VertxBuilder type.",
+      "description": "A custom Vert.x VertxBuilder that the component creates its Vert.x instance with, such as a builder with a cluster manager, metrics or tracing. The vertxOptions option is not applied to it. Setting host or port makes the component build a clustered instance with it, but their values are not passed to the builder. Not used when the vertx option is set. The option is a io.vertx.core.VertxBuilder type.",
       "sourceType": "org.apache.camel.component.vertx.springboot.VertxComponentConfiguration"
     },
     {
       "name": "camel.component.vertx.vertx-options",
       "type": "io.vertx.core.VertxOptions",
-      "description": "Options to use for creating vertx. The option is a io.vertx.core.VertxOptions type.",
+      "description": "The VertxOptions that the component creates its Vert.x instance with. When set, the host and port options are not used, and the component creates a non-clustered instance. Not used when the vertx or vertxFactory option is set. The option is a io.vertx.core.VertxOptions type.",
       "sourceType": "org.apache.camel.component.vertx.springboot.VertxComponentConfiguration"
     }
   ],

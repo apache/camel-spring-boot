@@ -16,7 +16,7 @@
     {
       "name": "camel.component.neo4j.alias",
       "type": "java.lang.String",
-      "description": "Node alias",
+      "description": "The Cypher variable that the generated queries bind the node to, such as u in MATCH (u:User). It is not stored in the database. Required by CREATE_NODE, RETRIEVE_NODES, DELETE_NODE and CREATE_VECTOR_INDEX. CREATE_VECTOR uses e when not set",
       "sourceType": "org.apache.camel.component.neo4j.springboot.Neo4jComponentConfiguration"
     },
     {
@@ -29,7 +29,7 @@
     {
       "name": "camel.component.neo4j.configuration",
       "type": "org.apache.camel.component.neo4j.Neo4jConfiguration",
-      "description": "The configuration;. The option is a org.apache.camel.component.neo4j.Neo4jConfiguration type.",
+      "description": "The shared configuration of the component. Each endpoint starts from a copy of it. The option is a org.apache.camel.component.neo4j.Neo4jConfiguration type.",
       "sourceType": "org.apache.camel.component.neo4j.springboot.Neo4jComponentConfiguration"
     },
     {
@@ -40,26 +40,26 @@
     {
       "name": "camel.component.neo4j.database-url",
       "type": "java.lang.String",
-      "description": "Url for connecting to Neo database",
+      "description": "The URI of the Neo4j server that the driver connects to, such as neo4j:\/\/localhost:7687 or bolt:\/\/localhost:7687 (the neo4j+s and bolt+s schemes use TLS). The producer also needs credentials: kerberosAuthTicket, token, or username and password. Required unless the driver option is set, which wins over this option and the credentials.",
       "sourceType": "org.apache.camel.component.neo4j.springboot.Neo4jComponentConfiguration"
     },
     {
       "name": "camel.component.neo4j.detach-relationship",
       "type": "java.lang.Boolean",
-      "description": "Detach a relationship - set true if you want to delete a node and detach its relationships to other nodes at same time",
+      "description": "Whether DELETE_NODE deletes the nodes with DETACH DELETE, which also deletes their relationships. When false, deleting a node that still has relationships fails",
       "sourceType": "org.apache.camel.component.neo4j.springboot.Neo4jComponentConfiguration",
       "defaultValue": false
     },
     {
       "name": "camel.component.neo4j.dimension",
       "type": "java.lang.Integer",
-      "description": "Dimension of Vector Index",
+      "description": "The number of dimensions of the vectors in the vector index, set as vector.dimensions by CREATE_VECTOR_INDEX. It must be the length of the embedding vectors. Required by CREATE_VECTOR_INDEX",
       "sourceType": "org.apache.camel.component.neo4j.springboot.Neo4jComponentConfiguration"
     },
     {
       "name": "camel.component.neo4j.driver",
       "type": "org.neo4j.driver.Driver",
-      "description": "Advanced - Driver. The option is a org.neo4j.driver.Driver type.",
+      "description": "The Neo4j Driver to use. When set, databaseUrl and the credentials are not used. Autowired when the registry has a single Driver. The option is a org.neo4j.driver.Driver type.",
       "sourceType": "org.apache.camel.component.neo4j.springboot.Neo4jComponentConfiguration"
     },
     {
@@ -71,13 +71,13 @@
     {
       "name": "camel.component.neo4j.kerberos-auth-ticket",
       "type": "java.lang.String",
-      "description": "Kerberos Authentication encoded base64 ticket",
+      "description": "The Kerberos ticket, encoded in Base64, for Kerberos authentication. It wins over token, username and password",
       "sourceType": "org.apache.camel.component.neo4j.springboot.Neo4jComponentConfiguration"
     },
     {
       "name": "camel.component.neo4j.label",
       "type": "java.lang.String",
-      "description": "Node Label",
+      "description": "The label of the nodes. CREATE_NODE gives it to the new node, RETRIEVE_NODES and DELETE_NODE match the nodes that have it, and CREATE_VECTOR_INDEX indexes the nodes that have it. Required by these operations. CREATE_VECTOR gives it to the node it creates, and uses Embedding when not set",
       "sourceType": "org.apache.camel.component.neo4j.springboot.Neo4jComponentConfiguration"
     },
     {
@@ -90,14 +90,14 @@
     {
       "name": "camel.component.neo4j.max-results",
       "type": "java.lang.Integer",
-      "description": "Maximum results for Vector Similarity search",
+      "description": "The number of nearest neighbours that VECTOR_SIMILARITY_SEARCH asks the vector index for. The nodes that score below minScore are then left out, so the result can have fewer",
       "sourceType": "org.apache.camel.component.neo4j.springboot.Neo4jComponentConfiguration",
       "defaultValue": 3
     },
     {
       "name": "camel.component.neo4j.min-score",
       "type": "java.lang.Double",
-      "description": "Minimum score for Vector Similarity search",
+      "description": "The lowest similarity score that a node needs to be in the result of VECTOR_SIMILARITY_SEARCH. Neo4j gives scores from 0 to 1, where 1 is the most similar, so 0 keeps all the nodes that the vector index returns",
       "sourceType": "org.apache.camel.component.neo4j.springboot.Neo4jComponentConfiguration"
     },
     {
@@ -109,38 +109,38 @@
     {
       "name": "camel.component.neo4j.password",
       "type": "java.lang.String",
-      "description": "Basic authentication database password",
+      "description": "The password for basic authentication, used together with username",
       "sourceType": "org.apache.camel.component.neo4j.springboot.Neo4jComponentConfiguration"
     },
     {
       "name": "camel.component.neo4j.realm",
       "type": "java.lang.String",
-      "description": "Basic authentication database realm",
+      "description": "The realm for basic authentication, used only together with username and password. When not set, the driver sends no realm",
       "sourceType": "org.apache.camel.component.neo4j.springboot.Neo4jComponentConfiguration"
     },
     {
       "name": "camel.component.neo4j.similarity-function",
       "type": "org.apache.camel.component.neo4j.Neo4jSimilarityFunction",
-      "description": "Similarity Function of Vector Index",
+      "description": "The similarity function of the vector index that CREATE_VECTOR_INDEX creates, set as vector.similarity_function. It decides how VECTOR_SIMILARITY_SEARCH scores the nodes",
       "sourceType": "org.apache.camel.component.neo4j.springboot.Neo4jComponentConfiguration",
       "defaultValue": "cosine"
     },
     {
       "name": "camel.component.neo4j.token",
       "type": "java.lang.String",
-      "description": "Bearer authentication database realm",
+      "description": "The token for bearer authentication, such as a token of a single sign-on provider. It wins over username and password",
       "sourceType": "org.apache.camel.component.neo4j.springboot.Neo4jComponentConfiguration"
     },
     {
       "name": "camel.component.neo4j.username",
       "type": "java.lang.String",
-      "description": "Basic authentication database user",
+      "description": "The user name for basic authentication, used together with password when neither kerberosAuthTicket nor token is set",
       "sourceType": "org.apache.camel.component.neo4j.springboot.Neo4jComponentConfiguration"
     },
     {
       "name": "camel.component.neo4j.vector-index-name",
       "type": "java.lang.String",
-      "description": "Vector Index Name",
+      "description": "The name of the vector index that CREATE_VECTOR_INDEX creates (unless an index with this name already exists), DROP_VECTOR_INDEX drops and VECTOR_SIMILARITY_SEARCH queries. Required by these operations",
       "sourceType": "org.apache.camel.component.neo4j.springboot.Neo4jComponentConfiguration"
     },
     {

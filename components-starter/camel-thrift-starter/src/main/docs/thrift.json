@@ -59,7 +59,7 @@
     {
       "name": "camel.component.thrift.use-global-ssl-context-parameters",
       "type": "java.lang.Boolean",
-      "description": "Determine if the thrift component is using global SSL context parameters",
+      "description": "Whether an endpoint with negotiationType SSL and no sslParameters uses the global SSL context parameters of the CamelContext.",
       "sourceType": "org.apache.camel.component.thrift.springboot.ThriftComponentConfiguration",
       "defaultValue": false
     },

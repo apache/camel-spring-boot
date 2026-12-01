@@ -23,7 +23,7 @@
     {
       "name": "camel.component.reactive-streams.backpressure-strategy",
       "type": "org.apache.camel.component.reactive.streams.ReactiveStreamsBackpressureStrategy",
-      "description": "The backpressure strategy to use when pushing events to a slow subscriber.",
+      "description": "The default backpressure strategy of the streams that routes publish to: what the Publisher of a stream does with the exchanges sent to it while a Subscriber has not requested them yet with request(n). BUFFER keeps all of them, OLDEST keeps only the oldest one and discards the newer ones, LATEST keeps only the newest one and discards the older one. A discarded exchange fails with ReactiveStreamsDiscardedException. An endpoint can set its own strategy.",
       "sourceType": "org.apache.camel.component.reactive.streams.springboot.ReactiveStreamsComponentConfiguration",
       "defaultValue": "buffer"
     },
@@ -55,32 +55,32 @@
     {
       "name": "camel.component.reactive-streams.reactive-streams-engine-configuration",
       "type": "org.apache.camel.component.reactive.streams.engine.ReactiveStreamsEngineConfiguration",
-      "description": "To use an existing reactive stream engine configuration. The option is a org.apache.camel.component.reactive.streams.engine.ReactiveStreamsEngineConfiguration type.",
+      "description": "The configuration of the worker thread pool of the built-in engine: its name, core and maximum number of threads. When set, the threadPoolName, threadPoolMinSize and threadPoolMaxSize options are not used. The option is a org.apache.camel.component.reactive.streams.engine.ReactiveStreamsEngineConfiguration type.",
       "sourceType": "org.apache.camel.component.reactive.streams.springboot.ReactiveStreamsComponentConfiguration"
     },
     {
       "name": "camel.component.reactive-streams.service-type",
       "type": "java.lang.String",
-      "description": "Set the type of the underlying reactive streams implementation to use. The implementation is looked up from the registry or using a ServiceLoader, the default implementation is DefaultCamelReactiveStreamsService",
+      "description": "The name of the reactive streams engine (CamelReactiveStreamsService) to use: a CamelReactiveStreamsService or CamelReactiveStreamsServiceFactory bean with this name in the registry, or else the factory registered under this name on the classpath, such as reactor (camel-reactor) or rxjava (camel-rxjava). When not set, the only CamelReactiveStreamsService or CamelReactiveStreamsServiceFactory bean of the registry is used, or else the built-in engine (default-service).",
       "sourceType": "org.apache.camel.component.reactive.streams.springboot.ReactiveStreamsComponentConfiguration"
     },
     {
       "name": "camel.component.reactive-streams.thread-pool-max-size",
       "type": "java.lang.Integer",
-      "description": "The maximum number of threads used by the reactive streams internal engine.",
+      "description": "The maximum number of threads of the worker thread pool of the built-in engine. It must not be lower than threadPoolMinSize. Threads above threadPoolMinSize are only started when the task queue of the pool is full. Idle threads stop after the keep alive time of the default thread pool profile (60 seconds by default). Not used when reactiveStreamsEngineConfiguration is set, when the engine is a bean of the registry, or with another engine (see serviceType).",
       "sourceType": "org.apache.camel.component.reactive.streams.springboot.ReactiveStreamsComponentConfiguration",
       "defaultValue": 10
     },
     {
       "name": "camel.component.reactive-streams.thread-pool-min-size",
       "type": "java.lang.Integer",
-      "description": "The minimum number of threads used by the reactive streams internal engine.",
+      "description": "The core number of threads of the worker thread pool of the built-in engine. With 0, the pool starts one thread when there is work, and more threads, up to threadPoolMaxSize, only when its task queue (maxQueueSize of the default thread pool profile, 1000 by default) is full. Not used when reactiveStreamsEngineConfiguration is set, when the engine is a bean of the registry, or with another engine (see serviceType).",
       "sourceType": "org.apache.camel.component.reactive.streams.springboot.ReactiveStreamsComponentConfiguration"
     },
     {
       "name": "camel.component.reactive-streams.thread-pool-name",
       "type": "java.lang.String",
-      "description": "The name of the thread pool used by the reactive streams internal engine.",
+      "description": "The name of the worker thread pool of the built-in engine, used in the names of its threads. The pool calls onNext, onError and onComplete of the external Subscribers of the streams. Not used when reactiveStreamsEngineConfiguration is set, when the engine is a bean of the registry, or with another engine (see serviceType), such as reactor or rxjava.",
       "sourceType": "org.apache.camel.component.reactive.streams.springboot.ReactiveStreamsComponentConfiguration",
       "defaultValue": "CamelReactiveStreamsWorker"
     }

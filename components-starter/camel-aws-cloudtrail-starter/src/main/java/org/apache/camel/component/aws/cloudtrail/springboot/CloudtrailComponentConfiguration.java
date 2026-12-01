@@ -158,8 +158,8 @@ public class CloudtrailComponentConfiguration
     /**
      * The access key ID of the AWS credentials, used together with the
      * secretKey option. The endpoint requires it, unless cloudTrailClient is
-     * set or useDefaultCredentialsProvider, useProfileCredentialsProvider or
-     * useSessionCredentials is true.
+     * set or useDefaultCredentialsProvider or useProfileCredentialsProvider is
+     * true. It is also required when useSessionCredentials is true.
      */
     private String accessKey;
     /**
@@ -172,15 +172,15 @@ public class CloudtrailComponentConfiguration
     /**
      * The secret access key of the AWS credentials, used together with the
      * accessKey option. The endpoint requires it, unless cloudTrailClient is
-     * set or useDefaultCredentialsProvider, useProfileCredentialsProvider or
-     * useSessionCredentials is true.
+     * set or useDefaultCredentialsProvider or useProfileCredentialsProvider is
+     * true. It is also required when useSessionCredentials is true.
      */
     private String secretKey;
     /**
      * The session token of temporary AWS credentials, for example of an assumed
      * IAM role. It is used only when useSessionCredentials is true, together
-     * with the accessKey and secretKey options. When it is not set, the
-     * accessKey and secretKey options are used without a session token.
+     * with the accessKey and secretKey options. All three are then required: if
+     * one of the three is missing, creating the client fails.
      */
     private String sessionToken;
     /**

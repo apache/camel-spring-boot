@@ -163,7 +163,7 @@
     {
       "name": "camel.component.aws2-ec2.use-session-credentials",
       "type": "java.lang.Boolean",
-      "description": "Whether the EC2 client uses temporary credentials made of the accessKey, secretKey and sessionToken options, for example to assume an IAM role. If one of the three is not set, the session credentials are not used.",
+      "description": "Whether the EC2 client uses temporary credentials made of the accessKey, secretKey and sessionToken options, for example to assume an IAM role. All three are required: if one of the three is missing, creating the client fails. It is ignored when useDefaultCredentialsProvider or useProfileCredentialsProvider is true.",
       "sourceType": "org.apache.camel.component.aws2.ec2.springboot.AWS2EC2ComponentConfiguration",
       "defaultValue": false
     }

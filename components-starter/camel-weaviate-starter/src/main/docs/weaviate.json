@@ -22,7 +22,7 @@
     {
       "name": "camel.component.weaviate.api-key",
       "type": "java.lang.String",
-      "description": "API Key to authenticate to weaviate with",
+      "description": "The API key to authenticate with Weaviate. The client sends it as a bearer token on the HTTP (REST) and gRPC connections. If not set, the client does not authenticate.",
       "sourceType": "org.apache.camel.component.weaviate.springboot.WeaviateVectorDbComponentConfiguration"
     },
     {
@@ -35,7 +35,7 @@
     {
       "name": "camel.component.weaviate.configuration",
       "type": "org.apache.camel.component.weaviate.WeaviateVectorDbConfiguration",
-      "description": "The configuration;. The option is a org.apache.camel.component.weaviate.WeaviateVectorDbConfiguration type.",
+      "description": "The configuration that the endpoints start from. Each endpoint gets a copy, and its options override the values of the copy. The option is a org.apache.camel.component.weaviate.WeaviateVectorDbConfiguration type.",
       "sourceType": "org.apache.camel.component.weaviate.springboot.WeaviateVectorDbComponentConfiguration"
     },
     {
@@ -52,20 +52,20 @@
     {
       "name": "camel.component.weaviate.grpc-host",
       "type": "java.lang.String",
-      "description": "gRPC host for Weaviate server connection",
+      "description": "The host name or IP address of the gRPC endpoint of Weaviate, without a port. If not set, the host of the host option is used.",
       "sourceType": "org.apache.camel.component.weaviate.springboot.WeaviateVectorDbComponentConfiguration"
     },
     {
       "name": "camel.component.weaviate.grpc-port",
       "type": "java.lang.Integer",
-      "description": "gRPC port for Weaviate server connection",
+      "description": "The port of the gRPC endpoint of Weaviate.",
       "sourceType": "org.apache.camel.component.weaviate.springboot.WeaviateVectorDbComponentConfiguration",
       "defaultValue": 50051
     },
     {
       "name": "camel.component.weaviate.host",
       "type": "java.lang.String",
-      "description": "Weaviate server host to connect to",
+      "description": "The host name or IP address of the Weaviate server, with an optional port for the HTTP (REST) connection, such as localhost:8080, without a scheme. The port is 8080 if not given.",
       "sourceType": "org.apache.camel.component.weaviate.springboot.WeaviateVectorDbComponentConfiguration"
     },
     {
@@ -78,7 +78,7 @@
     {
       "name": "camel.component.weaviate.scheme",
       "type": "java.lang.String",
-      "description": "Scheme used to connect to weaviate",
+      "description": "The scheme of the connection to Weaviate: http, or https to use TLS for both the HTTP (REST) and the gRPC connection. With https, the ports stay 8080 and 50051 unless set in the host and grpcPort options.",
       "sourceType": "org.apache.camel.component.weaviate.springboot.WeaviateVectorDbComponentConfiguration",
       "defaultValue": "http"
     }

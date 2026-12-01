@@ -46,6 +46,13 @@
       "sourceType": "org.apache.camel.component.azure.cosmosdb.springboot.CosmosDbComponentConfiguration"
     },
     {
+      "name": "camel.component.azure-cosmosdb.connection-mode",
+      "type": "com.azure.cosmos.ConnectionMode",
+      "description": "The connection mode of the client: DIRECT, over TCP to the replicas of the account, or GATEWAY, over HTTPS through the gateway of the account. The gateway mode serves the clients that cannot open the connections of the direct mode, for example behind a firewall, and the emulators that serve the gateway mode only.",
+      "sourceType": "org.apache.camel.component.azure.cosmosdb.springboot.CosmosDbComponentConfiguration",
+      "defaultValue": "direct"
+    },
+    {
       "name": "camel.component.azure-cosmosdb.connection-sharing-across-clients-enabled",
       "type": "java.lang.Boolean",
       "description": "Whether the client shares its connections in Direct mode with the other clients of the JVM that enable this option, such as the clients of other endpoints or of other accounts. The connection settings of the first of these clients, such as its timeouts, then apply to all of them.",
@@ -75,7 +82,7 @@
     {
       "name": "camel.component.azure-cosmosdb.cosmos-async-client",
       "type": "com.azure.cosmos.CosmosAsyncClient",
-      "description": "To use a custom com.azure.cosmos.CosmosAsyncClient for all requests. When this option is set or autowired, the databaseEndpoint, accountKey, credentialType, consistencyLevel, preferredRegions, clientTelemetryEnabled, connectionSharingAcrossClientsEnabled, multipleWriteRegionsEnabled, readRequestsFallbackEnabled and contentResponseOnWriteEnabled options are not used. The endpoint does not close a client that is set or autowired. The option is a com.azure.cosmos.CosmosAsyncClient type.",
+      "description": "To use a custom com.azure.cosmos.CosmosAsyncClient for all requests. When this option is set or autowired, the databaseEndpoint, accountKey, credentialType, consistencyLevel, preferredRegions, clientTelemetryEnabled, connectionSharingAcrossClientsEnabled, multipleWriteRegionsEnabled, readRequestsFallbackEnabled and contentResponseOnWriteEnabled options and the connectionMode option are not used. The endpoint does not close a client that is set or autowired. The option is a com.azure.cosmos.CosmosAsyncClient type.",
       "sourceType": "org.apache.camel.component.azure.cosmosdb.springboot.CosmosDbComponentConfiguration"
     },
     {

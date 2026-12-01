@@ -23,7 +23,7 @@
     {
       "name": "camel.component.bean-validator.constraint-validator-factory",
       "type": "jakarta.validation.ConstraintValidatorFactory",
-      "description": "To use a custom ConstraintValidatorFactory. The option is a jakarta.validation.ConstraintValidatorFactory type.",
+      "description": "The ConstraintValidatorFactory that creates the ConstraintValidator instances of the constraints, for example to inject dependencies into custom validators. When not set, the one of META-INF\/validation.xml or the default of Hibernate Validator is used, which calls the no-argument constructor. Not used when a validatorFactory is set. The option is a jakarta.validation.ConstraintValidatorFactory type.",
       "sourceType": "org.apache.camel.component.bean.validator.springboot.BeanValidatorComponentConfiguration"
     },
     {
@@ -40,7 +40,7 @@
     {
       "name": "camel.component.bean-validator.ignore-xml-configuration",
       "type": "java.lang.Boolean",
-      "description": "Whether to ignore data from the META-INF\/validation.xml file.",
+      "description": "Whether to ignore the META-INF\/validation.xml file when the ValidatorFactory is built, so the provider, MessageInterpolator, TraversableResolver, ConstraintValidatorFactory, constraint mapping files and properties it configures are not used. Not used when a validatorFactory is set.",
       "sourceType": "org.apache.camel.component.bean.validator.springboot.BeanValidatorComponentConfiguration",
       "defaultValue": false
     },
@@ -54,25 +54,25 @@
     {
       "name": "camel.component.bean-validator.message-interpolator",
       "type": "jakarta.validation.MessageInterpolator",
-      "description": "To use a custom MessageInterpolator. The option is a jakarta.validation.MessageInterpolator type.",
+      "description": "The MessageInterpolator that turns the message templates of the violated constraints, such as {jakarta.validation.constraints.NotNull.message}, into the messages of the BeanValidationException. When not set, the one of META-INF\/validation.xml or the ResourceBundleMessageInterpolator of Hibernate Validator is used. Not used when a validatorFactory is set. The option is a jakarta.validation.MessageInterpolator type.",
       "sourceType": "org.apache.camel.component.bean.validator.springboot.BeanValidatorComponentConfiguration"
     },
     {
       "name": "camel.component.bean-validator.traversable-resolver",
       "type": "jakarta.validation.TraversableResolver",
-      "description": "To use a custom TraversableResolver. The option is a jakarta.validation.TraversableResolver type.",
+      "description": "The TraversableResolver that decides whether the validation may reach a property, and whether it may cascade into it. When not set, the one of META-INF\/validation.xml or the default of Hibernate Validator is used: it reaches every property, but skips the properties that Jakarta Persistence has not loaded yet when Jakarta Persistence is on the classpath. Not used when a validatorFactory is set. The option is a jakarta.validation.TraversableResolver type.",
       "sourceType": "org.apache.camel.component.bean.validator.springboot.BeanValidatorComponentConfiguration"
     },
     {
       "name": "camel.component.bean-validator.validation-provider-resolver",
       "type": "jakarta.validation.ValidationProviderResolver",
-      "description": "To use a custom ValidationProviderResolver. The option is a jakarta.validation.ValidationProviderResolver type.",
+      "description": "The ValidationProviderResolver that returns the Jakarta Bean Validation providers. The first provider (or the default-provider of META-INF\/validation.xml) builds the ValidatorFactory. When not set, the single ValidationProviderResolverFactory in the registry creates it, if there is one; otherwise the default resolver finds the providers with the Java ServiceLoader. Not used when a validatorFactory is set. The option is a jakarta.validation.ValidationProviderResolver type.",
       "sourceType": "org.apache.camel.component.bean.validator.springboot.BeanValidatorComponentConfiguration"
     },
     {
       "name": "camel.component.bean-validator.validator-factory",
       "type": "jakarta.validation.ValidatorFactory",
-      "description": "To use a custom ValidatorFactory. The option is a jakarta.validation.ValidatorFactory type.",
+      "description": "The ValidatorFactory that gives the Validator of all endpoints; a single ValidatorFactory in the registry is used automatically. When set, the ignoreXmlConfiguration, validationProviderResolver, messageInterpolator, traversableResolver and constraintValidatorFactory options of the component and of its endpoints are not used. When not set, each endpoint builds its own ValidatorFactory from these options. The option is a jakarta.validation.ValidatorFactory type.",
       "sourceType": "org.apache.camel.component.bean.validator.springboot.BeanValidatorComponentConfiguration"
     }
   ],

@@ -41,7 +41,7 @@
     {
       "name": "camel.component.validator.resource-resolver-factory",
       "type": "org.apache.camel.component.validator.ValidatorResourceResolverFactory",
-      "description": "To use a custom LSResourceResolver which depends on a dynamic endpoint resource URI. The option is a org.apache.camel.component.validator.ValidatorResourceResolverFactory type.",
+      "description": "The factory that creates the LSResourceResolver of each endpoint that has no resourceResolverFactory of its own. The resolver loads the schemas that the schema of the endpoint imports or includes. When not set, DefaultValidatorResourceResolverFactory is used, which resolves them relative to the location of the schema of the endpoint. The option is a org.apache.camel.component.validator.ValidatorResourceResolverFactory type.",
       "sourceType": "org.apache.camel.component.validator.springboot.ValidatorComponentConfiguration"
     }
   ],

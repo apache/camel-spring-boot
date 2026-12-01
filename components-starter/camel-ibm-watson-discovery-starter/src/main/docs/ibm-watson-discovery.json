@@ -16,7 +16,7 @@
     {
       "name": "camel.component.ibm-watson-discovery.api-key",
       "type": "java.lang.String",
-      "description": "The IBM Cloud API key for authentication",
+      "description": "The IBM Cloud API key to authenticate with. The IamAuthenticator of the IBM Cloud SDK exchanges it for an IAM access token. Starting the endpoint fails without it.",
       "sourceType": "org.apache.camel.component.ibm.watson.discovery.springboot.WatsonDiscoveryComponentConfiguration"
     },
     {
@@ -29,13 +29,13 @@
     {
       "name": "camel.component.ibm-watson-discovery.collection-id",
       "type": "java.lang.String",
-      "description": "The collection ID for operations that require it",
+      "description": "The ID of the collection to act on, used when the CamelIBMWatsonDiscoveryCollectionId header is not set. deleteCollection, addDocument, updateDocument and deleteDocument fail without one. query searches only this collection, or all the collections of the project when none is set. listCollections and createCollection do not use it.",
       "sourceType": "org.apache.camel.component.ibm.watson.discovery.springboot.WatsonDiscoveryComponentConfiguration"
     },
     {
       "name": "camel.component.ibm-watson-discovery.configuration",
       "type": "org.apache.camel.component.ibm.watson.discovery.WatsonDiscoveryConfiguration",
-      "description": "The component configuration. The option is a org.apache.camel.component.ibm.watson.discovery.WatsonDiscoveryConfiguration type.",
+      "description": "The configuration that the endpoints of this component start from. Each endpoint gets a copy of it, and the options of the endpoint replace its values. The option is a org.apache.camel.component.ibm.watson.discovery.WatsonDiscoveryConfiguration type.",
       "sourceType": "org.apache.camel.component.ibm.watson.discovery.springboot.WatsonDiscoveryComponentConfiguration"
     },
     {
@@ -59,25 +59,25 @@
     {
       "name": "camel.component.ibm-watson-discovery.operation",
       "type": "org.apache.camel.component.ibm.watson.discovery.WatsonDiscoveryOperations",
-      "description": "The operation to perform",
+      "description": "The operation to perform. query runs a natural language query on the project, listCollections lists the collections of the project, createCollection creates the collection named by the CamelIBMWatsonDiscoveryCollectionName header, and deleteCollection deletes a collection. addDocument uploads the message body as a new document of a collection, updateDocument replaces the document of the CamelIBMWatsonDiscoveryDocumentId header (or adds one with that ID), and deleteDocument deletes that document. The CamelIBMWatsonDiscoveryOperation header overrides it, and processing a message fails when neither is set.",
       "sourceType": "org.apache.camel.component.ibm.watson.discovery.springboot.WatsonDiscoveryComponentConfiguration"
     },
     {
       "name": "camel.component.ibm-watson-discovery.project-id",
       "type": "java.lang.String",
-      "description": "The Watson Discovery project ID",
+      "description": "The ID of the IBM Watson Discovery project that every operation acts on, as shown on the Integrate and deploy page of the project. Starting the endpoint fails without it.",
       "sourceType": "org.apache.camel.component.ibm.watson.discovery.springboot.WatsonDiscoveryComponentConfiguration"
     },
     {
       "name": "camel.component.ibm-watson-discovery.service-url",
       "type": "java.lang.String",
-      "description": "The service endpoint URL. If not specified, the default URL will be used.",
+      "description": "The URL of the IBM Watson Discovery service instance, as shown in its service credentials, such as https:\/\/api.us-south.discovery.watson.cloud.ibm.com\/instances\/{instance-id}. When not set, the IBM Watson SDK takes it from its external configuration (such as the DISCOVERY_URL environment variable), or else uses https:\/\/api.us-south.discovery.watson.cloud.ibm.com.",
       "sourceType": "org.apache.camel.component.ibm.watson.discovery.springboot.WatsonDiscoveryComponentConfiguration"
     },
     {
       "name": "camel.component.ibm-watson-discovery.version",
       "type": "java.lang.String",
-      "description": "The API version date (format: YYYY-MM-DD)",
+      "description": "The version of the IBM Watson Discovery v2 API to use: a release date in YYYY-MM-DD format, sent as the version query parameter of every request.",
       "sourceType": "org.apache.camel.component.ibm.watson.discovery.springboot.WatsonDiscoveryComponentConfiguration",
       "defaultValue": "2023-03-31"
     }

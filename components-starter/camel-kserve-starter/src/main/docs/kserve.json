@@ -23,13 +23,13 @@
     {
       "name": "camel.component.kserve.configuration",
       "type": "org.apache.camel.component.kserve.KServeConfiguration",
-      "description": "The configuration. The option is a org.apache.camel.component.kserve.KServeConfiguration type.",
+      "description": "The shared configuration of the endpoints: the target, credentials, model name and model version. Each endpoint gets a copy of it. The option is a org.apache.camel.component.kserve.KServeConfiguration type.",
       "sourceType": "org.apache.camel.component.kserve.springboot.KServeComponentConfiguration"
     },
     {
       "name": "camel.component.kserve.credentials",
       "type": "io.grpc.ChannelCredentials",
-      "description": "The credentials of the client. The option is a io.grpc.ChannelCredentials type.",
+      "description": "The gRPC ChannelCredentials of the channel to the model server, such as a TlsChannelCredentials for TLS or a CompositeChannelCredentials that adds CallCredentials with a token. When not set, the channel uses InsecureChannelCredentials: plaintext, without TLS. The option is a io.grpc.ChannelCredentials type.",
       "sourceType": "org.apache.camel.component.kserve.springboot.KServeComponentConfiguration"
     },
     {
@@ -67,19 +67,19 @@
     {
       "name": "camel.component.kserve.model-name",
       "type": "java.lang.String",
-      "description": "The name of the model used for inference.",
+      "description": "The name of the model that the infer, model\/ready and model\/metadata apis call. The CamelKServeModelName header overrides it, and a model name set in the protobuf request of the body overrides both. The server apis do not use it",
       "sourceType": "org.apache.camel.component.kserve.springboot.KServeComponentConfiguration"
     },
     {
       "name": "camel.component.kserve.model-version",
       "type": "java.lang.String",
-      "description": "The version of the model used for inference.",
+      "description": "The version of the model that the infer, model\/ready and model\/metadata apis call. When no version is given, the server chooses one by its own version policy. The CamelKServeModelVersion header overrides it, and a model version set in the protobuf request of the body overrides both",
       "sourceType": "org.apache.camel.component.kserve.springboot.KServeComponentConfiguration"
     },
     {
       "name": "camel.component.kserve.target",
       "type": "java.lang.String",
-      "description": "The target URI of the client. See: https:\/\/grpc.github.io\/grpc-java\/javadoc\/io\/grpc\/Grpc.html#newChannelBuilder%28java.lang.String,io.grpc.ChannelCredentials%29",
+      "description": "The gRPC target of the model server that the channel connects to: host:port, which gRPC resolves with DNS, or a gRPC name resolver URI such as dns:\/\/\/host:port",
       "sourceType": "org.apache.camel.component.kserve.springboot.KServeComponentConfiguration",
       "defaultValue": "localhost:8001"
     }

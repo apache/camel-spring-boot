@@ -40,7 +40,9 @@ public class Lambda2ComponentConfiguration
      */
     private Boolean enabled;
     /**
-     * Component configuration. The option is a
+     * The configuration that the endpoints of this component start from. Each
+     * endpoint gets a copy of it, and the options of the endpoint replace its
+     * values. The option is a
      * org.apache.camel.component.aws2.lambda.Lambda2Configuration type.
      */
     private Lambda2Configuration configuration;
@@ -72,29 +74,37 @@ public class Lambda2ComponentConfiguration
      */
     private String logType = "None";
     /**
-     * The operation to perform. See the list of available operations in the
-     * component documentation.
+     * The operation that the producer performs. The CamelAwsLambdaOperation
+     * header replaces this option.
      */
     private Lambda2Operations operation = Lambda2Operations.invokeFunction;
     /**
-     * Set the need for overriding the endpoint. This option needs to be used in
-     * combination with the uriEndpointOverride option
+     * Whether the Lambda client sends the requests to the URI of the
+     * uriEndpointOverride option instead of the Lambda endpoint of the region.
+     * It has no effect when uriEndpointOverride is not set.
      */
     private Boolean overrideEndpoint = false;
     /**
-     * If we want to use a POJO request as body or not
+     * Whether the body is the request of the AWS SDK for the operation, such as
+     * an InvokeRequest for invokeFunction or a CreateFunctionRequest for
+     * createFunction. If true, the producer sends that request as it is,
+     * without the function of the endpoint, the invocationType and logType
+     * options or the headers, and a body of another type fails. If false, the
+     * producer builds the request from the endpoint, its options and the
+     * headers.
      */
     private Boolean pojoRequest = false;
     /**
-     * The region in which the Lambda client needs to work. When using this
-     * parameter, the configuration will expect the lowercase name of the region
-     * (for example, ap-east-1) You'll need to use the name
-     * Region.EU_WEST_1.id()
+     * The ID of the AWS region of the Lambda service, in lower case, for
+     * example eu-west-1 (the value of Region.EU_WEST_1.id()). If not set, the
+     * AWS SDK resolves the region itself, for example from the AWS_REGION
+     * environment variable.
      */
     private String region;
     /**
-     * Set the overriding uri endpoint. This option needs to be used in
-     * combination with overrideEndpoint option
+     * The URI that the Lambda client sends the requests to, for example
+     * http://localhost:4566 for a local emulator. It is used only when
+     * overrideEndpoint is true.
      */
     private String uriEndpointOverride;
     /**
@@ -107,7 +117,11 @@ public class Lambda2ComponentConfiguration
      */
     private Boolean autowiredEnabled = true;
     /**
-     * To use an existing configured AwsLambdaClient client. The option is a
+     * To use a custom software.amazon.awssdk.services.lambda.LambdaClient,
+     * which is autowired when the registry has a single one. When this option
+     * is set, the credentials, region, proxy, endpoint override and
+     * trustAllCertificates options are not used. The endpoint does not close a
+     * client that is set or autowired. The option is a
      * software.amazon.awssdk.services.lambda.LambdaClient type.
      */
     private LambdaClient awsLambdaClient;
@@ -124,53 +138,73 @@ public class Lambda2ComponentConfiguration
      */
     private Boolean healthCheckProducerEnabled = true;
     /**
-     * To define a proxy host when instantiating the Lambda client
+     * The host name of the proxy that the Lambda client uses. The client uses a
+     * proxy only when the proxyPort option is set too.
      */
     private String proxyHost;
     /**
-     * To define a proxy port when instantiating the Lambda client
+     * The port of the proxy that the Lambda client uses. The client uses a
+     * proxy only when the proxyHost option is set too.
      */
     private Integer proxyPort;
     /**
-     * To define a proxy protocol when instantiating the Lambda client
+     * The protocol of the proxy that the Lambda client uses. It is used only
+     * when the proxyHost and proxyPort options are both set.
      */
     private Protocol proxyProtocol = Protocol.HTTPS;
     /**
-     * Amazon AWS Access Key
+     * The access key ID of the AWS credentials, used together with the
+     * secretKey option. The endpoint requires it, unless awsLambdaClient is set
+     * or useDefaultCredentialsProvider or useProfileCredentialsProvider is
+     * true. It is also required when useSessionCredentials is true.
      */
     private String accessKey;
     /**
-     * If using a profile credentials provider, this parameter will set the
-     * profile name
+     * The name of the profile in the AWS shared credentials and config files,
+     * used when useProfileCredentialsProvider is true. If not set, the AWS SDK
+     * uses its default profile, which the AWS_PROFILE environment variable can
+     * change.
      */
     private String profileCredentialsName;
     /**
-     * Amazon AWS Secret Key
+     * The secret access key of the AWS credentials, used together with the
+     * accessKey option. The endpoint requires it, unless awsLambdaClient is set
+     * or useDefaultCredentialsProvider or useProfileCredentialsProvider is
+     * true. It is also required when useSessionCredentials is true.
      */
     private String secretKey;
     /**
-     * Amazon AWS Session Token used when the user needs to assume an IAM role
+     * The session token of temporary AWS credentials, for example of an assumed
+     * IAM role. It is used only when useSessionCredentials is true, together
+     * with the accessKey and secretKey options. All three are then required: if
+     * one of the three is missing, creating the client fails.
      */
     private String sessionToken;
     /**
-     * If we want to trust all certificates in case of overriding the endpoint
+     * Whether the Lambda client accepts any TLS certificate of the server
+     * without checking it. It applies whether or not the endpoint is
+     * overridden. Use it only for tests, for example with a local emulator.
      */
     private Boolean trustAllCertificates = false;
     /**
-     * Set whether the Lambda client should expect to load credentials through a
-     * default credentials provider or to expect static credentials to be passed
-     * in.
+     * Whether to load the credentials with the default credentials provider
+     * chain of the AWS SDK, which looks in system properties, environment
+     * variables, the shared credentials and config files, and the container or
+     * instance role. It takes precedence over the other credentials options.
      */
     private Boolean useDefaultCredentialsProvider = false;
     /**
-     * Set whether the Lambda client should expect to load credentials through a
-     * profile credentials provider.
+     * Whether to load the credentials from a profile of the AWS shared
+     * credentials and config files, the one of the profileCredentialsName
+     * option. It is not used when useDefaultCredentialsProvider is true, and it
+     * takes precedence over the session and static credentials.
      */
     private Boolean useProfileCredentialsProvider = false;
     /**
-     * Set whether the Lambda client should expect to use Session Credentials.
-     * This is useful in a situation in which the user needs to assume an IAM
-     * role for doing operations in Lambda.
+     * Whether to use temporary credentials made of the accessKey, secretKey and
+     * sessionToken options, for example those of an assumed IAM role. It is not
+     * used when useDefaultCredentialsProvider or useProfileCredentialsProvider
+     * is true.
      */
     private Boolean useSessionCredentials = false;
 
