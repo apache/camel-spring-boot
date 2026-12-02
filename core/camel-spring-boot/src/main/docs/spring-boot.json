@@ -1947,13 +1947,13 @@
     {
       "name": "camel.vault.hashicorp.auth-mount-path",
       "type": "java.lang.String",
-      "description": "The path the login method is mounted at in hashicorp vault (without auth\/), when it is not the default path of the login method: approle, kubernetes, jwt, cert, aws (for aws-iam), azure (for azure-msi) or gcp (for gcp-gce)",
+      "description": "The path the login method is mounted at in hashicorp vault (without auth\/), when it is not the default path of the login method: approle, kubernetes, jwt, cert, aws (for aws-iam), azure (for azure-msi) or gcp (for gcp-gce and gcp-iam)",
       "sourceType": "org.apache.camel.spring.boot.vault.HashicorpVaultConfigurationProperties"
     },
     {
       "name": "camel.vault.hashicorp.authentication",
       "type": "java.lang.String",
-      "description": "How to log in to hashicorp vault: token (a fixed token), approle (a role ID and a secret ID), kubernetes (the service account token of the pod), jwt (a JWT, such as a workload identity token), cert (the TLS client certificate of the keyStore), aws-iam (the AWS credentials of the application), azure-msi (the Azure managed identity) or gcp-gce (the service account of the Google Compute Engine instance). Camel renews the token before it expires, and logs in again when the token can no longer be renewed.",
+      "description": "How to log in to hashicorp vault: token (a fixed token), approle (a role ID and a secret ID), kubernetes (the service account token of the pod), jwt (a JWT, such as a workload identity token), cert (the TLS client certificate of the keyStore), aws-iam (the AWS credentials of the application), azure-msi (the Azure managed identity), gcp-gce (the service account of the Google Compute Engine instance) or gcp-iam (a JWT signed for a Google service account, with the Google credentials of the application). Camel renews the token before it expires, and logs in again when the token can no longer be renewed.",
       "sourceType": "org.apache.camel.spring.boot.vault.HashicorpVaultConfigurationProperties",
       "defaultValue": "token"
     },
@@ -1994,6 +1994,18 @@
       "description": "Determine if the Hashicorp Vault is deployed on Hashicorp Cloud or not",
       "sourceType": "org.apache.camel.spring.boot.vault.HashicorpVaultConfigurationProperties",
       "defaultValue": false
+    },
+    {
+      "name": "camel.vault.hashicorp.gcp-credentials-file",
+      "type": "java.lang.String",
+      "description": "The file with the Google credentials of the gcp-iam login: a service account key, or an external account configuration (workload identity federation). When not set, the credentials of the Google default chain (Application Default Credentials), such as the workload identity of GKE.",
+      "sourceType": "org.apache.camel.spring.boot.vault.HashicorpVaultConfigurationProperties"
+    },
+    {
+      "name": "camel.vault.hashicorp.gcp-service-account-id",
+      "type": "java.lang.String",
+      "description": "The service account to sign the JWT of the gcp-iam login as: its email address or its unique ID. It can be left out when the credentials are a service account key, which names its service account.",
+      "sourceType": "org.apache.camel.spring.boot.vault.HashicorpVaultConfigurationProperties"
     },
     {
       "name": "camel.vault.hashicorp.host",
@@ -2054,7 +2066,7 @@
     {
       "name": "camel.vault.hashicorp.role",
       "type": "java.lang.String",
-      "description": "The hashicorp vault role to log in as, for the kubernetes, jwt, cert, aws-iam, azure-msi and gcp-gce logins. The jwt login can leave it out when the login method has a default role, the aws-iam login to log in as the role named as the IAM principal, and the cert login to let Vault pick the certificate role that trusts the certificate.",
+      "description": "The hashicorp vault role to log in as, for the kubernetes, jwt, cert, aws-iam, azure-msi, gcp-gce and gcp-iam logins. The jwt login can leave it out when the login method has a default role, the aws-iam login to log in as the role named as the IAM principal, and the cert login to let Vault pick the certificate role that trusts the certificate.",
       "sourceType": "org.apache.camel.spring.boot.vault.HashicorpVaultConfigurationProperties"
     },
     {
