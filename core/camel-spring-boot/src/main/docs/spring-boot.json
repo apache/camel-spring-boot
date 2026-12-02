@@ -458,14 +458,14 @@
     {
       "name": "camel.main.auto-startup",
       "type": "java.lang.Boolean",
-      "description": "Sets whether the object should automatically start when Camel starts. Important: Currently only routes can be disabled, as CamelContext's are always started. Note: When setting auto startup false on CamelContext then that takes precedence and no routes are started. You would need to start CamelContext explicit using the org.apache.camel.CamelContext.start() method, to start the context, and then you would need to start the routes manually using CamelContext.getRouteController().startRoute(String). Default is true to always start up.",
+      "description": "Whether Camel starts the routes automatically when it starts. When false, no route is started (CamelContext itself is always started), and you start the routes yourself, for example with CamelContext.getRouteController().startRoute(String). The default is true.",
       "sourceType": "org.apache.camel.spring.boot.CamelConfigurationProperties$Main",
       "defaultValue": true
     },
     {
       "name": "camel.main.auto-startup-exclude-pattern",
       "type": "java.lang.String",
-      "description": "Used for exclusive filtering of routes to not automatically start with Camel starts. The pattern support matching by route id or endpoint urls. Multiple patterns can be specified separated by comma, as example, to exclude all the routes starting from kafka or jms use: kafka,jms.",
+      "description": "Comma-separated patterns of the routes that are not started automatically when Camel starts. A pattern matches the route id or the endpoint URI of the route input, by exact match, wildcard or regular expression; for example kafka*,jms* excludes the routes that consume from Kafka or JMS.",
       "sourceType": "org.apache.camel.spring.boot.CamelConfigurationProperties$Main"
     },
     {
@@ -478,7 +478,7 @@
     {
       "name": "camel.main.bean-introspection-extended-statistics",
       "type": "java.lang.Boolean",
-      "description": "Sets whether bean introspection uses extended statistics. The default is false.",
+      "description": "Whether to log, at INFO level when Camel stops, how many times bean introspection (Java reflection) was used; otherwise it is logged at DEBUG level. The default is false.",
       "sourceType": "org.apache.camel.spring.boot.CamelConfigurationProperties$Main",
       "defaultValue": false
     },
@@ -512,7 +512,7 @@
     {
       "name": "camel.main.cloud-properties-location",
       "type": "java.lang.String",
-      "description": "Sets the locations (comma separated values) where to find properties configuration as defined for cloud native environments such as Kubernetes. You should only scan text based mounted configuration.",
+      "description": "Comma-separated directories with configuration mounted from a cloud platform, such as Kubernetes ConfigMaps and Secrets. Camel walks each directory (including sub directories) and loads every .properties file, and every other file as one property named after the file, with the file content as the value. These properties take precedence over the application properties.",
       "sourceType": "org.apache.camel.spring.boot.CamelConfigurationProperties$Main"
     },
     {
@@ -524,7 +524,7 @@
     {
       "name": "camel.main.consumer-template-cache-size",
       "type": "java.lang.Integer",
-      "description": "Consumer template endpoints cache size.",
+      "description": "The maximum number of consumers (one per endpoint) that the ConsumerTemplate created by the runtime keeps in its cache.",
       "sourceType": "org.apache.camel.spring.boot.CamelConfigurationProperties$Main",
       "defaultValue": 1000
     },
@@ -551,7 +551,7 @@
     {
       "name": "camel.main.dump-routes",
       "type": "java.lang.String",
-      "description": "If dumping is enabled then Camel will during startup dump all loaded routes (incl rests and route templates) represented as XML, YAML, or Java DSL into the log. This is intended for trouble shooting or to assist during development. Sensitive information that may be configured in the route endpoints could potentially be included in the dump output and is therefore not recommended being used for production usage. This requires to have camel-xml-io\/camel-yaml-io\/camel-java-io on the classpath to be able to dump the routes as XML\/YAML\/Java. You can also use JSon which dumps the route structure in JSon. The JSon does not represent Camel DSL but it useful for tooling to understand the structure of the routes and how EIPs are nested together. You can also use png to save route diagrams as PNG image files either all combined in a single file (default camel-route-diagrams.png) or to a given folder, where routes are grouped by source file name(s) and saved as corresponding .png files. This requires to have camel-diagram on the classpath to be able to render PNG diagrams.",
+      "description": "The format to dump all loaded routes (including rests and route templates) in during startup: xml, yaml or java (Camel DSL, which needs camel-xml-io, camel-yaml-io or camel-java-io on the classpath), json (the structure of the routes for tooling, not Camel DSL), or png (route diagram images, saved to camel-route-diagrams.png or to the dumpRoutesOutput folder, which needs camel-diagram on the classpath). The dump may include sensitive values configured in the endpoints, so it is meant for development and troubleshooting, not for production.",
       "sourceType": "org.apache.camel.spring.boot.CamelConfigurationProperties$Main"
     },
     {
@@ -578,7 +578,7 @@
     {
       "name": "camel.main.dump-routes-output",
       "type": "java.lang.String",
-      "description": "Whether to save route dumps to an output file. If the output is a filename, then all content is saved to this file. If the output is a directory name, then one or more files are saved to the directory, where the names are based on the original source file names, or auto generated names.",
+      "description": "The file or directory to save the route dumps to. A file gets all the content; a directory gets one or more files, named after the source files of the routes, or auto generated names.",
       "sourceType": "org.apache.camel.spring.boot.CamelConfigurationProperties$Main"
     },
     {
@@ -598,7 +598,7 @@
     {
       "name": "camel.main.duration",
       "type": "java.lang.String",
-      "description": "To specify for how long time in seconds to keep running the JVM before automatic terminating the JVM. You can use this to run Camel for a short while.",
+      "description": "How long, in seconds, to run before Camel stops: the JVM shuts down, or only the routes stop when durationMaxAction is stop. Use -1 to stop right after startup. The default 0 runs until Camel is stopped.",
       "sourceType": "org.apache.camel.spring.boot.CamelConfigurationProperties$Main"
     },
     {
@@ -611,21 +611,21 @@
     {
       "name": "camel.main.duration-max-idle-seconds",
       "type": "java.lang.Integer",
-      "description": "To specify for how long time in seconds Camel can be idle before automatic terminating the JVM. You can use this to run Camel for a short while.",
+      "description": "How long, in seconds, Camel can be idle (no message created or completed, and no inflight message) before it stops: the JVM shuts down, or only the routes stop when durationMaxAction is stop. The default 0 turns this off.",
       "sourceType": "org.apache.camel.spring.boot.CamelConfigurationProperties$Main",
       "defaultValue": 0
     },
     {
       "name": "camel.main.duration-max-messages",
       "type": "java.lang.Integer",
-      "description": "To specify how many messages to process by Camel before automatic terminating the JVM. You can use this to run Camel for a short while.",
+      "description": "How many messages (completed or failed exchanges) to process before Camel stops: the JVM shuts down, or only the routes stop when durationMaxAction is stop. The default 0 turns this off.",
       "sourceType": "org.apache.camel.spring.boot.CamelConfigurationProperties$Main",
       "defaultValue": 0
     },
     {
       "name": "camel.main.duration-max-seconds",
       "type": "java.lang.Integer",
-      "description": "To specify for how long time in seconds to keep running the JVM before automatic terminating the JVM. You can use this to run Camel for a short while.",
+      "description": "How long, in seconds, to run before Camel stops: the JVM shuts down, or only the routes stop when durationMaxAction is stop. Use -1 to stop right after startup. The default 0 runs until Camel is stopped.",
       "sourceType": "org.apache.camel.spring.boot.CamelConfigurationProperties$Main",
       "defaultValue": 0
     },
@@ -653,7 +653,7 @@
     {
       "name": "camel.main.file-configurations",
       "type": "java.lang.String",
-      "description": "Directory to load additional properties files that contains configurations that takes precedence (except for camel.main.xxx configurations). This can be used to refer to files that may have secret configuration that has been mounted on the file system for containers. You can specify a pattern to load from file-system (not classpath) and a name pattern such as \/var\/app\/secret\/*.properties, multiple directories can be separated by comma.",
+      "description": "Comma-separated locations of additional properties files to load from the file system (not the classpath), each a directory with a file name pattern such as \/var\/app\/secret\/*.properties. Their properties take precedence over the application properties, except the camel.main options, which are already applied. Use it for configuration mounted in containers, such as secrets.",
       "sourceType": "org.apache.camel.spring.boot.CamelConfigurationProperties$Main"
     },
     {
@@ -693,32 +693,32 @@
     {
       "name": "camel.main.java-routes-exclude-pattern",
       "type": "java.lang.String",
-      "description": "Used for exclusive filtering RouteBuilder classes which are collected from the registry or via classpath scanning. The exclusive filtering takes precedence over inclusive filtering. The pattern is using Ant-path style pattern. Multiple patterns can be specified separated by comma. For example to exclude all classes starting with Bar use: &#42;&#42;\/Bar&#42; To exclude all routes form a specific package use: com\/mycompany\/bar\/&#42; To exclude all routes form a specific package and its sub-packages use double wildcards: com\/mycompany\/bar\/&#42;&#42; And to exclude all routes from two specific packages use: com\/mycompany\/bar\/&#42;,com\/mycompany\/stuff\/&#42;",
+      "description": "Used for exclusive filtering RouteBuilder classes which are collected from the registry or via classpath scanning. The exclusive filtering takes precedence over inclusive filtering. The pattern is using Ant-path style pattern. Multiple patterns can be specified separated by comma. For example to exclude all classes starting with Bar use: &#42;&#42;\/Bar&#42; To exclude all routes from a specific package use: com\/mycompany\/bar\/&#42; To exclude all routes from a specific package and its sub-packages use double wildcards: com\/mycompany\/bar\/&#42;&#42; And to exclude all routes from two specific packages use: com\/mycompany\/bar\/&#42;,com\/mycompany\/stuff\/&#42;",
       "sourceType": "org.apache.camel.spring.boot.CamelConfigurationProperties$Main"
     },
     {
       "name": "camel.main.java-routes-include-pattern",
       "type": "java.lang.String",
-      "description": "Used for inclusive filtering RouteBuilder classes which are collected from the registry or via classpath scanning. The exclusive filtering takes precedence over inclusive filtering. The pattern is using Ant-path style pattern. Multiple patterns can be specified separated by comma. Multiple patterns can be specified separated by comma. For example to include all classes starting with Foo use: &#42;&#42;\/Foo* To include all routes form a specific package use: com\/mycompany\/foo\/&#42; To include all routes form a specific package and its sub-packages use double wildcards: com\/mycompany\/foo\/&#42;&#42; And to include all routes from two specific packages use: com\/mycompany\/foo\/&#42;,com\/mycompany\/stuff\/&#42;",
+      "description": "Used for inclusive filtering RouteBuilder classes which are collected from the registry or via classpath scanning. The exclusive filtering takes precedence over inclusive filtering. The pattern is using Ant-path style pattern. Multiple patterns can be specified separated by comma. For example to include all classes starting with Foo use: &#42;&#42;\/Foo* To include all routes from a specific package use: com\/mycompany\/foo\/&#42; To include all routes from a specific package and its sub-packages use double wildcards: com\/mycompany\/foo\/&#42;&#42; And to include all routes from two specific packages use: com\/mycompany\/foo\/&#42;,com\/mycompany\/stuff\/&#42;",
       "sourceType": "org.apache.camel.spring.boot.CamelConfigurationProperties$Main"
     },
     {
       "name": "camel.main.jmx-enabled",
       "type": "java.lang.Boolean",
-      "description": "Enable JMX in your Camel application.",
+      "description": "Whether JMX management is enabled (requires camel-management on the classpath).",
       "sourceType": "org.apache.camel.spring.boot.CamelConfigurationProperties$Main",
       "defaultValue": true
     },
     {
       "name": "camel.main.jmx-management-m-beans-level",
       "type": "org.apache.camel.ManagementMBeansLevel",
-      "description": "Sets the mbeans registration level. The default value is Default.",
+      "description": "Which Camel objects are registered as JMX MBeans: ContextOnly (only the CamelContext), RoutesOnly (the CamelContext and the routes) or Default (the CamelContext, the routes and the processors).",
       "sourceType": "org.apache.camel.spring.boot.CamelConfigurationProperties$Main"
     },
     {
       "name": "camel.main.jmx-management-name-pattern",
       "type": "java.lang.String",
-      "description": "The naming pattern for creating the CamelContext JMX management name. The default pattern is #name#",
+      "description": "The pattern for the name of the CamelContext in its JMX object names. Tokens: #name# and #camelId# (the CamelContext name) and #counter# (an incrementing counter). The default is #name#.",
       "sourceType": "org.apache.camel.spring.boot.CamelConfigurationProperties$Main",
       "defaultValue": "#name#"
     },
@@ -739,7 +739,7 @@
     {
       "name": "camel.main.jmx-management-statistics-level",
       "type": "org.apache.camel.ManagementStatisticsLevel",
-      "description": "Sets the JMX statistics level, the level can be set to Extended to gather additional information The default value is Default.",
+      "description": "The level of the JMX performance statistics: Extended (additional statistics), Default (the CamelContext, routes and processors), RoutesOnly (only the CamelContext and routes) or Off.",
       "sourceType": "org.apache.camel.spring.boot.CamelConfigurationProperties$Main"
     },
     {
@@ -752,7 +752,7 @@
     {
       "name": "camel.main.load-health-checks",
       "type": "java.lang.Boolean",
-      "description": "Whether to load custom health checks by scanning classpath.",
+      "description": "Whether to load custom health checks by scanning the classpath for META-INF\/services\/org\/apache\/camel\/health-check\/*-check files.",
       "sourceType": "org.apache.camel.spring.boot.CamelConfigurationProperties$Main",
       "defaultValue": false
     },
@@ -773,7 +773,7 @@
     {
       "name": "camel.main.log-debug-max-chars",
       "type": "java.lang.Integer",
-      "description": "Is used to limit the maximum length of the logging Camel message bodies. If the message body is longer than the limit, the log message is clipped. Use -1 to have unlimited length. Use for example 1000 to log at most 1000 characters.",
+      "description": "The maximum number of characters of the message body to include when Camel logs a message, such as in the log component and the error handler; a longer body is clipped. Use -1 to not log the body at all. When not set, the default limit of each logger applies.",
       "sourceType": "org.apache.camel.spring.boot.CamelConfigurationProperties$Main",
       "defaultValue": 0
     },
@@ -793,7 +793,7 @@
     {
       "name": "camel.main.log-mask",
       "type": "java.lang.Boolean",
-      "description": "Sets whether log mask is enabled or not. Default is false.",
+      "description": "Whether to mask sensitive values, such as passwords, in what the Log EIP and the log component log. A route or a log endpoint can override it. The default is false.",
       "sourceType": "org.apache.camel.spring.boot.CamelConfigurationProperties$Main",
       "defaultValue": false
     },
@@ -818,13 +818,6 @@
       "defaultValue": false
     },
     {
-      "name": "camel.main.modeline",
-      "type": "java.lang.Boolean",
-      "description": "Whether to support JBang style \/\/DEPS to specify additional dependencies when running Camel CLI",
-      "sourceType": "org.apache.camel.spring.boot.CamelConfigurationProperties$Main",
-      "defaultValue": false
-    },
-    {
       "name": "camel.main.name",
       "type": "java.lang.String",
       "description": "Sets the name of the CamelContext.",
@@ -833,26 +826,26 @@
     {
       "name": "camel.main.producer-template-cache-size",
       "type": "java.lang.Integer",
-      "description": "Producer template endpoints cache size.",
+      "description": "The maximum number of producers (one per endpoint) that the ProducerTemplate created by the runtime keeps in its cache.",
       "sourceType": "org.apache.camel.spring.boot.CamelConfigurationProperties$Main",
       "defaultValue": 1000
     },
     {
       "name": "camel.main.profile",
       "type": "java.lang.String",
-      "description": "Camel profile to use when running. The dev profile is for development, which enables a set of additional developer focus functionality, tracing, debugging, and gathering additional runtime statistics that are useful during development. However, those additional features has a slight overhead cost, and are not enabled for production profile. The default profile is prod.",
+      "description": "The Camel profile to run with: dev, test or prod. The dev profile turns on developer features by default, such as the developer console, tracing on standby, message history and extra runtime statistics, which add a little overhead. In Camel Main the prod profile sets the security policy (camel.security.policy) to fail, and Camel Main also loads classpath:application-{profile}.properties when it exists. When not set, no profile is active.",
       "sourceType": "org.apache.camel.spring.boot.CamelConfigurationProperties$Main"
     },
     {
       "name": "camel.main.route-filter-exclude-pattern",
       "type": "java.lang.String",
-      "description": "Used for filtering routes routes matching the given pattern, which follows the following rules: - Match by route id - Match by route input endpoint uri The matching is using exact match, by wildcard and regular expression as documented by {@link PatternHelper#matchPattern(String, String)}. For example to only include routes which starts with foo in their route id's, use: include=foo&#42; And to exclude routes which starts from JMS endpoints, use: exclude=jms:&#42; Multiple patterns can be separated by comma, for example to exclude both foo and bar routes, use: exclude=foo&#42;,bar&#42; Exclude takes precedence over include.",
+      "description": "Comma-separated patterns of the routes to exclude; a matching route is not added, for example jms:* excludes the routes that consume from JMS. A pattern matches the route id or the endpoint URI of the route input, by exact match, wildcard or regular expression. It takes precedence over routeFilterIncludePattern.",
       "sourceType": "org.apache.camel.spring.boot.CamelConfigurationProperties$Main"
     },
     {
       "name": "camel.main.route-filter-include-pattern",
       "type": "java.lang.String",
-      "description": "Used for filtering routes matching the given pattern, which follows the following rules: - Match by route id - Match by route input endpoint uri The matching is using exact match, by wildcard and regular expression as documented by {@link PatternHelper#matchPattern(String, String)}. For example to only include routes which starts with foo in their route id's, use: include=foo&#42; And to exclude routes which starts from JMS endpoints, use: exclude=jms:&#42; Multiple patterns can be separated by comma, for example to exclude both foo and bar routes, use: exclude=foo&#42;,bar&#42; Exclude takes precedence over include.",
+      "description": "Comma-separated patterns of the routes to include; a route that matches none of them is not added. A pattern matches the route id or the endpoint URI of the route input, by exact match, wildcard or regular expression; for example foo* includes the routes whose id starts with foo. routeFilterExcludePattern takes precedence.",
       "sourceType": "org.apache.camel.spring.boot.CamelConfigurationProperties$Main"
     },
     {
@@ -913,7 +906,7 @@
     {
       "name": "camel.main.routes-reload-pattern",
       "type": "java.lang.String",
-      "description": "Used for inclusive filtering of routes from directories. Typically used for specifying to accept routes in XML or YAML files, such as <code>*.yaml,*.xml<\/code>. Multiple patterns can be specified separated by comma.",
+      "description": "to watch every file except the files under the inbox folder.",
       "sourceType": "org.apache.camel.spring.boot.CamelConfigurationProperties$Main"
     },
     {
@@ -940,14 +933,14 @@
     {
       "name": "camel.main.shutdown-log-inflight-exchanges-on-timeout",
       "type": "java.lang.Boolean",
-      "description": "Sets whether to log information about the inflight Exchanges which are still running during a shutdown which didn't complete without the given timeout. This requires to enable the option inflightRepositoryBrowseEnabled.",
+      "description": "Whether to log, at INFO level, the inflight exchanges that are still running when a graceful shutdown times out (otherwise they are only logged at DEBUG level). This requires inflightRepositoryBrowseEnabled to be enabled.",
       "sourceType": "org.apache.camel.spring.boot.CamelConfigurationProperties$Main",
       "defaultValue": true
     },
     {
       "name": "camel.main.shutdown-now-on-timeout",
       "type": "java.lang.Boolean",
-      "description": "Sets whether to force shutdown of all consumers when a timeout occurred and thus not all consumers was shutdown within that period. You should have good reasons to set this option to false as it means that the routes keep running and is halted abruptly when CamelContext has been shutdown.",
+      "description": "Whether to force the shutdown of the routes whose consumers did not stop within shutdownTimeout. When false, those routes are left running, and are halted abruptly when CamelContext has been shut down.",
       "sourceType": "org.apache.camel.spring.boot.CamelConfigurationProperties$Main",
       "defaultValue": true
     },
@@ -1001,7 +994,7 @@
     {
       "name": "camel.main.startup-recorder-max-depth",
       "type": "java.lang.Integer",
-      "description": "To filter our sub steps at a maximum depth. Use -1 for no maximum. Use 0 for no sub steps. Use 1 for max 1 sub step, and so forth. The default is -1.",
+      "description": "To filter out sub steps at a maximum depth. Use -1 for no maximum. Use 0 for no sub steps. Use 1 for max 1 sub step, and so forth. The default is -1.",
       "sourceType": "org.apache.camel.spring.boot.CamelConfigurationProperties$Main",
       "defaultValue": -1
     },
@@ -1035,7 +1028,7 @@
     {
       "name": "camel.main.stream-caching-allow-classes",
       "type": "java.lang.String",
-      "description": "To filter stream caching of a given set of allowed\/denied classes. By default, all classes that are {@link java.io.InputStream} is allowed. Multiple class names can be separated by comma.",
+      "description": "Comma-separated class names of the message body types that may be stream cached (a subclass matches too); bodies of other types are not cached. When neither this nor streamCachingDenyClasses is set, every type that Camel can convert to a stream cache is cached.",
       "sourceType": "org.apache.camel.spring.boot.CamelConfigurationProperties$Main"
     },
     {
@@ -1048,14 +1041,14 @@
     {
       "name": "camel.main.stream-caching-buffer-size",
       "type": "java.lang.Integer",
-      "description": "Sets the stream caching buffer size to use when allocating in-memory buffers used for in-memory stream caches. The default size is 4096.",
+      "description": "The size in bytes of the buffers allocated for in-memory stream caches. The default is 16384.",
       "sourceType": "org.apache.camel.spring.boot.CamelConfigurationProperties$Main",
       "defaultValue": 0
     },
     {
       "name": "camel.main.stream-caching-deny-classes",
       "type": "java.lang.String",
-      "description": "To filter stream caching of a given set of allowed\/denied classes. By default, all classes that are {@link java.io.InputStream} is allowed. Multiple class names can be separated by comma.",
+      "description": "Comma-separated class names of the message body types that are not stream cached (a subclass matches too). It takes precedence over streamCachingAllowClasses.",
       "sourceType": "org.apache.camel.spring.boot.CamelConfigurationProperties$Main"
     },
     {
@@ -1107,7 +1100,7 @@
     {
       "name": "camel.main.stream-caching-spool-used-heap-memory-limit",
       "type": "java.lang.String",
-      "description": "Sets what the upper bounds should be when streamCachingSpoolUsedHeapMemoryThreshold is in use.",
+      "description": "Which heap size the streamCachingSpoolUsedHeapMemoryThreshold percentage is taken of: Max (the maximum heap size, the default) or Committed (the heap memory the JVM has committed).",
       "sourceType": "org.apache.camel.spring.boot.CamelConfigurationProperties$Main"
     },
     {
@@ -1173,7 +1166,7 @@
     {
       "name": "camel.main.use-breadcrumb",
       "type": "java.lang.Boolean",
-      "description": "Set whether breadcrumb is enabled. The default value is false.",
+      "description": "Whether to set the breadcrumbId header on each incoming message that does not have one, to the exchange id, so the message can be tracked across routes and systems. The default is false.",
       "sourceType": "org.apache.camel.spring.boot.CamelConfigurationProperties$Main",
       "defaultValue": false
     },
@@ -1187,7 +1180,7 @@
     {
       "name": "camel.main.uuid-generator",
       "type": "java.lang.String",
-      "description": "UUID generator to use. default (32 bytes), short (16 bytes), classic (32 bytes or longer), simple (long incrementing counter), off (turned off for exchanges - only intended for performance profiling)",
+      "description": "The UUID generator Camel uses for the ids of exchanges, messages and other objects: default (32 characters), short (16 characters), classic (32 characters or longer, as in Camel 2.x), simple (an incrementing counter, unique only within the CamelContext), or off (no ids for exchanges, only for performance profiling).",
       "sourceType": "org.apache.camel.spring.boot.CamelConfigurationProperties$Main",
       "defaultValue": "default"
     },
@@ -2305,6 +2298,15 @@
       "type": "java.lang.String",
       "description": "Sets the pattern used for determine which custom MDC keys to propagate during message routing when the routing engine continues routing asynchronously for the given message. Setting this pattern to * will propagate all custom keys. Or setting the pattern to foo*,bar* will propagate any keys starting with either foo or bar. Notice that a set of standard Camel MDC keys are always propagated which starts with camel. as key name. The match rules are applied in this order (case insensitive): 1. exact match, returns true 2. wildcard match (pattern ends with a * and the name starts with the pattern), returns true 3. regular expression match, returns true 4. otherwise returns false Deprecated, use camel-mdc component instead",
       "sourceType": "org.apache.camel.spring.boot.CamelConfigurationProperties$Main",
+      "deprecated": true,
+      "deprecation": {}
+    },
+    {
+      "name": "camel.main.modeline",
+      "type": "java.lang.Boolean",
+      "description": "Whether to support JBang style \/\/DEPS to specify additional dependencies when running Camel CLI @deprecated \/\/DEPS lines in route files are deprecated, and will be removed in a future release. Declare the dependencies in application.properties (camel.jbang.dependencies) or with camel run --dep instead.",
+      "sourceType": "org.apache.camel.spring.boot.CamelConfigurationProperties$Main",
+      "defaultValue": false,
       "deprecated": true,
       "deprecation": {}
     },
