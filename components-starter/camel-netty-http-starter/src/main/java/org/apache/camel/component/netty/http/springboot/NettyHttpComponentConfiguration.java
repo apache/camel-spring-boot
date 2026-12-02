@@ -431,7 +431,9 @@ public class NettyHttpComponentConfiguration
      */
     private String enabledProtocols = "TLSv1.2,TLSv1.3";
     /**
-     * To enable/disable hostname verification on SSLEngine
+     * To enable hostname verification on the client SSLEngine. It is also
+     * enabled by the endpointIdentificationAlgorithm of the client parameters
+     * of the sslContextParameters.
      */
     private Boolean hostnameVerification = false;
     /**
