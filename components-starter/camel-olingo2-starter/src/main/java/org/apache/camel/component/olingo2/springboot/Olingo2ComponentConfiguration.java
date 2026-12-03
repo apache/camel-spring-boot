@@ -51,7 +51,7 @@ public class Olingo2ComponentConfiguration
     /**
      * The timeout in milliseconds to establish an HTTP connection. 0 means no
      * timeout, and a negative value uses the system default. Not used when
-     * httpAsyncClientBuilder is set.
+     * httpAsyncClientBuilder or httpClientBuilder is set.
      */
     private Integer connectTimeout = 30000;
     /**
@@ -93,8 +93,8 @@ public class Olingo2ComponentConfiguration
     private Map<String, String> httpHeaders;
     /**
      * The HTTP proxy to send the requests through, as an Apache HttpHost. Not
-     * used when httpAsyncClientBuilder is set. The option is a
-     * org.apache.http.HttpHost type.
+     * used when httpAsyncClientBuilder or httpClientBuilder is set. The option
+     * is a org.apache.http.HttpHost type.
      */
     private HttpHost proxy;
     /**
@@ -107,7 +107,7 @@ public class Olingo2ComponentConfiguration
      * The socket timeout (SO_TIMEOUT) in milliseconds: the longest time without
      * data between two packets while waiting for a response. 0 means no
      * timeout, and a negative value uses the system default. Not used when
-     * httpAsyncClientBuilder is set.
+     * httpAsyncClientBuilder or httpClientBuilder is set.
      */
     private Integer socketTimeout = 30000;
     /**
@@ -159,16 +159,20 @@ public class Olingo2ComponentConfiguration
      */
     private HttpAsyncClientBuilder httpAsyncClientBuilder;
     /**
-     * Not used: the component always creates an asynchronous HTTP client, from
-     * httpAsyncClientBuilder or from the other HTTP options. The option is a
-     * org.apache.http.impl.client.HttpClientBuilder type.
+     * A custom Apache HttpClientBuilder. Used as a fallback when
+     * httpAsyncClientBuilder is not set. When set, connectTimeout,
+     * socketTimeout, proxy and sslContextParameters are not used. Requests run
+     * synchronously on the calling thread. The default HttpClientBuilder has no
+     * socket timeout, so set one in the builder, otherwise a request can block
+     * forever. The option is a org.apache.http.impl.client.HttpClientBuilder
+     * type.
      */
     private HttpClientBuilder httpClientBuilder;
     /**
      * The SSL/TLS configuration of the HTTP client. When not set, the global
      * SSL context parameters are used if useGlobalSslContextParameters is
      * enabled on the component, else the JVM defaults. Not used when
-     * httpAsyncClientBuilder is set. The option is a
+     * httpAsyncClientBuilder or httpClientBuilder is set. The option is a
      * org.apache.camel.support.jsse.SSLContextParameters type.
      */
     private SSLContextParameters sslContextParameters;

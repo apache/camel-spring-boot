@@ -23,7 +23,7 @@ Please refer to the above links for usage and configuration details.
 
 == Spring Boot Auto-Configuration
 
-The starter supports 10 options, which are listed below.
+The starter supports 11 options, which are listed below.
 
 [width="100%",cols="2,5,^1,2",options="header"]
 |===
@@ -36,6 +36,7 @@ The starter supports 10 options, which are listed below.
 | camel.component.tensorflow-serving.model-name | The name of the model (servable) to call. The CamelTensorFlowServingModelName header replaces this option, and the model_spec of a request in the body replaces both. The option or the header must be set, even when the request in the body names the model. |  | String
 | camel.component.tensorflow-serving.model-version | The version number of the model to use. If no version and no version label is set, the server uses the best available version, typically the latest. The CamelTensorFlowServingModelVersion header replaces this option, and a version label, if one is set, is used instead of it. |  | Long
 | camel.component.tensorflow-serving.model-version-label | The label of the model version to use, as assigned by version_labels in the model server configuration, for example stable or canary. The CamelTensorFlowServingModelVersionLabel header replaces this option. A version label is used instead of a version number. |  | String
+| camel.component.tensorflow-serving.rpc-deadline | The deadline in milliseconds for each gRPC call. Zero leaves the deadline unset. | 0 | Long
 | camel.component.tensorflow-serving.signature-name | The name of the signature (SignatureDef) of the model to evaluate, for classify, regress and predict. If not set, the server uses the default signature, serving_default. The CamelTensorFlowServingSignatureName header replaces this option. |  | String
 | camel.component.tensorflow-serving.target | The target of the gRPC channel to the model server, as host:port or as a gRPC target URI such as dns:///host:8500. The default is the gRPC port of TensorFlow Serving on the local host. The channel is created once, when the endpoint is initialized. | localhost:8500 | String
 |===

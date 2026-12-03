@@ -82,10 +82,10 @@ public class ZendeskComponentConfiguration
      */
     private ZendeskConfiguration configuration;
     /**
-     * A Zendesk client to share. An endpoint uses it only when all its
-     * settings, the method included, are equal to those of the component
-     * configuration; otherwise the endpoint creates its own client. The option
-     * is a org.zendesk.client.v2.Zendesk type.
+     * A Zendesk client to share. An endpoint uses it only when its connection
+     * settings (serverUrl, username, password, token, oauthToken) are equal to
+     * those of the component configuration; otherwise the endpoint creates its
+     * own client. The option is a org.zendesk.client.v2.Zendesk type.
      */
     private Zendesk zendesk;
     /**

@@ -100,6 +100,11 @@ public class TensorFlowServingComponentConfiguration
      */
     private Boolean autowiredEnabled = true;
     /**
+     * The deadline in milliseconds for each gRPC call. Zero leaves the deadline
+     * unset.
+     */
+    private Long rpcDeadline = 0L;
+    /**
      * The io.grpc.ChannelCredentials of the gRPC channel, for example a
      * TlsChannelCredentials for TLS, given as a bean reference. If not set,
      * InsecureChannelCredentials is used, and the calls are sent in plaintext.
@@ -169,6 +174,14 @@ public class TensorFlowServingComponentConfiguration
 
     public void setAutowiredEnabled(Boolean autowiredEnabled) {
         this.autowiredEnabled = autowiredEnabled;
+    }
+
+    public Long getRpcDeadline() {
+        return rpcDeadline;
+    }
+
+    public void setRpcDeadline(Long rpcDeadline) {
+        this.rpcDeadline = rpcDeadline;
     }
 
     public ChannelCredentials getCredentials() {

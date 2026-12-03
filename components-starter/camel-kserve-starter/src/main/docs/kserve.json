@@ -77,6 +77,13 @@
       "sourceType": "org.apache.camel.component.kserve.springboot.KServeComponentConfiguration"
     },
     {
+      "name": "camel.component.kserve.rpc-deadline",
+      "type": "java.lang.Long",
+      "description": "The deadline in milliseconds for each gRPC call. Zero leaves the deadline unset.",
+      "sourceType": "org.apache.camel.component.kserve.springboot.KServeComponentConfiguration",
+      "defaultValue": 0
+    },
+    {
       "name": "camel.component.kserve.target",
       "type": "java.lang.String",
       "description": "The gRPC target of the model server that the channel connects to: host:port, which gRPC resolves with DNS, or a gRPC name resolver URI such as dns:\/\/\/host:port",
