@@ -63,6 +63,15 @@ public class RobotFrameworkComponentConfiguration
      */
     private String combinedTagStats;
     /**
+     * How Robot Framework writes to the console (the robot --console option):
+     * verbose, dotted, quiet, or none. The default is none: the component only
+     * uses the return code and the output files, and Robot Framework runs in
+     * the JVM of the application, where its console stream is shared and stays
+     * unusable for the later runs once a run is interrupted, for example when a
+     * route is stopped during a run.
+     */
+    private String console = "none";
+    /**
      * Deprecated since Robot Framework 4.0 (the robot --critical option): a
      * test case that has none of these tags is marked as skipped instead of
      * failed when it fails. Separate several tags with comma.
@@ -146,7 +155,8 @@ public class RobotFrameworkComponentConfiguration
      * ANSI color use in the console output (the robot --consolecolors option):
      * auto (the default, colors on Unix and when output is redirected to a
      * terminal, but not on Windows), on (always on Unix), ansi (like on but
-     * with ANSI codes on Windows too), or off (never).
+     * with ANSI codes on Windows too), or off (never). It has an effect only
+     * when console is not none.
      */
     private String monitorColors;
     /**
@@ -399,6 +409,14 @@ public class RobotFrameworkComponentConfiguration
 
     public void setCombinedTagStats(String combinedTagStats) {
         this.combinedTagStats = combinedTagStats;
+    }
+
+    public String getConsole() {
+        return console;
+    }
+
+    public void setConsole(String console) {
+        this.console = console;
     }
 
     public String getCriticalTags() {

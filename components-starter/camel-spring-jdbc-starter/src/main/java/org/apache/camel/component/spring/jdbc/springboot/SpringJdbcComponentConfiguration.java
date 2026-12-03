@@ -68,10 +68,11 @@ public class SpringJdbcComponentConfiguration
      * A custom ConnectionStrategy for all the endpoints of this component, that
      * gets the java.sql.Connection from the DataSource (the default calls
      * DataSource.getConnection()) and tells whether the connection takes part
-     * in a transaction: with resetAutoCommit=false such a connection is closed
-     * only when the exchange is done. Do not set it with the spring-jdbc
-     * component, whose strategy takes part in Spring transactions. The option
-     * is a org.apache.camel.component.jdbc.ConnectionStrategy type.
+     * in a transaction: the producer does not commit or roll back such a
+     * connection, and gives it back with ConnectionStrategy.releaseConnection
+     * (the default closes it). Do not set it with the spring-jdbc component,
+     * whose strategy takes part in Spring transactions. The option is a
+     * org.apache.camel.component.jdbc.ConnectionStrategy type.
      */
     private ConnectionStrategy connectionStrategy;
 
