@@ -36,7 +36,7 @@
     {
       "name": "camel.component.twilio.configuration",
       "type": "org.apache.camel.component.twilio.TwilioConfiguration",
-      "description": "The shared configuration of the endpoints. It holds only apiName and methodName, which each endpoint takes from its URI, so setting it has no effect. The option is a org.apache.camel.component.twilio.TwilioConfiguration type.",
+      "description": "Component configuration. The option is a org.apache.camel.component.twilio.TwilioConfiguration type.",
       "sourceType": "org.apache.camel.component.twilio.springboot.TwilioComponentConfiguration"
     },
     {

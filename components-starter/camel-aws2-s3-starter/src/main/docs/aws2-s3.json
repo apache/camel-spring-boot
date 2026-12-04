@@ -413,7 +413,7 @@
     {
       "name": "camel.component.aws2-s3.use-customer-key",
       "type": "java.lang.Boolean",
-      "description": "Whether to use server-side encryption with a customer-provided key (SSE-C), the key of the customerKeyId, customerKeyMD5 and customerAlgorithm options. The key is sent with the get of each consumed object, and by the producer with PutObject, multipart uploads (also in streaming upload mode), getObject, getObjectRange and copyObject (for the source and the copy). S3 needs the same key to read an object stored with it.",
+      "description": "Whether to use server-side encryption with a customer-provided key (SSE-C), the key of the customerKeyId, customerKeyMD5 and customerAlgorithm options. The key is sent with the get of each consumed object, and by the producer with PutObject, multipart uploads (also in streaming upload mode), getObject, getObjectRange and copyObject (for the source and the copy). S3 needs the same key to read an object stored with it. Amazon S3 blocks SSE-C by default on the general purpose buckets created since April 2026 and rejects the uploads with a 403 AccessDenied: allow it on the bucket first, with PutBucketEncryption and BlockedEncryptionTypes set to NONE.",
       "sourceType": "org.apache.camel.component.aws2.s3.springboot.AWS2S3ComponentConfiguration",
       "defaultValue": false
     },

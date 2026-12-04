@@ -39,13 +39,6 @@ public class TwilioComponentConfiguration
      */
     private Boolean enabled;
     /**
-     * The shared configuration of the endpoints. It holds only apiName and
-     * methodName, which each endpoint takes from its URI, so setting it has no
-     * effect. The option is a
-     * org.apache.camel.component.twilio.TwilioConfiguration type.
-     */
-    private TwilioConfiguration configuration;
-    /**
      * Allows for bridging the consumer to the Camel routing Error Handler,
      * which mean any exceptions (if possible) occurred while the Camel consumer
      * is trying to pickup incoming messages, or the likes, will now be
@@ -80,6 +73,11 @@ public class TwilioComponentConfiguration
      */
     private Boolean autowiredEnabled = true;
     /**
+     * Component configuration. The option is a
+     * org.apache.camel.component.twilio.TwilioConfiguration type.
+     */
+    private TwilioConfiguration configuration;
+    /**
      * The TwilioRestClient to use for all calls. When set, username, password
      * and accountSid are not used. When not set, the component builds a client
      * from them when it starts. The option is a
@@ -104,14 +102,6 @@ public class TwilioComponentConfiguration
      */
     private String username;
 
-    public TwilioConfiguration getConfiguration() {
-        return configuration;
-    }
-
-    public void setConfiguration(TwilioConfiguration configuration) {
-        this.configuration = configuration;
-    }
-
     public Boolean getBridgeErrorHandler() {
         return bridgeErrorHandler;
     }
@@ -134,6 +124,14 @@ public class TwilioComponentConfiguration
 
     public void setAutowiredEnabled(Boolean autowiredEnabled) {
         this.autowiredEnabled = autowiredEnabled;
+    }
+
+    public TwilioConfiguration getConfiguration() {
+        return configuration;
+    }
+
+    public void setConfiguration(TwilioConfiguration configuration) {
+        this.configuration = configuration;
     }
 
     public TwilioRestClient getRestClient() {
