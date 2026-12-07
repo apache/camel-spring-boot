@@ -109,7 +109,7 @@
     {
       "name": "camel.component.vertx-http.ssl-context-parameters",
       "type": "org.apache.camel.support.jsse.SSLContextParameters",
-      "description": "To configure security using SSLContextParameters. The option is a org.apache.camel.support.jsse.SSLContextParameters type.",
+      "description": "To configure security using SSLContextParameters. Used for https:\/\/ addresses only: an http:\/\/ address is called without TLS. The option is a org.apache.camel.support.jsse.SSLContextParameters type.",
       "sourceType": "org.apache.camel.component.vertx.http.springboot.VertxHttpComponentConfiguration"
     },
     {
@@ -121,7 +121,7 @@
     {
       "name": "camel.component.vertx-http.use-global-ssl-context-parameters",
       "type": "java.lang.Boolean",
-      "description": "Enable usage of global SSL context parameters.",
+      "description": "Enable usage of global SSL context parameters. Used for https:\/\/ addresses only: an http:\/\/ address is called without TLS.",
       "sourceType": "org.apache.camel.component.vertx.http.springboot.VertxHttpComponentConfiguration",
       "defaultValue": false
     },

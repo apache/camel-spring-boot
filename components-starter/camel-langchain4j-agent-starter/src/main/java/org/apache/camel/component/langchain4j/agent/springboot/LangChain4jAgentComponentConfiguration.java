@@ -92,6 +92,20 @@ public class LangChain4jAgentComponentConfiguration
      */
     private Boolean executeToolsConcurrently;
     /**
+     * A comma-separated list of guardrail tags. The agent checks each message
+     * with the routes that start from an ai-guardrail endpoint with one of
+     * these tags: the input routes before the model is called, the output
+     * routes on its answer. A tag may have input routes, output routes or both.
+     * A tag without any route fails the startup when the agent starts with the
+     * context; for an agent route added later, its calls fail until the tag has
+     * a route. Requires camel-ai-guardrail on the classpath. Only works when
+     * Camel creates the agent, from agentConfiguration or provider: an endpoint
+     * with agent or agentFactory, or with an Agent bean from the registry
+     * (autowired or looked up by the agent id), fails to start, also when the
+     * option is set on the component.
+     */
+    private String guardrailTags;
+    /**
      * The JSON schema that the answer of the model must follow, inline or as a
      * resource (classpath:, file:, ...). Camel sends it to the model as the
      * response format, and the body is the answer as JSON text. Only works when
@@ -290,6 +304,14 @@ public class LangChain4jAgentComponentConfiguration
 
     public void setExecuteToolsConcurrently(Boolean executeToolsConcurrently) {
         this.executeToolsConcurrently = executeToolsConcurrently;
+    }
+
+    public String getGuardrailTags() {
+        return guardrailTags;
+    }
+
+    public void setGuardrailTags(String guardrailTags) {
+        this.guardrailTags = guardrailTags;
     }
 
     public String getJsonSchema() {

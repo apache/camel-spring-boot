@@ -155,12 +155,14 @@ public class VertxHttpComponentConfiguration
      */
     private String bearerToken;
     /**
-     * To configure security using SSLContextParameters. The option is a
+     * To configure security using SSLContextParameters. Used for https://
+     * addresses only: an http:// address is called without TLS. The option is a
      * org.apache.camel.support.jsse.SSLContextParameters type.
      */
     private SSLContextParameters sslContextParameters;
     /**
-     * Enable usage of global SSL context parameters.
+     * Enable usage of global SSL context parameters. Used for https://
+     * addresses only: an http:// address is called without TLS.
      */
     private Boolean useGlobalSslContextParameters = false;
 

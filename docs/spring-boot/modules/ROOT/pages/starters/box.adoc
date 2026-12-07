@@ -44,7 +44,7 @@ The starter supports 20 options, which are listed below.
 | camel.component.box.private-key-file | The path of the file with the PEM encoded private key that signs the JWT assertion, for APP_USER_AUTHENTICATION and APP_ENTERPRISE_AUTHENTICATION. |  | String
 | camel.component.box.private-key-password | The password that decrypts the private key of privateKeyFile. |  | String
 | camel.component.box.public-key-id | The ID of the public key that Box uses to verify the signature of the JWT assertion, for APP_USER_AUTHENTICATION and APP_ENTERPRISE_AUTHENTICATION. |  | String
-| camel.component.box.ssl-context-parameters | To configure security using SSLContextParameters. The option is a org.apache.camel.support.jsse.SSLContextParameters type. |  | SSLContextParameters
+| camel.component.box.ssl-context-parameters | To configure TLS using SSLContextParameters, for example a trust store with the certificate authority of a proxy in between. The Box API connections use its trust managers, and the login page requests of STANDARD_AUTHENTICATION use the whole SSLContext. The option is a org.apache.camel.support.jsse.SSLContextParameters type. |  | SSLContextParameters
 | camel.component.box.user-id | The ID of the app user that the component connects as, for APP_USER_AUTHENTICATION. |  | String
 | camel.component.box.user-name | The login (email address) of the Box user, which the component enters in the Box login form for STANDARD_AUTHENTICATION. |  | String
 | camel.component.box.user-password | The password of the Box user, which the component enters in the Box login form for STANDARD_AUTHENTICATION. |  | String
