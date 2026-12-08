@@ -32,7 +32,9 @@ import org.springframework.test.annotation.DirtiesContext;
         "camel.vault.hashicorp.token=myToken",
         "camel.vault.hashicorp.host=myHost", "camel.vault.hashicorp.port=myPort",
         "camel.vault.hashicorp.scheme=myScheme", "camel.vault.hashicorp.refreshEnabled=true",
-        "camel.vault.hashicorp.refreshPeriod=10000", "camel.vault.hashicorp.secrets=secret1,secret2" })
+        "camel.vault.hashicorp.refreshPeriod=10000", "camel.vault.hashicorp.secrets=secret1,secret2",
+        "camel.vault.hashicorp.gcp-service-account-id=camel@my-project.iam.gserviceaccount.com",
+        "camel.vault.hashicorp.gcp-credentials-file=/etc/gcp/key.json" })
 public class HashicorpVaultConfigurationTest {
 
     @Autowired
@@ -47,6 +49,10 @@ public class HashicorpVaultConfigurationTest {
         Assertions.assertEquals(true, camelContext.getVaultConfiguration().hashicorp().isRefreshEnabled());
         Assertions.assertEquals(10000, camelContext.getVaultConfiguration().hashicorp().getRefreshPeriod());
         Assertions.assertEquals("secret1,secret2", camelContext.getVaultConfiguration().hashicorp().getSecrets());
+        Assertions.assertEquals("camel@my-project.iam.gserviceaccount.com",
+                camelContext.getVaultConfiguration().hashicorp().getGcpServiceAccountId());
+        Assertions.assertEquals("/etc/gcp/key.json",
+                camelContext.getVaultConfiguration().hashicorp().getGcpCredentialsFile());
         // options left unset keep the Camel defaults, as the properties are copied onto the Camel configuration
         Assertions.assertEquals("token", camelContext.getVaultConfiguration().hashicorp().getAuthentication());
         Assertions.assertEquals("https://management.azure.com/",
