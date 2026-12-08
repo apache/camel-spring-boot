@@ -69,6 +69,13 @@
       "sourceType": "org.apache.camel.component.tensorflow.serving.springboot.TensorFlowServingComponentConfiguration"
     },
     {
+      "name": "camel.component.tensorflow-serving.rpc-deadline",
+      "type": "java.lang.Long",
+      "description": "The deadline in milliseconds for each gRPC call. Zero leaves the deadline unset.",
+      "sourceType": "org.apache.camel.component.tensorflow.serving.springboot.TensorFlowServingComponentConfiguration",
+      "defaultValue": 0
+    },
+    {
       "name": "camel.component.tensorflow-serving.signature-name",
       "type": "java.lang.String",
       "description": "The name of the signature (SignatureDef) of the model to evaluate, for classify, regress and predict. If not set, the server uses the default signature, serving_default. The CamelTensorFlowServingSignatureName header replaces this option.",

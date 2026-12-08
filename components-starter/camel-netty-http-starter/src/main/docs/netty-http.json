@@ -67,8 +67,8 @@
     },
     {
       "name": "camel.component.netty-http.configuration",
-      "type": "org.apache.camel.component.netty.NettyConfiguration",
-      "description": "The configuration with the default settings of the endpoints that this component creates; each endpoint gets a copy of it. The option is a org.apache.camel.component.netty.NettyConfiguration type.",
+      "type": "org.apache.camel.component.netty.http.NettyHttpConfiguration",
+      "description": "The configuration with the default settings of the endpoints that this component creates; each endpoint gets a copy of it. The option is a org.apache.camel.component.netty.http.NettyHttpConfiguration type.",
       "sourceType": "org.apache.camel.component.netty.http.springboot.NettyHttpComponentConfiguration"
     },
     {
@@ -143,7 +143,7 @@
     {
       "name": "camel.component.netty-http.hostname-verification",
       "type": "java.lang.Boolean",
-      "description": "To enable\/disable hostname verification on SSLEngine",
+      "description": "To enable hostname verification on the client SSLEngine. It is also enabled by the endpointIdentificationAlgorithm of the client parameters of the sslContextParameters.",
       "sourceType": "org.apache.camel.component.netty.http.springboot.NettyHttpComponentConfiguration",
       "defaultValue": false
     },

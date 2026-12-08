@@ -146,7 +146,10 @@ public class AWS2S3ComponentConfiguration
      * object, and by the producer with PutObject, multipart uploads (also in
      * streaming upload mode), getObject, getObjectRange and copyObject (for the
      * source and the copy). S3 needs the same key to read an object stored with
-     * it.
+     * it. Amazon S3 blocks SSE-C by default on the general purpose buckets
+     * created since April 2026 and rejects the uploads with a 403 AccessDenied:
+     * allow it on the bucket first, with PutBucketEncryption and
+     * BlockedEncryptionTypes set to NONE.
      */
     private Boolean useCustomerKey = false;
     /**

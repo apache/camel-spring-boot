@@ -85,6 +85,11 @@ public class KServeComponentConfiguration
      */
     private Boolean autowiredEnabled = true;
     /**
+     * The deadline in milliseconds for each gRPC call. Zero leaves the deadline
+     * unset.
+     */
+    private Long rpcDeadline = 0L;
+    /**
      * Used for enabling or disabling all consumer based health checks from this
      * component
      */
@@ -151,6 +156,14 @@ public class KServeComponentConfiguration
 
     public void setAutowiredEnabled(Boolean autowiredEnabled) {
         this.autowiredEnabled = autowiredEnabled;
+    }
+
+    public Long getRpcDeadline() {
+        return rpcDeadline;
+    }
+
+    public void setRpcDeadline(Long rpcDeadline) {
+        this.rpcDeadline = rpcDeadline;
     }
 
     public Boolean getHealthCheckConsumerEnabled() {

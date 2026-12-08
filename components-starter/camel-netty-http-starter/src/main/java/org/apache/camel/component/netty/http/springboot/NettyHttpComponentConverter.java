@@ -40,7 +40,7 @@ public class NettyHttpComponentConverter implements GenericConverter {
 
     public Set<ConvertiblePair> getConvertibleTypes() {
         Set<ConvertiblePair> answer = new LinkedHashSet<>();
-        answer.add(new ConvertiblePair(String.class, org.apache.camel.component.netty.NettyConfiguration.class));
+        answer.add(new ConvertiblePair(String.class, org.apache.camel.component.netty.http.NettyHttpConfiguration.class));
         answer.add(new ConvertiblePair(String.class, io.netty.channel.EventLoopGroup.class));
         answer.add(new ConvertiblePair(String.class, io.netty.util.concurrent.EventExecutorGroup.class));
         answer.add(new ConvertiblePair(String.class, org.apache.camel.component.netty.NettyServerBootstrapFactory.class));

@@ -101,6 +101,8 @@ public class MailComponentConfiguration
      * WARN, or with bridgeErrorHandler=true routes it to the error handler of
      * the route), and goes on with the next mail. When neither this option nor
      * skipFailedMessage is set, the poll fails and none of its mails is routed.
+     * When an idempotentRepository is configured, a mail that fails is retried
+     * on the next poll.
      */
     private Boolean handleFailedMessage = false;
     /**
@@ -135,7 +137,8 @@ public class MailComponentConfiguration
      * exchange (for example a malformed mail), logging it at DEBUG, and goes on
      * with the next mail. When neither this option nor handleFailedMessage is
      * set, the poll fails and none of its mails is routed. Takes precedence
-     * over handleFailedMessage.
+     * over handleFailedMessage. When an idempotentRepository is configured, a
+     * mail that fails is retried on the next poll.
      */
     private Boolean skipFailedMessage = false;
     /**
@@ -342,7 +345,9 @@ public class MailComponentConfiguration
     /**
      * Whether to turn on the debug output of Jakarta Mail (Session.setDebug),
      * which prints the protocol commands and responses to System.out. Not
-     * applied when a session is set.
+     * applied when a session is set. For TLS/SSL debug output, enable it at the
+     * JVM level with -Djavax.net.debug=ssl (or all) on the command line
+     * instead.
      */
     private Boolean debugMode = false;
     /**
@@ -452,8 +457,9 @@ public class MailComponentConfiguration
     /**
      * The user name to log in to the mail server. It is not used for the login
      * when an authenticator is set. For the producer, when no to, cc or bcc
-     * recipient is configured yet, it also sets the to option to this user
+     * recipient is configured, it also defaults the to option to this user
      * name, adding an at sign and the host when the user name has no at sign.
+     * The default is applied lazily when the endpoint is created.
      */
     private String username;
 

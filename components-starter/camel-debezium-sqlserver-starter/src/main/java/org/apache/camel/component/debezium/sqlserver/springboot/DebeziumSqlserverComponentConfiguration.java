@@ -525,7 +525,7 @@ public class DebeziumSqlserverComponentConfiguration
      * recover database schema changes. The configuration properties for the
      * history are prefixed with the 'schema.history.internal.' string.
      */
-    private String schemaHistoryInternal = "io.debezium.storage.kafka.history.KafkaSchemaHistory";
+    private String schemaHistoryInternal = "io.debezium.storage.file.history.FileSchemaHistory";
     /**
      * The path to the file that will be used to record the database schema
      * history

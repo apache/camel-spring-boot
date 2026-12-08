@@ -147,7 +147,10 @@ public class BoxComponentConfiguration
      */
     private String publicKeyId;
     /**
-     * To configure security using SSLContextParameters. The option is a
+     * To configure TLS using SSLContextParameters, for example a trust store
+     * with the certificate authority of a proxy in between. The Box API
+     * connections use its trust managers, and the login page requests of
+     * STANDARD_AUTHENTICATION use the whole SSLContext. The option is a
      * org.apache.camel.support.jsse.SSLContextParameters type.
      */
     private SSLContextParameters sslContextParameters;

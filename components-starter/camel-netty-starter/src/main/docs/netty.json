@@ -185,7 +185,7 @@
     {
       "name": "camel.component.netty.hostname-verification",
       "type": "java.lang.Boolean",
-      "description": "To enable\/disable hostname verification on SSLEngine",
+      "description": "To enable hostname verification on the client SSLEngine. It is also enabled by the endpointIdentificationAlgorithm of the client parameters of the sslContextParameters.",
       "sourceType": "org.apache.camel.component.netty.springboot.NettyComponentConfiguration",
       "defaultValue": false
     },

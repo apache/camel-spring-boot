@@ -19,6 +19,7 @@ package org.apache.camel.component.whatsapp.springboot;
 import java.net.http.HttpClient;
 import org.apache.camel.spring.boot.ComponentConfigurationPropertiesCommon;
 import org.springframework.boot.context.properties.ConfigurationProperties;
+import org.springframework.boot.context.properties.DeprecatedConfigurationProperty;
 
 /**
  * Send messages to WhatsApp, and receive its events in webhook mode.
@@ -36,9 +37,11 @@ public class WhatsAppComponentConfiguration
      */
     private Boolean enabled;
     /**
-     * Not used: the phone number ID is always taken from the endpoint URI, as
-     * the phoneNumberId path parameter.
+     * The ID of the WhatsApp business phone number. Deprecation note: Not used:
+     * the phone number ID is taken from the endpoint URI, as the phoneNumberId
+     * path parameter.
      */
+    @Deprecated
     private String phoneNumberId;
     /**
      * Allows for bridging the consumer to the Camel routing Error Handler,
@@ -67,10 +70,10 @@ public class WhatsAppComponentConfiguration
     private Boolean lazyStartProducer = false;
     /**
      * The version of the Graph API, put in the request URI after baseUri, for
-     * example v13.0. Used by the endpoints that do not set their own
+     * example v27.0. Used by the endpoints that do not set their own
      * apiVersion.
      */
-    private String apiVersion = "v13.0";
+    private String apiVersion = "v27.0";
     /**
      * Whether autowiring is enabled. This is used for automatic autowiring
      * options (the option must be marked as autowired) by looking up in the
@@ -110,10 +113,13 @@ public class WhatsAppComponentConfiguration
      */
     private String authorizationToken;
 
+    @Deprecated
+    @DeprecatedConfigurationProperty
     public String getPhoneNumberId() {
         return phoneNumberId;
     }
 
+    @Deprecated
     public void setPhoneNumberId(String phoneNumberId) {
         this.phoneNumberId = phoneNumberId;
     }

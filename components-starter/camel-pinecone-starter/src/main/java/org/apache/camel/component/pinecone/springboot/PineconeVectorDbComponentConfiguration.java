@@ -129,14 +129,13 @@ public class PineconeVectorDbComponentConfiguration
     private Boolean autowiredEnabled = true;
     /**
      * Whether the data plane (gRPC) connection to the index uses TLS. Default
-     * false, unlike the Pinecone client, which enables TLS by default: with
-     * false, the vectors, and the API key in the api-key metadata, are sent in
-     * clear text. Set it to true for an index in the Pinecone cloud; false is
-     * for a local server such as Pinecone Local. The control plane (REST) uses
-     * the scheme of the host option instead. Not used when a Pinecone client is
-     * set with PineconeVectorDbConfiguration.setClient().
+     * true, matching the Pinecone client, which enables TLS by default. Set it
+     * to false only for a local server that does not use TLS, such as Pinecone
+     * Local. The control plane (REST) uses the scheme of the host option
+     * instead. Not used when a Pinecone client is set with
+     * PineconeVectorDbConfiguration.setClient().
      */
-    private Boolean tls = false;
+    private Boolean tls = true;
     /**
      * The API key of the Pinecone project. The client sends it in the Api-Key
      * header of the control plane (REST) requests and in the api-key metadata

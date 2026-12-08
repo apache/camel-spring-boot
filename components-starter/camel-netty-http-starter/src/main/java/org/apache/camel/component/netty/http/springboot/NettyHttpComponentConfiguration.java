@@ -24,11 +24,11 @@ import io.netty.util.concurrent.EventExecutorGroup;
 import org.apache.camel.LoggingLevel;
 import org.apache.camel.component.netty.ClientInitializerFactory;
 import org.apache.camel.component.netty.NettyCamelStateCorrelationManager;
-import org.apache.camel.component.netty.NettyConfiguration;
 import org.apache.camel.component.netty.NettyServerBootstrapFactory;
 import org.apache.camel.component.netty.ServerInitializerFactory;
 import org.apache.camel.component.netty.http.NettyHttpBinding;
 import org.apache.camel.component.netty.http.NettyHttpComponent;
+import org.apache.camel.component.netty.http.NettyHttpConfiguration;
 import org.apache.camel.component.netty.http.NettyHttpSecurityConfiguration;
 import org.apache.camel.spi.HeaderFilterStrategy;
 import org.apache.camel.spring.boot.ComponentConfigurationPropertiesCommon;
@@ -53,9 +53,9 @@ public class NettyHttpComponentConfiguration
     /**
      * The configuration with the default settings of the endpoints that this
      * component creates; each endpoint gets a copy of it. The option is a
-     * org.apache.camel.component.netty.NettyConfiguration type.
+     * org.apache.camel.component.netty.http.NettyHttpConfiguration type.
      */
-    private NettyConfiguration configuration;
+    private NettyHttpConfiguration configuration;
     /**
      * Whether to close the channel after use: the producer closes it when the
      * reply is received (or when the request is written, if sync is false), and
@@ -431,7 +431,9 @@ public class NettyHttpComponentConfiguration
      */
     private String enabledProtocols = "TLSv1.2,TLSv1.3";
     /**
-     * To enable/disable hostname verification on SSLEngine
+     * To enable hostname verification on the client SSLEngine. It is also
+     * enabled by the endpointIdentificationAlgorithm of the client parameters
+     * of the sslContextParameters.
      */
     private Boolean hostnameVerification = false;
     /**
@@ -501,11 +503,11 @@ public class NettyHttpComponentConfiguration
      */
     private Boolean useGlobalSslContextParameters = false;
 
-    public NettyConfiguration getConfiguration() {
+    public NettyHttpConfiguration getConfiguration() {
         return configuration;
     }
 
-    public void setConfiguration(NettyConfiguration configuration) {
+    public void setConfiguration(NettyHttpConfiguration configuration) {
         this.configuration = configuration;
     }
 

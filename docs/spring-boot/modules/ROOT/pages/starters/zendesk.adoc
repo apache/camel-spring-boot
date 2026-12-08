@@ -38,5 +38,5 @@ The starter supports 11 options, which are listed below.
 | camel.component.zendesk.server-url | The URL of the Zendesk account, such as https://yourcompany.zendesk.com. The client adds /api/v2 to it. |  | String
 | camel.component.zendesk.token | The Zendesk API token, sent with username as username/token in basic authentication. Not used when password or oauthToken is set. |  | String
 | camel.component.zendesk.username | The email address of the Zendesk user, sent with password or token in basic authentication. Not used with oauthToken. |  | String
-| camel.component.zendesk.zendesk | A Zendesk client to share. An endpoint uses it only when all its settings, the method included, are equal to those of the component configuration; otherwise the endpoint creates its own client. The option is a org.zendesk.client.v2.Zendesk type. |  | Zendesk
+| camel.component.zendesk.zendesk | A Zendesk client to share. An endpoint uses it only when its connection settings (serverUrl, username, password, token, oauthToken) are equal to those of the component configuration; otherwise the endpoint creates its own client. The option is a org.zendesk.client.v2.Zendesk type. |  | Zendesk
 |===
