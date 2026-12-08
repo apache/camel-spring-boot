@@ -94,11 +94,15 @@ public class GooglePubsubComponentConfiguration
      * The maximum number of producers to cache. This could be increased if you
      * have producers for lots of different topics.
      */
-    private Integer publisherCacheSize;
+    private Integer publisherCacheSize = 100;
     /**
      * How many milliseconds each producer stays alive in the cache.
      */
-    private Integer publisherCacheTimeout;
+    private Integer publisherCacheTimeout = 180000;
+    /**
+     * How many milliseconds a producer is allowed to take to terminate.
+     */
+    private Integer publisherTerminationTimeout = 60000;
     /**
      * Whether autowiring is enabled. This is used for automatic autowiring
      * options (the option must be marked as autowired) by looking up in the
@@ -108,10 +112,6 @@ public class GooglePubsubComponentConfiguration
      * etc.
      */
     private Boolean autowiredEnabled = true;
-    /**
-     * How many milliseconds a producer is allowed to take to terminate.
-     */
-    private Integer publisherTerminationTimeout;
     /**
      * To use a custom org.apache.camel.spi.HeaderFilterStrategy to filter
      * header to and from Camel message. The option is a
@@ -184,14 +184,6 @@ public class GooglePubsubComponentConfiguration
         this.publisherCacheTimeout = publisherCacheTimeout;
     }
 
-    public Boolean getAutowiredEnabled() {
-        return autowiredEnabled;
-    }
-
-    public void setAutowiredEnabled(Boolean autowiredEnabled) {
-        this.autowiredEnabled = autowiredEnabled;
-    }
-
     public Integer getPublisherTerminationTimeout() {
         return publisherTerminationTimeout;
     }
@@ -199,6 +191,14 @@ public class GooglePubsubComponentConfiguration
     public void setPublisherTerminationTimeout(
             Integer publisherTerminationTimeout) {
         this.publisherTerminationTimeout = publisherTerminationTimeout;
+    }
+
+    public Boolean getAutowiredEnabled() {
+        return autowiredEnabled;
+    }
+
+    public void setAutowiredEnabled(Boolean autowiredEnabled) {
+        this.autowiredEnabled = autowiredEnabled;
     }
 
     public HeaderFilterStrategy getHeaderFilterStrategy() {

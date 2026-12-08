@@ -68,19 +68,22 @@
       "name": "camel.component.google-pubsub.publisher-cache-size",
       "type": "java.lang.Integer",
       "description": "The maximum number of producers to cache. This could be increased if you have producers for lots of different topics.",
-      "sourceType": "org.apache.camel.component.google.pubsub.springboot.GooglePubsubComponentConfiguration"
+      "sourceType": "org.apache.camel.component.google.pubsub.springboot.GooglePubsubComponentConfiguration",
+      "defaultValue": 100
     },
     {
       "name": "camel.component.google-pubsub.publisher-cache-timeout",
       "type": "java.lang.Integer",
       "description": "How many milliseconds each producer stays alive in the cache.",
-      "sourceType": "org.apache.camel.component.google.pubsub.springboot.GooglePubsubComponentConfiguration"
+      "sourceType": "org.apache.camel.component.google.pubsub.springboot.GooglePubsubComponentConfiguration",
+      "defaultValue": 180000
     },
     {
       "name": "camel.component.google-pubsub.publisher-termination-timeout",
       "type": "java.lang.Integer",
       "description": "How many milliseconds a producer is allowed to take to terminate.",
-      "sourceType": "org.apache.camel.component.google.pubsub.springboot.GooglePubsubComponentConfiguration"
+      "sourceType": "org.apache.camel.component.google.pubsub.springboot.GooglePubsubComponentConfiguration",
+      "defaultValue": 60000
     },
     {
       "name": "camel.component.google-pubsub.service-account-key",
