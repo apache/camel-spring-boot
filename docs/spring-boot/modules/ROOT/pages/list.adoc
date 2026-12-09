@@ -146,27 +146,27 @@ These are infrastructure starters that do not directly map to a Camel component 
 |===
 | Cluster Service | Artifact | Description
 
-| xref:consul-cluster-service.adoc[Consul Cluster Service]
+| xref:starters/consul-cluster-service.adoc[Consul Cluster Service]
 | camel-consul-cluster-service-starter
 | Cluster service implementation using HashiCorp Consul for distributed coordination and leader election.
 
-| xref:file-cluster-service.adoc[File Cluster Service]
+| xref:starters/file-cluster-service.adoc[File Cluster Service]
 | camel-file-cluster-service-starter
 | Cluster service implementation using file-based locking for simple clustering scenarios.
 
-| xref:infinispan-cluster-service.adoc[Infinispan Cluster Service]
+| xref:starters/infinispan-cluster-service.adoc[Infinispan Cluster Service]
 | camel-infinispan-cluster-service-starter
 | Cluster service implementation using Infinispan distributed cache for clustering.
 
-| xref:jgroups-raft-cluster-service.adoc[JGroups Raft Cluster Service]
+| xref:starters/jgroups-raft-cluster-service.adoc[JGroups Raft Cluster Service]
 | camel-jgroups-raft-cluster-service-starter
 | Cluster service implementation using JGroups with Raft consensus protocol.
 
-| xref:kubernetes-cluster-service.adoc[Kubernetes Cluster Service]
+| xref:starters/kubernetes-cluster-service.adoc[Kubernetes Cluster Service]
 | camel-kubernetes-cluster-service-starter
 | Cluster service implementation using Kubernetes native mechanisms for clustering.
 
-| xref:zookeeper-cluster-service.adoc[Zookeeper Cluster Service]
+| xref:starters/zookeeper-cluster-service.adoc[Zookeeper Cluster Service]
 | camel-zookeeper-cluster-service-starter
 | Cluster service implementation using Apache Zookeeper for distributed coordination.
 |===
