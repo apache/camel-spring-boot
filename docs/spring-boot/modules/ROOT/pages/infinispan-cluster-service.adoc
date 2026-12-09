@@ -1,3 +1,0 @@
-= Infinispan Cluster Service
-
-This page has moved to xref:starters/infinispan-cluster-service.adoc[Infinispan Cluster Service].
