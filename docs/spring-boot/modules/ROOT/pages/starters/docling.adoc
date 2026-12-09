@@ -23,7 +23,7 @@ Please refer to the above links for usage and configuration details.
 
 == Spring Boot Auto-Configuration
 
-The starter supports 59 options, which are listed below.
+The starter supports 60 options, which are listed below.
 
 [width="100%",cols="2,5,^1,2",options="header"]
 |===
@@ -60,6 +60,7 @@ The starter supports 59 options, which are listed below.
 | camel.component.docling.document-timeout | Timeout in seconds for docling-serve to process each document. When not set, the server default applies. Used by the docling-serve conversions only. |  | Long
 | camel.component.docling.enable-o-c-r | Whether to run OCR on the bitmap content of the documents, such as scanned pages. When false, the docling CLI gets --no-ocr and docling-serve gets do_ocr=false. When true, the docling CLI runs OCR, and docling-serve uses doOcr, ocrLanguage or its own default. The CamelDoclingEnableOCR header overrides it per message. | true | Boolean
 | camel.component.docling.enabled | Whether to enable auto configuration of the docling component. This is enabled by default. |  | Boolean
+| camel.component.docling.fail-on-partial-success | Whether a document that docling-serve converted only in part (status partial_success), for example because the documentTimeout ran out, fails like a document that it could not convert. When false, the content that was converted is returned, and the CamelDoclingDocumentStatus and CamelDoclingDocumentErrors headers tell that it is partial. docling-serve chunks only the documents that it converted completely, so the chunking operations return no chunks for such a document. Used with docling-serve by the conversion, chunking and batch operations, by CHECK_CONVERSION_STATUS and by the consumer. | false | Boolean
 | camel.component.docling.force-ocr | Whether docling-serve replaces the existing text of the documents with the text from OCR (force_ocr). When not set, the server default applies. Used by the docling-serve conversions only. |  | Boolean
 | camel.component.docling.image-export-mode | How docling-serve puts the images in the Markdown, HTML or JSON output: EMBEDDED, PLACEHOLDER or REFERENCED. When not set, the server default applies. Used by the docling-serve conversions only. |  | String
 | camel.component.docling.images-scale | Scale factor of the images that docling-serve exports. When not set, the server default applies. Used by the docling-serve conversions only. |  | Double
@@ -76,7 +77,7 @@ The starter supports 59 options, which are listed below.
 | camel.component.docling.ocr-language | Language code for OCR processing. With the docling CLI, en is used when it is not set. With docling-serve, setting it turns OCR on (do_ocr=true) unless enableOCR or doOcr is false, and when it is not set the server uses its own default languages. |  | String
 | camel.component.docling.operation | The operation to perform. The CamelDoclingOperation header overrides it per message. | convert-to-markdown | DoclingOperations
 | camel.component.docling.output-base-directory | When set, the output directory passed to the docling CLI must resolve inside this directory once normalized. Applies to the CamelDoclingOutputFilePath header. The check is lexical and does not resolve symbolic links, matching inputBaseDirectory. When empty, the header value must be a relative path that does not leave the working directory once normalized; set this option to use absolute output directories. |  | String
-| camel.component.docling.output-format | Output format of the SUBMIT_ASYNC_CONVERSION operation; the other operations always use their own format. The html_split_page value is rejected, as docling-serve does not return the split pages; use html instead | markdown | String
+| camel.component.docling.output-format | Output format of the SUBMIT_ASYNC_CONVERSION operation; the other operations always use their own format. The html_split_page value is rejected, as docling-serve does not return the split pages; use html instead. An unknown value, such as a typo, is rejected as well | markdown | String
 | camel.component.docling.pdf-backend | The backend docling-serve uses to parse PDF files. When not set, the server default applies. Used by the docling-serve conversions only. |  | String
 | camel.component.docling.pipeline | The pipeline docling-serve uses to process the documents: STANDARD, VLM (vision-language model) or ASR (speech recognition for audio). When not set, the server default applies. Used by the docling-serve conversions only. |  | String
 | camel.component.docling.process-timeout | Timeout in milliseconds. With the docling CLI, the time to wait for the process to exit before it is killed. With docling-serve, the read timeout of each HTTP request, which also bounds a sync conversion; it must be greater than 0. | 30000 | Long

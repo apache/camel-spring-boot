@@ -65,7 +65,7 @@ public class SolrComponentConfiguration
      * The port of the Solr server, for the endpoints that set no port. If not
      * set, these endpoints use 8983.
      */
-    private Integer port;
+    private Integer port = 8983;
     /**
      * The time in milliseconds that the clients that Camel creates wait for the
      * response to a request. The requestTimeout option of an endpoint replaces

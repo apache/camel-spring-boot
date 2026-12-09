@@ -74,7 +74,8 @@
       "name": "camel.component.solr.port",
       "type": "java.lang.Integer",
       "description": "The port of the Solr server, for the endpoints that set no port. If not set, these endpoints use 8983.",
-      "sourceType": "org.apache.camel.component.solr.springboot.SolrComponentConfiguration"
+      "sourceType": "org.apache.camel.component.solr.springboot.SolrComponentConfiguration",
+      "defaultValue": 8983
     },
     {
       "name": "camel.component.solr.request-timeout",

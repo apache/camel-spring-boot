@@ -229,6 +229,13 @@
       "sourceType": "org.apache.camel.component.docling.springboot.DoclingComponentConfiguration"
     },
     {
+      "name": "camel.component.docling.fail-on-partial-success",
+      "type": "java.lang.Boolean",
+      "description": "Whether a document that docling-serve converted only in part (status partial_success), for example because the documentTimeout ran out, fails like a document that it could not convert. When false, the content that was converted is returned, and the CamelDoclingDocumentStatus and CamelDoclingDocumentErrors headers tell that it is partial. docling-serve chunks only the documents that it converted completely, so the chunking operations return no chunks for such a document. Used with docling-serve by the conversion, chunking and batch operations, by CHECK_CONVERSION_STATUS and by the consumer.",
+      "sourceType": "org.apache.camel.component.docling.springboot.DoclingComponentConfiguration",
+      "defaultValue": false
+    },
+    {
       "name": "camel.component.docling.force-ocr",
       "type": "java.lang.Boolean",
       "description": "Whether docling-serve replaces the existing text of the documents with the text from OCR (force_ocr). When not set, the server default applies. Used by the docling-serve conversions only.",
@@ -333,7 +340,7 @@
     {
       "name": "camel.component.docling.output-format",
       "type": "java.lang.String",
-      "description": "Output format of the SUBMIT_ASYNC_CONVERSION operation; the other operations always use their own format. The html_split_page value is rejected, as docling-serve does not return the split pages; use html instead",
+      "description": "Output format of the SUBMIT_ASYNC_CONVERSION operation; the other operations always use their own format. The html_split_page value is rejected, as docling-serve does not return the split pages; use html instead. An unknown value, such as a typo, is rejected as well",
       "sourceType": "org.apache.camel.component.docling.springboot.DoclingComponentConfiguration",
       "defaultValue": "markdown"
     },

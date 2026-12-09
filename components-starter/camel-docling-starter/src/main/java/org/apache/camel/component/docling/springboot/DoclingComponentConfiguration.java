@@ -91,7 +91,7 @@ public class DoclingComponentConfiguration
      * Output format of the SUBMIT_ASYNC_CONVERSION operation; the other
      * operations always use their own format. The html_split_page value is
      * rejected, as docling-serve does not return the split pages; use html
-     * instead
+     * instead. An unknown value, such as a typo, is rejected as well
      */
     private String outputFormat = "markdown";
     /**
@@ -207,6 +207,18 @@ public class DoclingComponentConfiguration
      * conversions only.
      */
     private Boolean doTableStructure;
+    /**
+     * Whether a document that docling-serve converted only in part (status
+     * partial_success), for example because the documentTimeout ran out, fails
+     * like a document that it could not convert. When false, the content that
+     * was converted is returned, and the CamelDoclingDocumentStatus and
+     * CamelDoclingDocumentErrors headers tell that it is partial. docling-serve
+     * chunks only the documents that it converted completely, so the chunking
+     * operations return no chunks for such a document. Used with docling-serve
+     * by the conversion, chunking and batch operations, by
+     * CHECK_CONVERSION_STATUS and by the consumer.
+     */
+    private Boolean failOnPartialSuccess = false;
     /**
      * Whether docling-serve replaces the existing text of the documents with
      * the text from OCR (force_ocr). When not set, the server default applies.
@@ -611,6 +623,14 @@ public class DoclingComponentConfiguration
 
     public void setDoTableStructure(Boolean doTableStructure) {
         this.doTableStructure = doTableStructure;
+    }
+
+    public Boolean getFailOnPartialSuccess() {
+        return failOnPartialSuccess;
+    }
+
+    public void setFailOnPartialSuccess(Boolean failOnPartialSuccess) {
+        this.failOnPartialSuccess = failOnPartialSuccess;
     }
 
     public Boolean getForceOcr() {
