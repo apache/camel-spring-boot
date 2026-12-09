@@ -76,6 +76,9 @@ public class UpdateStarterDocPageMojo extends AbstractSpringBootGenerator {
         } else {
             entries = List.of();
         }
+        // modules that are not a component, data format or language (console, jfr, management, ...)
+        // describe themselves in an 'other' catalog entry instead
+        OtherModel other = entries.isEmpty() && getMainDep() != null ? discoverOtherModel() : null;
         List<SBProperty> properties = readSpringBootProperties(baseName);
 
         // load optional hand-written sections from src/main/doc/
@@ -85,13 +88,13 @@ public class UpdateStarterDocPageMojo extends AbstractSpringBootGenerator {
         String limitations = loadSection("limitations.adoc");
 
         // skip starters with no catalog entries, no properties, and no hand-written sections
-        if (entries.isEmpty() && properties.isEmpty() && intro == null && usage == null) {
+        if (entries.isEmpty() && other == null && properties.isEmpty() && intro == null && usage == null) {
             getLog().debug("Skipping starter with no content: " + starterArtifactId);
             return;
         }
 
-        String title = determineTitle(baseName, entries);
-        String description = determineDescription(entries);
+        String title = determineTitle(baseName, entries, other);
+        String description = determineDescription(entries, other);
 
         String page = generatePage(starterArtifactId, baseName, title, description, entries, properties,
                 intro, usage, configuration, limitations);
@@ -230,6 +233,25 @@ public class UpdateStarterDocPageMojo extends AbstractSpringBootGenerator {
         }
     }
 
+    private OtherModel discoverOtherModel() throws IOException {
+        try (JarFile jar = getJarFile()) {
+            if (jar == null) {
+                return null;
+            }
+            Map<String, Supplier<String>> files = getJSonFiles(jar);
+            // the json files of 'other' modules are in the root of the jar
+            for (String name : findNames(jar, "")) {
+                if (name.endsWith(".json")) {
+                    String json = loadOtherJson(files, name.substring(0, name.length() - ".json".length()));
+                    if (json != null) {
+                        return JsonMapper.generateOtherModel(json);
+                    }
+                }
+            }
+        }
+        return null;
+    }
+
     private List<SBProperty> readSpringBootProperties(String baseName) throws IOException {
         List<SBProperty> result = new ArrayList<>();
         Path jsonPath = project.getBasedir().toPath().resolve("src/main/docs/" + baseName + ".json");
@@ -259,9 +281,12 @@ public class UpdateStarterDocPageMojo extends AbstractSpringBootGenerator {
         return result;
     }
 
-    private String determineTitle(String baseName, List<CatalogEntry> entries) {
+    static String determineTitle(String baseName, List<CatalogEntry> entries, OtherModel other) {
         if (!entries.isEmpty()) {
             return entries.get(0).title;
+        }
+        if (other != null && other.getTitle() != null && !other.getTitle().isBlank()) {
+            return other.getTitle();
         }
         // fallback: capitalize the base name
         StringBuilder sb = new StringBuilder();
@@ -277,9 +302,12 @@ public class UpdateStarterDocPageMojo extends AbstractSpringBootGenerator {
         return sb.toString();
     }
 
-    private String determineDescription(List<CatalogEntry> entries) {
+    static String determineDescription(List<CatalogEntry> entries, OtherModel other) {
         if (!entries.isEmpty()) {
             return entries.get(0).description;
+        }
+        if (other != null && other.getDescription() != null) {
+            return other.getDescription();
         }
         return "";
     }

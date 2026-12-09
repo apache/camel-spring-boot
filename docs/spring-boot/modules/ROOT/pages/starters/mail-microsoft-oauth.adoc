@@ -3,6 +3,8 @@
 = Mail Microsoft Oauth
 :artifactid: camel-mail-microsoft-oauth-starter
 
+Camel Mail OAuth2 Authenticator for Microsoft Exchange Online
+
 == Maven coordinates
 
 [source,xml]

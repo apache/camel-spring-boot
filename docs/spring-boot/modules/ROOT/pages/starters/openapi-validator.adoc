@@ -3,6 +3,8 @@
 = Openapi Validator
 :artifactid: camel-openapi-validator-starter
 
+Validate the requests and responses of Rest DSL services against the OpenAPI specification with the Atlassian Swagger Request Validator
+
 == Maven coordinates
 
 [source,xml]

@@ -3,6 +3,8 @@
 = Jsoup
 :artifactid: camel-jsoup-starter
 
+Functions of the simple language to clean, parse and decode HTML with jsoup (htmlClean, htmlParse, htmlDecode)
+
 == Maven coordinates
 
 [source,xml]
