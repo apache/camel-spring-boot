@@ -3,6 +3,8 @@
 = Cloudevents
 :artifactid: camel-cloudevents-starter
 
+Camel support for the CloudEvents specification
+
 == Maven coordinates
 
 [source,xml]

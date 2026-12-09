@@ -3,6 +3,8 @@
 = Management
 :artifactid: camel-management-starter
 
+Camel Management
+
 == Maven coordinates
 
 [source,xml]
