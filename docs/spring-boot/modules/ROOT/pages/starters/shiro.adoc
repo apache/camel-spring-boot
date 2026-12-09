@@ -3,6 +3,8 @@
 = Shiro
 :artifactid: camel-shiro-starter
 
+Security using Shiro
+
 == Maven coordinates
 
 [source,xml]

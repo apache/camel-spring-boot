@@ -3,6 +3,8 @@
 = Openapi Validator
 :artifactid: camel-openapi-validator-starter
 
+OpenAPI validator for Camel Rest DSL
+
 == Maven coordinates
 
 [source,xml]

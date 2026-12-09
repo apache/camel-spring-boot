@@ -3,6 +3,8 @@
 = Diagram
 :artifactid: camel-diagram-starter
 
+Camel Route Diagram rendering
+
 == Maven coordinates
 
 [source,xml]

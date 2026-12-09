@@ -21,6 +21,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 import org.apache.camel.springboot.maven.UpdateStarterDocPageMojo.SBProperty;
+import org.apache.camel.tooling.model.OtherModel;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
@@ -68,6 +69,29 @@ class UpdateStarterDocPageMojoTest {
         assertThat(nullRow).endsWith(" |  | String");
         assertThat(countCells(booleanRow)).isEqualTo(4);
         assertThat(countCells(nullRow)).isEqualTo(4);
+    }
+
+    @Test
+    @DisplayName("A starter of an 'other' module takes its title and description from the catalog entry")
+    void otherModuleTitleAndDescription() {
+        OtherModel other = new OtherModel();
+        other.setTitle("JFR");
+        other.setDescription("Diagnose Camel applications with Java Flight Recorder");
+
+        String title = UpdateStarterDocPageMojo.determineTitle("jfr", List.of(), other);
+        String description = UpdateStarterDocPageMojo.determineDescription(List.of(), other);
+        String page = new UpdateStarterDocPageMojo().generatePage("camel-jfr-starter", "jfr", title, description,
+                List.of(), List.of(), null, null, null, null);
+
+        assertThat(page).contains("= JFR\n:artifactid: camel-jfr-starter\n\n"
+                                  + "Diagnose Camel applications with Java Flight Recorder\n\n== Maven coordinates");
+    }
+
+    @Test
+    @DisplayName("Without a catalog entry the title is the capitalized base name and there is no description")
+    void noCatalogEntry() {
+        assertThat(UpdateStarterDocPageMojo.determineTitle("xml-jaxb", List.of(), null)).isEqualTo("Xml Jaxb");
+        assertThat(UpdateStarterDocPageMojo.determineDescription(List.of(), null)).isEmpty();
     }
 
     private static String generateRow(SBProperty property) {

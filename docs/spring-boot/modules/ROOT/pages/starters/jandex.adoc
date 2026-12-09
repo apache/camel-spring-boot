@@ -3,6 +3,8 @@
 = Jandex
 :artifactid: camel-jandex-starter
 
+Custom class and resource loader using jandex.idx
+
 == Maven coordinates
 
 [source,xml]

@@ -3,6 +3,8 @@
 = Spring Security
 :artifactid: camel-spring-security-starter
 
+Security using Spring Security
+
 == Maven coordinates
 
 [source,xml]

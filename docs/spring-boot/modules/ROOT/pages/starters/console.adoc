@@ -3,6 +3,8 @@
 = Console
 :artifactid: camel-console-starter
 
+Camel Developer Console
+
 == Maven coordinates
 
 [source,xml]

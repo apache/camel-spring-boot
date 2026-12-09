@@ -3,6 +3,8 @@
 = Jsoup
 :artifactid: camel-jsoup-starter
 
+Cleanup HTML content
+
 == Maven coordinates
 
 [source,xml]
