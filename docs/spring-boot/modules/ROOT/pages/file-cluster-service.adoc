@@ -1,3 +1,0 @@
-= File Cluster Service
-
-This page has moved to xref:starters/file-cluster-service.adoc[File Cluster Service].

@@ -1,3 +1,0 @@
-= Kubernetes Cluster Service
-
-This page has moved to xref:starters/kubernetes-cluster-service.adoc[Kubernetes Cluster Service].
