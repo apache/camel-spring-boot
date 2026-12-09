@@ -249,6 +249,12 @@ public class OpenFgaComponentConfiguration
      */
     private Boolean lazyStartProducer = false;
     /**
+     * Complete OpenFGA operations from SDK futures rather than blocking a
+     * routing thread while waiting for the server. The exchange still waits for
+     * the result.
+     */
+    private Boolean asyncProcessing = false;
+    /**
      * The OpenFgaStreamingClient that opens the HTTP request of
      * streamedListObjects. Required when openFgaClient is set; otherwise the
      * component builds one from apiUrl, the credentials and
@@ -580,6 +586,14 @@ public class OpenFgaComponentConfiguration
 
     public void setLazyStartProducer(Boolean lazyStartProducer) {
         this.lazyStartProducer = lazyStartProducer;
+    }
+
+    public Boolean getAsyncProcessing() {
+        return asyncProcessing;
+    }
+
+    public void setAsyncProcessing(Boolean asyncProcessing) {
+        this.asyncProcessing = asyncProcessing;
     }
 
     public OpenFgaStreamingClient getStreamingClient() {

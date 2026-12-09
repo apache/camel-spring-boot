@@ -175,7 +175,7 @@
     {
       "name": "camel.component.iggy.ssl-context-parameters",
       "type": "org.apache.camel.support.jsse.SSLContextParameters",
-      "description": "SSL configuration using an org.apache.camel.support.jsse.SSLContextParameters instance. This takes precedence over tlsEnabled and tlsCertificatePath when configured. The option is a org.apache.camel.support.jsse.SSLContextParameters type.",
+      "description": "Not supported: the Iggy Java client has no option for the TLS settings of an SSLContextParameters (trust store, key store, protocols and cipher suites), so the endpoint fails to start when this option is set. Use tlsEnabled and tlsCertificatePath instead. The option is a org.apache.camel.support.jsse.SSLContextParameters type.",
       "sourceType": "org.apache.camel.component.iggy.springboot.IggyComponentConfiguration"
     },
     {
@@ -213,7 +213,7 @@
     {
       "name": "camel.component.iggy.use-global-ssl-context-parameters",
       "type": "java.lang.Boolean",
-      "description": "Enable usage of global SSL context parameters.",
+      "description": "Not supported: when true and a global SSLContextParameters is configured, the endpoints fail to start, as the Iggy Java client has no option for these TLS settings. Use tlsEnabled and tlsCertificatePath instead.",
       "sourceType": "org.apache.camel.component.iggy.springboot.IggyComponentConfiguration",
       "defaultValue": false
     },

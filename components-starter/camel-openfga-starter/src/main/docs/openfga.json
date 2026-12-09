@@ -39,6 +39,13 @@
       "defaultValue": "http:\/\/localhost:8080"
     },
     {
+      "name": "camel.component.openfga.async-processing",
+      "type": "java.lang.Boolean",
+      "description": "Complete OpenFGA operations from SDK futures rather than blocking a routing thread while waiting for the server. The exchange still waits for the result.",
+      "sourceType": "org.apache.camel.component.openfga.springboot.OpenFgaComponentConfiguration",
+      "defaultValue": false
+    },
+    {
       "name": "camel.component.openfga.authorization-model-id",
       "type": "java.lang.String",
       "description": "The identifier of the authorization model revision to evaluate against. Leave it empty to use whichever model the store considers latest. Pin it in production. A store keeps every model it was ever given and latest moves the moment somebody writes a new one, so an unpinned endpoint can start answering a different question than the one it was reviewed with - without any change to the route. Pinning also makes a model rollout a deliberate, reviewable configuration change.",

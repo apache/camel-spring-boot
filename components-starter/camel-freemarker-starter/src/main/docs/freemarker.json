@@ -23,7 +23,7 @@
     {
       "name": "camel.component.freemarker.allow-template-from-header",
       "type": "java.lang.Boolean",
-      "description": "Whether the producer reads the CamelFreemarkerResourceUri, CamelFreemarkerTemplate and CamelFreemarkerDataModel headers. If false, the producer ignores all three headers. A template from a header can do all that FreeMarker allows, such as calling the methods of the objects in the data model and, with the default settings of FreeMarker, running commands with the ?new built-in, and the CamelFreemarkerResourceUri header can name any resource, such as a file or an http URL. Enable it only when the route sets these headers, not a message sender.",
+      "description": "Whether the producer reads the CamelFreemarkerResourceUri, CamelFreemarkerTemplate and CamelFreemarkerDataModel headers. If false, the producer ignores all three headers. A template from a header uses the SAFER class resolver of FreeMarker for the ?new built-in, unless the Configuration has a class resolver other than the default, and can do all else that FreeMarker allows, such as calling the methods of the objects in the data model and including other templates. The CamelFreemarkerResourceUri header can name any resource, such as a file or an http URL, and selects only the template: the options of the endpoint stay as they are. Enable it only when the route sets these headers, not a message sender.",
       "sourceType": "org.apache.camel.component.freemarker.springboot.FreemarkerComponentConfiguration",
       "defaultValue": false
     },

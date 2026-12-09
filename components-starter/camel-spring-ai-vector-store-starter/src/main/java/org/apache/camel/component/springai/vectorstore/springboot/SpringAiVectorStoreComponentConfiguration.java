@@ -49,7 +49,8 @@ public class SpringAiVectorStoreComponentConfiguration
      * The filter on the metadata of the documents for SIMILARITY_SEARCH, in the
      * portable filter expression syntax of Spring AI, for example country ==
      * 'UK' && year >= 2020. The CamelSpringAiVectorStoreFilterExpression header
-     * replaces this option. DELETE does not delete by filter.
+     * replaces this option. Only SIMILARITY_SEARCH uses it: DELETE does not
+     * delete by filter, and fails without ids.
      */
     private String filterExpression;
     /**

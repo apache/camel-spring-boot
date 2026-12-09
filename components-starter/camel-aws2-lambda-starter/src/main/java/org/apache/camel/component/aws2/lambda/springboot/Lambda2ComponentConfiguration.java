@@ -160,6 +160,15 @@ public class Lambda2ComponentConfiguration
      */
     private String accessKey;
     /**
+     * Whether createFunction and updateFunction may take the code of the
+     * function from the local .zip file named by the CamelAwsLambdaZipFile
+     * header. Disabled by default, and then a message with this header fails;
+     * set the file as the message body instead. Enable it only when the source
+     * of the header is trusted, since it lets a message choose the local file
+     * that is uploaded.
+     */
+    private Boolean allowZipFileFromHeader = false;
+    /**
      * The name of the profile in the AWS shared credentials and config files,
      * used when useProfileCredentialsProvider is true. If not set, the AWS SDK
      * uses its default profile, which the AWS_PROFILE environment variable can
@@ -342,6 +351,14 @@ public class Lambda2ComponentConfiguration
 
     public void setAccessKey(String accessKey) {
         this.accessKey = accessKey;
+    }
+
+    public Boolean getAllowZipFileFromHeader() {
+        return allowZipFileFromHeader;
+    }
+
+    public void setAllowZipFileFromHeader(Boolean allowZipFileFromHeader) {
+        this.allowZipFileFromHeader = allowZipFileFromHeader;
     }
 
     public String getProfileCredentialsName() {

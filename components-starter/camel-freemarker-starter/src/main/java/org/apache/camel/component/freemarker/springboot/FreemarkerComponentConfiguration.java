@@ -46,17 +46,6 @@ public class FreemarkerComponentConfiguration
      */
     private Boolean allowContextMapAll = false;
     /**
-     * Whether the producer reads the CamelFreemarkerResourceUri,
-     * CamelFreemarkerTemplate and CamelFreemarkerDataModel headers. If false,
-     * the producer ignores all three headers. A template from a header can do
-     * all that FreeMarker allows, such as calling the methods of the objects in
-     * the data model and, with the default settings of FreeMarker, running
-     * commands with the ?new built-in, and the CamelFreemarkerResourceUri
-     * header can name any resource, such as a file or an http URL. Enable it
-     * only when the route sets these headers, not a message sender.
-     */
-    private Boolean allowTemplateFromHeader = false;
-    /**
      * Whether the endpoints of the component cache their template, unless the
      * contentCache option of the endpoint says otherwise. The producer reads a
      * resourceUri with a scheme, such as classpath: or file:, once and keeps
@@ -104,6 +93,20 @@ public class FreemarkerComponentConfiguration
      * is a freemarker.template.Configuration type.
      */
     private Configuration configuration;
+    /**
+     * Whether the producer reads the CamelFreemarkerResourceUri,
+     * CamelFreemarkerTemplate and CamelFreemarkerDataModel headers. If false,
+     * the producer ignores all three headers. A template from a header uses the
+     * SAFER class resolver of FreeMarker for the ?new built-in, unless the
+     * Configuration has a class resolver other than the default, and can do all
+     * else that FreeMarker allows, such as calling the methods of the objects
+     * in the data model and including other templates. The
+     * CamelFreemarkerResourceUri header can name any resource, such as a file
+     * or an http URL, and selects only the template: the options of the
+     * endpoint stay as they are. Enable it only when the route sets these
+     * headers, not a message sender.
+     */
+    private Boolean allowTemplateFromHeader = false;
 
     public Boolean getAllowContextMapAll() {
         return allowContextMapAll;
@@ -111,14 +114,6 @@ public class FreemarkerComponentConfiguration
 
     public void setAllowContextMapAll(Boolean allowContextMapAll) {
         this.allowContextMapAll = allowContextMapAll;
-    }
-
-    public Boolean getAllowTemplateFromHeader() {
-        return allowTemplateFromHeader;
-    }
-
-    public void setAllowTemplateFromHeader(Boolean allowTemplateFromHeader) {
-        this.allowTemplateFromHeader = allowTemplateFromHeader;
     }
 
     public Boolean getContentCache() {
@@ -159,5 +154,13 @@ public class FreemarkerComponentConfiguration
 
     public void setConfiguration(Configuration configuration) {
         this.configuration = configuration;
+    }
+
+    public Boolean getAllowTemplateFromHeader() {
+        return allowTemplateFromHeader;
+    }
+
+    public void setAllowTemplateFromHeader(Boolean allowTemplateFromHeader) {
+        this.allowTemplateFromHeader = allowTemplateFromHeader;
     }
 }

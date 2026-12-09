@@ -40,7 +40,7 @@
     {
       "name": "camel.component.spring-ai-vector-store.filter-expression",
       "type": "java.lang.String",
-      "description": "The filter on the metadata of the documents for SIMILARITY_SEARCH, in the portable filter expression syntax of Spring AI, for example country == 'UK' && year >= 2020. The CamelSpringAiVectorStoreFilterExpression header replaces this option. DELETE does not delete by filter.",
+      "description": "The filter on the metadata of the documents for SIMILARITY_SEARCH, in the portable filter expression syntax of Spring AI, for example country == 'UK' && year >= 2020. The CamelSpringAiVectorStoreFilterExpression header replaces this option. Only SIMILARITY_SEARCH uses it: DELETE does not delete by filter, and fails without ids.",
       "sourceType": "org.apache.camel.component.springai.vectorstore.springboot.SpringAiVectorStoreComponentConfiguration"
     },
     {

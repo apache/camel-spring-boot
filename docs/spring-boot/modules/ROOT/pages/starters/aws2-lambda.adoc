@@ -23,12 +23,13 @@ Please refer to the above links for usage and configuration details.
 
 == Spring Boot Auto-Configuration
 
-The starter supports 25 options, which are listed below.
+The starter supports 26 options, which are listed below.
 
 [width="100%",cols="2,5,^1,2",options="header"]
 |===
 | Name | Description | Default | Type
 | camel.component.aws2-lambda.access-key | The access key ID of the AWS credentials, used together with the secretKey option. The endpoint requires it, unless awsLambdaClient is set or useDefaultCredentialsProvider or useProfileCredentialsProvider is true. It is also required when useSessionCredentials is true. |  | String
+| camel.component.aws2-lambda.allow-zip-file-from-header | Whether createFunction and updateFunction may take the code of the function from the local .zip file named by the CamelAwsLambdaZipFile header. Disabled by default, and then a message with this header fails; set the file as the message body instead. Enable it only when the source of the header is trusted, since it lets a message choose the local file that is uploaded. | false | Boolean
 | camel.component.aws2-lambda.autowired-enabled | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | Boolean
 | camel.component.aws2-lambda.aws-lambda-client | To use a custom software.amazon.awssdk.services.lambda.LambdaClient, which is autowired when the registry has a single one. When this option is set, the credentials, region, proxy, endpoint override and trustAllCertificates options are not used. The endpoint does not close a client that is set or autowired. The option is a software.amazon.awssdk.services.lambda.LambdaClient type. |  | LambdaClient
 | camel.component.aws2-lambda.configuration | The configuration that the endpoints of this component start from. Each endpoint gets a copy of it, and the options of the endpoint replace its values. The option is a org.apache.camel.component.aws2.lambda.Lambda2Configuration type. |  | Lambda2Configuration

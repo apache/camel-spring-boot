@@ -78,13 +78,6 @@ public class StepFunctions2ComponentConfiguration
      */
     private Boolean pojoRequest = false;
     /**
-     * The name of the profile in the AWS shared credentials and config files,
-     * used when useProfileCredentialsProvider is true. If not set, the AWS SDK
-     * uses its default profile, which the AWS_PROFILE environment variable can
-     * change.
-     */
-    private String profileCredentialsName;
-    /**
      * The AWS region of Step Functions, as a region ID such as eu-west-1, which
      * is the value of Region.EU_WEST_1.id(). If not set, the AWS SDK takes the
      * region from its default region provider chain, for example the AWS_REGION
@@ -105,20 +98,6 @@ public class StepFunctions2ComponentConfiguration
      * prefix before its host for startSyncExecution.
      */
     private String uriEndpointOverride;
-    /**
-     * Whether to load the credentials with the default credentials provider
-     * chain of the AWS SDK, which looks in system properties, environment
-     * variables, the shared credentials and config files, and the container or
-     * instance role. It takes precedence over the other credentials options.
-     */
-    private Boolean useDefaultCredentialsProvider = false;
-    /**
-     * Whether to load the credentials from a profile of the AWS shared
-     * credentials and config files, the one of the profileCredentialsName
-     * option. It is not used when useDefaultCredentialsProvider is true, and it
-     * takes precedence over the session and static credentials.
-     */
-    private Boolean useProfileCredentialsProvider = false;
     /**
      * Whether autowiring is enabled. This is used for automatic autowiring
      * options (the option must be marked as autowired) by looking up in the
@@ -173,6 +152,13 @@ public class StepFunctions2ComponentConfiguration
      */
     private String accessKey;
     /**
+     * The name of the profile in the AWS shared credentials and config files,
+     * used when useProfileCredentialsProvider is true. If not set, the AWS SDK
+     * uses its default profile, which the AWS_PROFILE environment variable can
+     * change.
+     */
+    private String profileCredentialsName;
+    /**
      * The secret access key of the AWS credentials, used together with the
      * accessKey option. It is required, unless awsSfnClient is set or
      * useDefaultCredentialsProvider or useProfileCredentialsProvider is true.
@@ -186,6 +172,20 @@ public class StepFunctions2ComponentConfiguration
      * one of the three is missing, creating the client fails.
      */
     private String sessionToken;
+    /**
+     * Whether to load the credentials with the default credentials provider
+     * chain of the AWS SDK, which looks in system properties, environment
+     * variables, the shared credentials and config files, and the container or
+     * instance role. It takes precedence over the other credentials options.
+     */
+    private Boolean useDefaultCredentialsProvider = false;
+    /**
+     * Whether to load the credentials from a profile of the AWS shared
+     * credentials and config files, the one of the profileCredentialsName
+     * option. It is not used when useDefaultCredentialsProvider is true, and it
+     * takes precedence over the session and static credentials.
+     */
+    private Boolean useProfileCredentialsProvider = false;
     /**
      * Whether to use temporary credentials made of the accessKey, secretKey and
      * sessionToken options, for example those of an assumed IAM role. It is not
@@ -234,14 +234,6 @@ public class StepFunctions2ComponentConfiguration
         this.pojoRequest = pojoRequest;
     }
 
-    public String getProfileCredentialsName() {
-        return profileCredentialsName;
-    }
-
-    public void setProfileCredentialsName(String profileCredentialsName) {
-        this.profileCredentialsName = profileCredentialsName;
-    }
-
     public String getRegion() {
         return region;
     }
@@ -264,24 +256,6 @@ public class StepFunctions2ComponentConfiguration
 
     public void setUriEndpointOverride(String uriEndpointOverride) {
         this.uriEndpointOverride = uriEndpointOverride;
-    }
-
-    public Boolean getUseDefaultCredentialsProvider() {
-        return useDefaultCredentialsProvider;
-    }
-
-    public void setUseDefaultCredentialsProvider(
-            Boolean useDefaultCredentialsProvider) {
-        this.useDefaultCredentialsProvider = useDefaultCredentialsProvider;
-    }
-
-    public Boolean getUseProfileCredentialsProvider() {
-        return useProfileCredentialsProvider;
-    }
-
-    public void setUseProfileCredentialsProvider(
-            Boolean useProfileCredentialsProvider) {
-        this.useProfileCredentialsProvider = useProfileCredentialsProvider;
     }
 
     public Boolean getAutowiredEnabled() {
@@ -348,6 +322,14 @@ public class StepFunctions2ComponentConfiguration
         this.accessKey = accessKey;
     }
 
+    public String getProfileCredentialsName() {
+        return profileCredentialsName;
+    }
+
+    public void setProfileCredentialsName(String profileCredentialsName) {
+        this.profileCredentialsName = profileCredentialsName;
+    }
+
     public String getSecretKey() {
         return secretKey;
     }
@@ -362,6 +344,24 @@ public class StepFunctions2ComponentConfiguration
 
     public void setSessionToken(String sessionToken) {
         this.sessionToken = sessionToken;
+    }
+
+    public Boolean getUseDefaultCredentialsProvider() {
+        return useDefaultCredentialsProvider;
+    }
+
+    public void setUseDefaultCredentialsProvider(
+            Boolean useDefaultCredentialsProvider) {
+        this.useDefaultCredentialsProvider = useDefaultCredentialsProvider;
+    }
+
+    public Boolean getUseProfileCredentialsProvider() {
+        return useProfileCredentialsProvider;
+    }
+
+    public void setUseProfileCredentialsProvider(
+            Boolean useProfileCredentialsProvider) {
+        this.useProfileCredentialsProvider = useProfileCredentialsProvider;
     }
 
     public Boolean getUseSessionCredentials() {

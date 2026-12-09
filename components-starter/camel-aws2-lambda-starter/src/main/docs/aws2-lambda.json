@@ -20,6 +20,13 @@
       "sourceType": "org.apache.camel.component.aws2.lambda.springboot.Lambda2ComponentConfiguration"
     },
     {
+      "name": "camel.component.aws2-lambda.allow-zip-file-from-header",
+      "type": "java.lang.Boolean",
+      "description": "Whether createFunction and updateFunction may take the code of the function from the local .zip file named by the CamelAwsLambdaZipFile header. Disabled by default, and then a message with this header fails; set the file as the message body instead. Enable it only when the source of the header is trusted, since it lets a message choose the local file that is uploaded.",
+      "sourceType": "org.apache.camel.component.aws2.lambda.springboot.Lambda2ComponentConfiguration",
+      "defaultValue": false
+    },
+    {
       "name": "camel.component.aws2-lambda.autowired-enabled",
       "type": "java.lang.Boolean",
       "description": "Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc.",
