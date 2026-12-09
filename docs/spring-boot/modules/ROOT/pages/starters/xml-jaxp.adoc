@@ -3,6 +3,8 @@
 = Xml Jaxp
 :artifactid: camel-xml-jaxp-starter
 
+Camel XML JAXP
+
 == Maven coordinates
 
 [source,xml]
