@@ -3,6 +3,8 @@
 = Observability Services
 :artifactid: camel-observability-services-starter
 
+Camel Observability Services
+
 == Maven coordinates
 
 [source,xml]
