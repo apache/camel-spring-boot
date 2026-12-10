@@ -19,6 +19,7 @@ package org.apache.camel.component.langchain4j.chat.springboot;
 import java.time.Duration;
 import java.util.Map;
 import dev.langchain4j.model.chat.ChatModel;
+import dev.langchain4j.model.chat.request.ResponseFormat;
 import org.apache.camel.component.langchain4j.chat.LangChain4jChatComponent;
 import org.apache.camel.component.langchain4j.chat.LangChain4jChatConfiguration;
 import org.apache.camel.component.langchain4j.chat.LangChain4jChatOperations;
@@ -59,6 +60,13 @@ public class LangChain4jChatComponentConfiguration
      */
     private LangChain4jChatConfiguration configuration;
     /**
+     * A JSON schema (a JSON object) that the answer must follow (structured
+     * output), sent as a JSON response format. Inline JSON, or a resource such
+     * as resource:classpath:schema.json. Camel does not validate the answer
+     * against it. Cannot be combined with responseFormat.
+     */
+    private String jsonSchema;
+    /**
      * Whether the producer should be started lazy (on the first message). By
      * starting lazy you can use this to allow CamelContext and routes to
      * startup in situations where a producer may otherwise fail during starting
@@ -69,6 +77,13 @@ public class LangChain4jChatComponentConfiguration
      * and prolong the total processing time of the processing.
      */
     private Boolean lazyStartProducer = false;
+    /**
+     * The LangChain4j response format to request from the model. Supply a
+     * ResponseFormat bean, for example one containing a JSON Schema, by
+     * referencing it from the endpoint (responseFormat=#myResponseFormat). The
+     * option is a dev.langchain4j.model.chat.request.ResponseFormat type.
+     */
+    private ResponseFormat responseFormat;
     /**
      * Whether autowiring is enabled. This is used for automatic autowiring
      * options (the option must be marked as autowired) by looking up in the
@@ -164,12 +179,28 @@ public class LangChain4jChatComponentConfiguration
         this.configuration = configuration;
     }
 
+    public String getJsonSchema() {
+        return jsonSchema;
+    }
+
+    public void setJsonSchema(String jsonSchema) {
+        this.jsonSchema = jsonSchema;
+    }
+
     public Boolean getLazyStartProducer() {
         return lazyStartProducer;
     }
 
     public void setLazyStartProducer(Boolean lazyStartProducer) {
         this.lazyStartProducer = lazyStartProducer;
+    }
+
+    public ResponseFormat getResponseFormat() {
+        return responseFormat;
+    }
+
+    public void setResponseFormat(ResponseFormat responseFormat) {
+        this.responseFormat = responseFormat;
     }
 
     public Boolean getAutowiredEnabled() {

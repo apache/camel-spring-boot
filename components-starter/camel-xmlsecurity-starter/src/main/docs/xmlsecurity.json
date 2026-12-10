@@ -49,6 +49,13 @@
       "defaultValue": true
     },
     {
+      "name": "camel.component.xmlsecurity-sign.allow-schema-from-header",
+      "type": "java.lang.Boolean",
+      "description": "Whether a message can replace the schema of the endpoint with the CamelXmlSignatureSchemaResourceUri header. The header value is loaded from the classpath when it has no scheme, and may use only the classpath:, file:, http: and https: schemes. An empty header value is ignored. Enable it only when the route sets this header, not when it is taken from incoming messages.",
+      "sourceType": "org.apache.camel.component.xmlsecurity.springboot.XmlSignerComponentConfiguration",
+      "defaultValue": false
+    },
+    {
       "name": "camel.component.xmlsecurity-sign.autowired-enabled",
       "type": "java.lang.Boolean",
       "description": "Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc.",
@@ -196,7 +203,7 @@
     {
       "name": "camel.component.xmlsecurity-sign.schema-resource-uri",
       "type": "java.lang.String",
-      "description": "The XML schema that the message body is validated against while it is parsed, loaded as a resource from the classpath by default. The schema also declares which attributes are of type ID, so it is required for a detached signature and when a reference URI points to an ID. The CamelXmlSignatureSchemaResourceUri header replaces this option.",
+      "description": "The XML schema that the message body is validated against while it is parsed, loaded as a resource from the classpath by default. The schema also declares which attributes are of type ID, so it is required for a detached signature and when a reference URI points to an ID. The CamelXmlSignatureSchemaResourceUri header replaces this option when allowSchemaFromHeader is enabled.",
       "sourceType": "org.apache.camel.component.xmlsecurity.springboot.XmlSignerComponentConfiguration"
     },
     {
@@ -235,6 +242,13 @@
       "type": "java.util.List<javax.xml.crypto.dsig.spec.XPathFilterParameterSpec>",
       "description": "XPaths, as javax.xml.crypto.dsig.spec.XPathFilterParameterSpec created with XmlSignatureHelper.getXpathFilter, that select ID attributes; setting them makes the signatures detached. For each element with a selected ID attribute, the signer creates a signature whose reference URI is # followed by the attribute value, adds it as the last child of the parent of that element, and signs deeper elements first. Requires schemaResourceUri and cannot be combined with parentLocalName or parentXpath. The CamelXmlSignatureXpathsToIdAttributes header replaces this option.",
       "sourceType": "org.apache.camel.component.xmlsecurity.springboot.XmlSignerComponentConfiguration"
+    },
+    {
+      "name": "camel.component.xmlsecurity-verify.allow-schema-from-header",
+      "type": "java.lang.Boolean",
+      "description": "Whether a message can replace the schema of the endpoint with the CamelXmlSignatureSchemaResourceUri header. The header value is loaded from the classpath when it has no scheme, and may use only the classpath:, file:, http: and https: schemes. An empty header value is ignored. Enable it only when the route sets this header, not when it is taken from incoming messages.",
+      "sourceType": "org.apache.camel.component.xmlsecurity.springboot.XmlVerifierComponentConfiguration",
+      "defaultValue": false
     },
     {
       "name": "camel.component.xmlsecurity-verify.autowired-enabled",
@@ -323,7 +337,7 @@
     {
       "name": "camel.component.xmlsecurity-verify.schema-resource-uri",
       "type": "java.lang.String",
-      "description": "The XML schema that the message body is validated against while it is parsed, loaded as a resource from the classpath by default. The schema also declares which attributes are of type ID, so it is required for a detached signature and when a reference URI points to an ID. The CamelXmlSignatureSchemaResourceUri header replaces this option.",
+      "description": "The XML schema that the message body is validated against while it is parsed, loaded as a resource from the classpath by default. The schema also declares which attributes are of type ID, so it is required for a detached signature and when a reference URI points to an ID. The CamelXmlSignatureSchemaResourceUri header replaces this option when allowSchemaFromHeader is enabled.",
       "sourceType": "org.apache.camel.component.xmlsecurity.springboot.XmlVerifierComponentConfiguration"
     },
     {

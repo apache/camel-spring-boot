@@ -110,6 +110,12 @@
       "defaultValue": false
     },
     {
+      "name": "camel.component.docling.chart-extraction-preset",
+      "type": "java.lang.String",
+      "description": "The preset of the chart extraction model of docling-serve (chart_extraction_preset), with doChartExtraction, such as granite_vision_v4, or default for the default preset of the server. The server must allow the preset. When not set, the server default applies. Used by the docling-serve conversions only.",
+      "sourceType": "org.apache.camel.component.docling.springboot.DoclingComponentConfiguration"
+    },
+    {
       "name": "camel.component.docling.chunking-include-raw-text",
       "type": "java.lang.Boolean",
       "description": "Whether each chunk of the chunking operations also holds raw_text, the text without the context of its headings, besides text.",
@@ -143,6 +149,12 @@
       "defaultValue": false
     },
     {
+      "name": "camel.component.docling.code-formula-preset",
+      "type": "java.lang.String",
+      "description": "The preset of the model of docling-serve that recognizes code and formulas (code_formula_preset), with doCodeEnrichment or doFormulaEnrichment: default for the default preset of the server, or another preset that the server allows. When not set, the server default applies. Used by the docling-serve conversions only.",
+      "sourceType": "org.apache.camel.component.docling.springboot.DoclingComponentConfiguration"
+    },
+    {
       "name": "camel.component.docling.configuration",
       "type": "org.apache.camel.component.docling.DoclingConfiguration",
       "description": "The shared configuration of the endpoints: each endpoint starts from a copy of it. The option is a org.apache.camel.component.docling.DoclingConfiguration type.",
@@ -161,6 +173,12 @@
       "sourceType": "org.apache.camel.spring.boot.ComponentConfigurationPropertiesCommon$CustomizerProperties"
     },
     {
+      "name": "camel.component.docling.do-chart-extraction",
+      "type": "java.lang.Boolean",
+      "description": "Whether docling-serve extracts the data of the bar, pie and line charts with a vision-language model (do_chart_extraction). When not set, the server default (false) applies. Used by the docling-serve conversions only.",
+      "sourceType": "org.apache.camel.component.docling.springboot.DoclingComponentConfiguration"
+    },
+    {
       "name": "camel.component.docling.do-code-enrichment",
       "type": "java.lang.Boolean",
       "description": "Whether docling-serve runs the code enrichment model on the code blocks. When not set, the server default applies. Used by the docling-serve conversions only.",
@@ -177,6 +195,13 @@
       "type": "java.lang.Boolean",
       "description": "The do_ocr value sent to docling-serve. When not set, false is sent if enableOCR is false, true if ocrLanguage is set, and otherwise nothing, so the server default applies. Used by the docling-serve conversions only.",
       "sourceType": "org.apache.camel.component.docling.springboot.DoclingComponentConfiguration"
+    },
+    {
+      "name": "camel.component.docling.do-pdf-heading-hierarchy",
+      "type": "java.lang.Boolean",
+      "description": "Whether docling-serve infers the levels of the section headers of PDF and image documents from the bookmarks, the numbering and the font style of the headings (do_pdf_heading_hierarchy), with the default settings of the server. When false, every heading has level 1. Standard pipeline only. Used by the docling-serve conversions only.",
+      "sourceType": "org.apache.camel.component.docling.springboot.DoclingComponentConfiguration",
+      "defaultValue": false
     },
     {
       "name": "camel.component.docling.do-picture-classification",
@@ -274,6 +299,12 @@
       "defaultValue": true
     },
     {
+      "name": "camel.component.docling.include-page-images",
+      "type": "java.lang.Boolean",
+      "description": "Whether docling-serve generates an image of each whole page and includes it in the output (include_page_images), independently of includeImages, which covers the pictures only. When not set, the server default (false) applies. Used by the docling-serve conversions only.",
+      "sourceType": "org.apache.camel.component.docling.springboot.DoclingComponentConfiguration"
+    },
+    {
       "name": "camel.component.docling.include-raw-metadata",
       "type": "java.lang.Boolean",
       "description": "Whether EXTRACT_METADATA also returns the whole Docling document as a Map, in the rawMetadata of the DocumentMetadata and, with includeMetadataInHeaders, in the CamelDoclingMetadataRaw header.",
@@ -284,6 +315,12 @@
       "name": "camel.component.docling.input-base-directory",
       "type": "java.lang.String",
       "description": "When set, every local input file path must resolve inside this directory once normalized. Applies to the CamelDoclingInputFilePath header, to file path message bodies, and to the paths used by the batch operations. When empty, no directory restriction is applied.",
+      "sourceType": "org.apache.camel.component.docling.springboot.DoclingComponentConfiguration"
+    },
+    {
+      "name": "camel.component.docling.layout-preset",
+      "type": "java.lang.String",
+      "description": "The preset of the layout model of docling-serve (layout_preset): default for the default preset of the server, or another preset that the server allows. When not set, the server default applies. Used by the docling-serve conversions only.",
       "sourceType": "org.apache.camel.component.docling.springboot.DoclingComponentConfiguration"
     },
     {
@@ -301,6 +338,12 @@
       "defaultValue": 52428800
     },
     {
+      "name": "camel.component.docling.md-compact-tables",
+      "type": "java.lang.Boolean",
+      "description": "Whether the tables of the Markdown output of docling-serve are compact, without padding in the columns (md_compact_tables), which suits large tables and further processing. When not set, the server default (false) applies. Used by the docling-serve conversions only.",
+      "sourceType": "org.apache.camel.component.docling.springboot.DoclingComponentConfiguration"
+    },
+    {
       "name": "camel.component.docling.md-page-break-placeholder",
       "type": "java.lang.String",
       "description": "Text that docling-serve puts between the pages of the Markdown output. Used by the docling-serve conversions only.",
@@ -313,15 +356,15 @@
       "sourceType": "org.apache.camel.component.docling.springboot.DoclingComponentConfiguration"
     },
     {
-      "name": "camel.component.docling.ocr-engine",
-      "type": "java.lang.String",
-      "description": "The OCR engine of docling-serve. When not set, the server default applies. Used by the docling-serve conversions only.",
-      "sourceType": "org.apache.camel.component.docling.springboot.DoclingComponentConfiguration"
-    },
-    {
       "name": "camel.component.docling.ocr-language",
       "type": "java.lang.String",
       "description": "Language code for OCR processing. With the docling CLI, en is used when it is not set. With docling-serve, setting it turns OCR on (do_ocr=true) unless enableOCR or doOcr is false, and when it is not set the server uses its own default languages.",
+      "sourceType": "org.apache.camel.component.docling.springboot.DoclingComponentConfiguration"
+    },
+    {
+      "name": "camel.component.docling.ocr-preset",
+      "type": "java.lang.String",
+      "description": "The OCR preset of docling-serve (ocr_preset): an OCR engine such as auto, easyocr, rapidocr, tesserocr, tesseract or ocrmac, or a custom OCR preset of the server (docling-serve 1.37.0 or later). Unlike the other presets, there is no built-in default preset: docling-serve rejects default unless a custom OCR preset has that name. It replaces ocrEngine, and wins over it when both are set. When not set, the server default applies. Used by the docling-serve conversions only.",
       "sourceType": "org.apache.camel.component.docling.springboot.DoclingComponentConfiguration"
     },
     {
@@ -340,14 +383,32 @@
     {
       "name": "camel.component.docling.output-format",
       "type": "java.lang.String",
-      "description": "Output format of the SUBMIT_ASYNC_CONVERSION operation; the other operations always use their own format. The html_split_page value is rejected, as docling-serve does not return the split pages; use html instead. An unknown value, such as a typo, is rejected as well",
+      "description": "Output format of the SUBMIT_ASYNC_CONVERSION operation; the other operations always use their own format. The html_split_page value is rejected, as docling-serve does not return the split pages; use html instead. doclang is DocLang, the native format of Granite-Docling v2. An unknown value, such as a typo, is rejected as well",
       "sourceType": "org.apache.camel.component.docling.springboot.DoclingComponentConfiguration",
       "defaultValue": "markdown"
+    },
+    {
+      "name": "camel.component.docling.page-range",
+      "type": "java.lang.String",
+      "description": "The pages that docling-serve converts (page_range): FIRST-LAST, such as 2-5, or a single page. The first page is 1. When not set, all the pages are converted. Used by the docling-serve conversions only.",
+      "sourceType": "org.apache.camel.component.docling.springboot.DoclingComponentConfiguration"
     },
     {
       "name": "camel.component.docling.pdf-backend",
       "type": "java.lang.String",
       "description": "The backend docling-serve uses to parse PDF files. When not set, the server default applies. Used by the docling-serve conversions only.",
+      "sourceType": "org.apache.camel.component.docling.springboot.DoclingComponentConfiguration"
+    },
+    {
+      "name": "camel.component.docling.picture-classification-preset",
+      "type": "java.lang.String",
+      "description": "The preset of the picture classification model of docling-serve (picture_classification_preset), with doPictureClassification: default for the default preset of the server, or another preset that the server allows. When not set, the server default applies. Used by the docling-serve conversions only.",
+      "sourceType": "org.apache.camel.component.docling.springboot.DoclingComponentConfiguration"
+    },
+    {
+      "name": "camel.component.docling.picture-description-preset",
+      "type": "java.lang.String",
+      "description": "The preset of the vision-language model that describes the pictures in docling-serve (picture_description_preset), with doPictureDescription, such as smolvlm or granite_vision, or default for the default preset of the server. The server must allow the preset. When not set, the server default applies. Used by the docling-serve conversions only.",
       "sourceType": "org.apache.camel.component.docling.springboot.DoclingComponentConfiguration"
     },
     {
@@ -383,6 +444,12 @@
       "sourceType": "org.apache.camel.component.docling.springboot.DoclingComponentConfiguration"
     },
     {
+      "name": "camel.component.docling.table-structure-preset",
+      "type": "java.lang.String",
+      "description": "The preset of the table structure model of docling-serve (table_structure_preset), such as tableformer_v1_accurate, tableformer_v1_fast, tableformer_v2, or default for the default preset of the server. The server must allow the preset. When set, docling-serve ignores tableMode and tableCellMatching. When not set, the server default applies. Used by the docling-serve conversions only.",
+      "sourceType": "org.apache.camel.component.docling.springboot.DoclingComponentConfiguration"
+    },
+    {
       "name": "camel.component.docling.use-async-mode",
       "type": "java.lang.Boolean",
       "description": "Whether the conversions use the async API of docling-serve: the task is submitted, its status is polled every asyncPollInterval, and the producer waits for the result up to asyncTimeout. Applies to the conversion and batch operations, not to EXTRACT_METADATA and the chunking operations. The CamelDoclingUseAsyncMode header overrides it per message.",
@@ -397,6 +464,12 @@
       "defaultValue": false
     },
     {
+      "name": "camel.component.docling.vlm-pipeline-preset",
+      "type": "java.lang.String",
+      "description": "The preset of the VLM pipeline of docling-serve (vlm_pipeline_preset), sent as it is: default for the default preset of the server (Granite-Docling v2 granite_docling_v2_500m since docling-serve 1.41.0), or the ID of a preset such as granite_docling_v2_2b. The server must allow the preset. When not set, docling-serve runs the VLM pipeline with the legacy Granite-Docling model, not with its default preset. Used by the docling-serve conversions only.",
+      "sourceType": "org.apache.camel.component.docling.springboot.DoclingComponentConfiguration"
+    },
+    {
       "name": "camel.component.docling.working-directory",
       "type": "java.lang.String",
       "description": "Working directory of the docling CLI process. When not set, the process runs in the working directory of the JVM. Not used with useDoclingServe.",
@@ -408,6 +481,14 @@
       "description": "Header name for API key authentication. Deprecation note: Not used: the docling-serve client always sends the API key in the X-Api-Key header",
       "sourceType": "org.apache.camel.component.docling.springboot.DoclingComponentConfiguration",
       "defaultValue": "X-Api-Key",
+      "deprecated": true,
+      "deprecation": {}
+    },
+    {
+      "name": "camel.component.docling.ocr-engine",
+      "type": "java.lang.String",
+      "description": "The OCR engine of docling-serve (ocr_engine). When not set, the server default applies. Used by the docling-serve conversions only. Deprecation note: docling-serve deprecates ocr_engine in favour of ocr_preset: use ocrPreset, with the engine in lower case, such as ocrPreset=tesseract. ocrPreset wins when both are set. The --ocr-engine flag of the docling CLI is not deprecated",
+      "sourceType": "org.apache.camel.component.docling.springboot.DoclingComponentConfiguration",
       "deprecated": true,
       "deprecation": {}
     }

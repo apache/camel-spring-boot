@@ -211,7 +211,8 @@ public class XmlSignerComponentConfiguration
      * parsed, loaded as a resource from the classpath by default. The schema
      * also declares which attributes are of type ID, so it is required for a
      * detached signature and when a reference URI points to an ID. The
-     * CamelXmlSignatureSchemaResourceUri header replaces this option.
+     * CamelXmlSignatureSchemaResourceUri header replaces this option when
+     * allowSchemaFromHeader is enabled.
      */
     private String schemaResourceUri;
     /**
@@ -252,6 +253,15 @@ public class XmlSignerComponentConfiguration
      * this option.
      */
     private List<XPathFilterParameterSpec> xpathsToIdAttributes;
+    /**
+     * Whether a message can replace the schema of the endpoint with the
+     * CamelXmlSignatureSchemaResourceUri header. The header value is loaded
+     * from the classpath when it has no scheme, and may use only the
+     * classpath:, file:, http: and https: schemes. An empty header value is
+     * ignored. Enable it only when the route sets this header, not when it is
+     * taken from incoming messages.
+     */
+    private Boolean allowSchemaFromHeader = false;
     /**
      * Whether autowiring is enabled. This is used for automatic autowiring
      * options (the option must be marked as autowired) by looking up in the
@@ -488,6 +498,14 @@ public class XmlSignerComponentConfiguration
     public void setXpathsToIdAttributes(
             List<XPathFilterParameterSpec> xpathsToIdAttributes) {
         this.xpathsToIdAttributes = xpathsToIdAttributes;
+    }
+
+    public Boolean getAllowSchemaFromHeader() {
+        return allowSchemaFromHeader;
+    }
+
+    public void setAllowSchemaFromHeader(Boolean allowSchemaFromHeader) {
+        this.allowSchemaFromHeader = allowSchemaFromHeader;
     }
 
     public Boolean getAutowiredEnabled() {

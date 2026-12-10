@@ -92,6 +92,19 @@ public class LangChain4jAgentComponentConfiguration
      */
     private Boolean executeToolsConcurrently;
     /**
+     * The maximum number of times the output guardrails check an answer of the
+     * model, the first one included: a retry or reprompt outcome calls the
+     * model again at most this value minus one times. 0 or 1 disable retries.
+     * When not set, the max retries of the agentConfiguration
+     * (aiServicesCustomizer) apply, else the default of the AI framework: 2
+     * (one retry) in LangChain4j, quarkus.langchain4j.guardrails.max-retries
+     * (3) on Quarkus. When set, it wins over both. Only works when Camel
+     * creates the agent, from agentConfiguration or provider: with agent,
+     * agentFactory or an Agent bean from the registry, the producer fails to
+     * start. A negative value is rejected.
+     */
+    private Integer guardrailMaxRetries;
+    /**
      * A comma-separated list of guardrail tags. The agent checks each message
      * with the routes that start from an ai-guardrail endpoint with one of
      * these tags: the input routes before the model is called, the output
@@ -304,6 +317,14 @@ public class LangChain4jAgentComponentConfiguration
 
     public void setExecuteToolsConcurrently(Boolean executeToolsConcurrently) {
         this.executeToolsConcurrently = executeToolsConcurrently;
+    }
+
+    public Integer getGuardrailMaxRetries() {
+        return guardrailMaxRetries;
+    }
+
+    public void setGuardrailMaxRetries(Integer guardrailMaxRetries) {
+        this.guardrailMaxRetries = guardrailMaxRetries;
     }
 
     public String getGuardrailTags() {

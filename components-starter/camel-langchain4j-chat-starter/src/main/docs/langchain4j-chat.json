@@ -69,6 +69,12 @@
       "sourceType": "org.apache.camel.component.langchain4j.chat.springboot.LangChain4jChatComponentConfiguration"
     },
     {
+      "name": "camel.component.langchain4j-chat.json-schema",
+      "type": "java.lang.String",
+      "description": "A JSON schema (a JSON object) that the answer must follow (structured output), sent as a JSON response format. Inline JSON, or a resource such as resource:classpath:schema.json. Camel does not validate the answer against it. Cannot be combined with responseFormat.",
+      "sourceType": "org.apache.camel.component.langchain4j.chat.springboot.LangChain4jChatComponentConfiguration"
+    },
+    {
       "name": "camel.component.langchain4j-chat.lazy-start-producer",
       "type": "java.lang.Boolean",
       "description": "Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel's routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing.",
@@ -91,6 +97,12 @@
       "name": "camel.component.langchain4j-chat.provider",
       "type": "java.lang.String",
       "description": "The LangChain4j provider of the chat model, to create the model from the options here (modelName, baseUrl, apiKey, temperature, timeout, and provider-specific model.* properties) instead of a ChatModel bean. The LangChain4j module of the provider (dev.langchain4j:langchain4j-ollama, ...) must be on the classpath; the Camel CLI downloads it. Endpoints with the same model options share one model. Ignored when chatModel is set, also when it is autowired. For a provider not listed, set customProvider instead.",
+      "sourceType": "org.apache.camel.component.langchain4j.chat.springboot.LangChain4jChatComponentConfiguration"
+    },
+    {
+      "name": "camel.component.langchain4j-chat.response-format",
+      "type": "dev.langchain4j.model.chat.request.ResponseFormat",
+      "description": "The LangChain4j response format to request from the model. Supply a ResponseFormat bean, for example one containing a JSON Schema, by referencing it from the endpoint (responseFormat=#myResponseFormat). The option is a dev.langchain4j.model.chat.request.ResponseFormat type.",
       "sourceType": "org.apache.camel.component.langchain4j.chat.springboot.LangChain4jChatComponentConfiguration"
     },
     {

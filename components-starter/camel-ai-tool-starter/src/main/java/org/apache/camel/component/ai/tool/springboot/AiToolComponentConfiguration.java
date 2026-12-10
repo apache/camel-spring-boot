@@ -141,6 +141,11 @@ public class AiToolComponentConfiguration
      */
     private Boolean returnDirect = false;
     /**
+     * Whether to validate tool arguments and structured results against their
+     * declared JSON Schemas.
+     */
+    private Boolean schemaValidationEnabled = true;
+    /**
      * When true, this route tool is eligible for tool search and is omitted
      * from the initial model request while the producer has tool search
      * enabled. When false, the tool stays directly visible to the model.
@@ -305,6 +310,14 @@ public class AiToolComponentConfiguration
 
     public void setReturnDirect(Boolean returnDirect) {
         this.returnDirect = returnDirect;
+    }
+
+    public Boolean getSchemaValidationEnabled() {
+        return schemaValidationEnabled;
+    }
+
+    public void setSchemaValidationEnabled(Boolean schemaValidationEnabled) {
+        this.schemaValidationEnabled = schemaValidationEnabled;
     }
 
     public Boolean getSearchable() {

@@ -80,10 +80,11 @@ public class ElasticsearchRestClientComponentConfiguration
     /**
      * Whether to start the Sniffer of the Elasticsearch REST client, which
      * reads the nodes of the cluster from its Nodes Info API at start and then
-     * at the snifferInterval, and updates the nodes that the client sends
-     * requests to. The nodes it finds get the scheme of the hosts of
-     * hostAddressesList, which must then all use http or all use https. Not
-     * used when the restClient option is set.
+     * at the snifferInterval, reads the nodes again when a request fails, and
+     * once more sniffAfterFailureDelay milliseconds later, and updates the
+     * nodes that the client sends requests to. The nodes it finds get the
+     * scheme of the hosts of hostAddressesList, which must then all use http or
+     * all use https. Not used when the restClient option is set.
      */
     private Boolean enableSniffer = false;
     /**
@@ -97,9 +98,7 @@ public class ElasticsearchRestClientComponentConfiguration
     /**
      * The delay in milliseconds of the read of the nodes that the Sniffer
      * schedules after a failed request, when enableSniffer is set. Must be
-     * greater than 0. It has no effect at the moment, as the client is created
-     * without the listener that reports failed requests to the Sniffer. The
-     * Sniffer then reads the nodes only at the snifferInterval.
+     * greater than 0.
      */
     private Integer sniffAfterFailureDelay = 60000;
     /**

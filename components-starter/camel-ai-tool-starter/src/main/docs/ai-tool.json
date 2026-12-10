@@ -132,6 +132,13 @@
       "defaultValue": false
     },
     {
+      "name": "camel.component.ai-tool.schema-validation-enabled",
+      "type": "java.lang.Boolean",
+      "description": "Whether to validate tool arguments and structured results against their declared JSON Schemas.",
+      "sourceType": "org.apache.camel.component.ai.tool.springboot.AiToolComponentConfiguration",
+      "defaultValue": true
+    },
+    {
       "name": "camel.component.ai-tool.searchable",
       "type": "java.lang.Boolean",
       "description": "When true, this route tool is eligible for tool search and is omitted from the initial model request while the producer has tool search enabled. When false, the tool stays directly visible to the model. Searchability is a visibility policy, not an authorization policy, and has no effect when tool search is disabled.",

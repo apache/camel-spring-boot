@@ -41,6 +41,7 @@ public class LangChain4jChatComponentConverter implements GenericConverter {
     public Set<ConvertiblePair> getConvertibleTypes() {
         Set<ConvertiblePair> answer = new LinkedHashSet<>();
         answer.add(new ConvertiblePair(String.class, org.apache.camel.component.langchain4j.chat.LangChain4jChatConfiguration.class));
+        answer.add(new ConvertiblePair(String.class, dev.langchain4j.model.chat.request.ResponseFormat.class));
         answer.add(new ConvertiblePair(String.class, dev.langchain4j.model.chat.ChatModel.class));
         return answer;
     }
