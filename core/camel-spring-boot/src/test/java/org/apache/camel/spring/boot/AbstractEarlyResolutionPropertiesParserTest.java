@@ -320,21 +320,48 @@ public class AbstractEarlyResolutionPropertiesParserTest {
     }
 
     @Test
-    public void leavesNonMatchingValuesAlone() {
-        RecordingEnvironment environment = environmentWith(Map.of(
+    public void resolvesPlaceholderWithLiteralPrefixAndSuffix() {
+        ConfigurableEnvironment environment = environmentWith(Map.of(
                 GUARD, "true",
-                "embedded.placeholder", "jdbc://{{test:host}}/db",
+                "spring.ssl.bundle.jks.client.keystore.location", "base64:{{test:tls/keystore}}",
+                "spring.ssl.bundle.jks.client.keystore.password", "{{test:tls/password}}",
+                "spring.ssl.bundle.pem.client.truststore.certificate", "{{test:tls/ca}}",
+                "literal.suffix", "prefix:{{test:tls/suffix}}:suffix"));
+        StubPropertiesFunction function = new StubPropertiesFunction(Map.of(
+                "tls/keystore", "c29tZS1iYXNlNjQtZGF0YQ==",
+                "tls/password", "changeit",
+                "tls/ca", "-----BEGIN CERTIFICATE-----\nY2VydA==\n-----END CERTIFICATE-----",
+                "tls/suffix", "resolved"), Set.of());
+        TestParser parser = new TestParser(function);
+
+        parser.onApplicationEvent(eventFor(environment));
+
+        assertEquals("base64:c29tZS1iYXNlNjQtZGF0YQ==",
+                environment.getProperty("spring.ssl.bundle.jks.client.keystore.location"));
+        assertEquals("changeit", environment.getProperty("spring.ssl.bundle.jks.client.keystore.password"));
+        assertEquals("-----BEGIN CERTIFICATE-----\nY2VydA==\n-----END CERTIFICATE-----",
+                environment.getProperty("spring.ssl.bundle.pem.client.truststore.certificate"));
+        assertEquals("prefix:resolved:suffix", environment.getProperty("literal.suffix"));
+        assertEquals(Set.of("tls/keystore", "tls/password", "tls/ca", "tls/suffix"), Set.copyOf(function.applied));
+    }
+
+    @Test
+    public void leavesNonMatchingValuesAlone() {
+        ConfigurableEnvironment environment = environmentWith(Map.of(
+                GUARD, "true",
+                "multiple.placeholders", "{{test:user}}:{{test:password}}",
                 "foreign.prefix", "{{other:host}}",
                 "plain.value", "just-a-string"));
-        StubPropertiesFunction function = new StubPropertiesFunction(Map.of("host", "resolved-host"), Set.of());
+        StubPropertiesFunction function = new StubPropertiesFunction(Map.of(
+                "user", "resolved-user", "password", "resolved-password", "host", "resolved-host"), Set.of());
         TestParser parser = new TestParser(function);
 
         parser.onApplicationEvent(eventFor(environment));
 
         assertEquals(List.of(), function.applied,
-                "early resolution deliberately handles only values that are entirely one placeholder; "
-                        + "embedded placeholders belong to Camel's normal property parser");
-        assertEquals("jdbc://{{test:host}}/db", environment.getProperty("embedded.placeholder"));
+                "early resolution handles one placeholder per property value; multiple and foreign placeholders "
+                        + "are left for the normal property resolution mechanisms");
+        assertEquals("{{test:user}}:{{test:password}}", environment.getProperty("multiple.placeholders"));
         assertEquals("{{other:host}}", environment.getProperty("foreign.prefix"));
         assertEquals("just-a-string", environment.getProperty("plain.value"));
     }

@@ -87,6 +87,8 @@ Each xref:list.adoc[starter] lists configuration parameters you can configure in
 camel.component.paho-mqtt5.broker-url=tcp://localhost:61616
 ----
 
+See xref:vault-ssl-bundles.adoc[Using Camel vault secrets with Spring Boot SSL Bundles] for examples of resolving external secret values into Spring Boot SSL Bundle configuration.
+
 == Adding Camel routes
 
 Camel xref:manual::routes.adoc[routes] are detected in the Spring application context, for example a route annotated with `org.springframework.stereotype.Component` will be loaded, added to the Camel context and run.

@@ -40,10 +40,11 @@ import org.springframework.core.env.PropertySource;
  * resolving them and registering the resolved values. Subclasses contribute only the component-specific client
  * construction and naming.
  * <p/>
- * A property value is an early-resolution candidate only when it starts with <code>{{&lt;functionName&gt;:</code>
- * and ends with <code>}}</code>; everything in between is passed to the properties function verbatim. A value
- * that concatenates two placeholders, such as {@code {{aws:user}}:{{aws:pass}}}, satisfies both conditions and
- * is therefore not handled correctly; this is a known limitation, not a supported use case.
+ * A property value is an early-resolution candidate when it contains exactly one placeholder for this function,
+ * optionally surrounded by literal text. The text between the placeholder delimiters is passed to the properties
+ * function verbatim. For example, {@code base64:{{aws:keystore}}} resolves the vault placeholder while retaining
+ * the {@code base64:} prefix. A value containing multiple placeholders, such as
+ * {@code {{aws:user}}:{{aws:password}}}, is not handled by early resolution and remains unsupported.
  */
 public abstract class AbstractEarlyResolutionPropertiesParser
         implements ApplicationListener<ApplicationEnvironmentPreparedEvent> {
@@ -132,13 +133,27 @@ public abstract class AbstractEarlyResolutionPropertiesParser
             if (propertySource instanceof MapPropertySource mapPropertySource) {
                 mapPropertySource.getSource().forEach((key, value) -> {
                     String stringValue = EarlyResolutionPropertySources.asString(value);
-                    if (stringValue != null && stringValue.startsWith(prefix) && stringValue.endsWith(SUFFIX)) {
+                    if (stringValue == null) {
+                        return;
+                    }
+
+                    int placeholderStart = stringValue.indexOf(prefix);
+                    int placeholderEnd = stringValue.lastIndexOf(SUFFIX);
+                    int firstPlaceholderStart = stringValue.indexOf("{{");
+                    int secondPlaceholderStart = firstPlaceholderStart < 0
+                            ? -1 : stringValue.indexOf("{{", firstPlaceholderStart + 2);
+
+                    // Spring SSL Bundle values can have a literal prefix such as "base64:" before the
+                    // vault expression. Resolve only one placeholder per property value: resolving two
+                    // expressions in one value would require a separate escaping/grammar contract.
+                    if (placeholderStart >= 0 && placeholderStart == firstPlaceholderStart
+                            && secondPlaceholderStart < 0
+                            && placeholderEnd > placeholderStart + prefix.length()) {
                         if (EarlyResolutionPropertySources.shouldSkipBecauseHigherPrecedenceDefines(
                                 environment.getPropertySources(), propertySource, key, LOG)) {
                             return;
                         }
-                        String remainder = stringValue.substring(prefix.length(),
-                                stringValue.length() - SUFFIX.length());
+                        String remainder = stringValue.substring(placeholderStart + prefix.length(), placeholderEnd);
                         LOG.debug("Resolving and overriding property {}", key);
                         try {
                             String resolved = propertiesFunction.apply(remainder);
@@ -147,7 +162,9 @@ public abstract class AbstractEarlyResolutionPropertiesParser
                                         "The " + propertiesFunction.getName()
                                                 + " properties function returned no value for " + remainder);
                             }
-                            EarlyResolutionPropertySources.putIfAbsent(props, key, resolved);
+                            String resolvedValue = stringValue.substring(0, placeholderStart) + resolved
+                                    + stringValue.substring(placeholderEnd + SUFFIX.length());
+                            EarlyResolutionPropertySources.putIfAbsent(props, key, resolvedValue);
                         } catch (Exception e) {
                             if (ignoreResolutionFailures) {
                                 LOG.warn("Failed to resolve property {} from {}; the placeholder is left "
