@@ -182,7 +182,7 @@ public class MyRouter extends RouteBuilder {
 
 === Removed configuration prefixes
 
-The `camel.springboot.*` options were removed in Camel 4.13. Use the `camel.main.*` option of the same name instead,
+The `+camel.springboot.*+` options were removed in Camel 4.13. Use the `+camel.main.*+` option of the same name instead,
 such as `camel.main.name` for `camel.springboot.name`. The run controller option is `camel.main.run-controller`, and
 the route controller options are under `camel.routecontroller.*`, such as `camel.routecontroller.enabled`. Only
 `camel.springboot.lenient-configuration-binding` keeps its name.
@@ -206,7 +206,7 @@ The options under the following prefixes were renamed. An option keeps its name 
 | camel.dataformat.yaml-snakeyaml | camel.dataformat.snake-yaml | 3.15 | `camel-spring-boot-starter`
 |===
 
-The `camel.supervising.controller.default-back-off.*` options are `camel.routecontroller.back-off-*`, such as
+The `+camel.supervising.controller.default-back-off.*+` options are `camel.routecontroller.back-off-*`, such as
 `camel.routecontroller.back-off-delay`. The `camel.springboot.xml-routes`, `camel.springboot.xml-rests` and
 `camel.springboot.xml-route-templates` options are replaced by `camel.main.routes-include-pattern`.
 
@@ -243,7 +243,7 @@ logs it, so the `WARN` shows only when that starter is on the classpath. For exa
 Property camel.springboot.name (class path resource [application.properties] - 3:1) has no effect, as the camel.springboot. prefix was removed in Camel 4.13. Use camel.main.name instead.
 ----
 
-Camel also logs a `WARN` for any other `camel.main.*` property that is not an option of Camel on Spring Boot, such as
+Camel also logs a `WARN` for any other `+camel.main.*+` property that is not an option of Camel on Spring Boot, such as
 a typo or an option of Camel Main standalone. As Spring Boot does for the properties it does not know, it does not
 check the environment variables and the system properties for these, as the name of an environment variable cannot
 tell a dash from a dot. The old `camel.main.*` options of the table above are logged from every property source, with
