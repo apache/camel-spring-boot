@@ -19,4 +19,4 @@ camel.aiobservability.content-max-length=4096
 camel.aiobservability.defer-to-framework=true
 ----
 
-Relaxed binding also accepts `camel.aiObservability.*` and `camel.ai-observability.*`. The options are handed to the Camel `PropertiesComponent` as override properties named `camel.aiObservability.enabled`, `camel.aiObservability.level`, `camel.aiObservability.contentMaxLength` and `camel.aiObservability.deferToFramework`, matching Camel Main and JBang.
+Relaxed binding also accepts `+camel.aiObservability.*+` and `camel.ai-observability.*`. The options are handed to the Camel `PropertiesComponent` as override properties named `camel.aiObservability.enabled`, `camel.aiObservability.level`, `camel.aiObservability.contentMaxLength` and `camel.aiObservability.deferToFramework`, matching Camel Main and JBang.

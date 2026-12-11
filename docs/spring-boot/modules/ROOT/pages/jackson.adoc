@@ -13,7 +13,7 @@ Camel supports both Jackson lines:
 |===
 
 Both lines register the same data format names (`jackson`, `jacksonXml`, `avroJackson`, `protobufJackson`), the same
-data type transformers (`application-json`, ...) and the same configuration prefix (`camel.dataformat.jackson.*`), so
+data type transformers (`application-json`, ...) and the same configuration prefix (`+camel.dataformat.jackson.*+`), so
 routes and properties do not need to change when switching. As a consequence, *only one line can be used in an
 application*.
 
@@ -71,7 +71,7 @@ com.fasterxml.jackson.databind.ObjectMapper camelObjectMapper() {
 }
 ----
 * or add `org.springframework.boot:spring-boot-jackson2` (deprecated in Spring Boot 4) and rename your
-  `spring.jackson.*` properties to `spring.jackson2.*`. Properties under `spring.jackson.*` only configure
+  `+spring.jackson.*+` properties to `+spring.jackson2.*+`. Properties under `spring.jackson.*` only configure
   Spring Boot's Jackson 3 mapper.
 
 Custom mappers given to components that use Jackson 2 internally (for example the `objectMapper` option of
@@ -169,10 +169,10 @@ Feature names that were removed in Jackson 3 also fail at startup, with `Illegal
 cannot be converted to an accepted enum`.
 * *Reusing the Spring Boot mapper.* Set `camel.dataformat.jackson.auto-discover-object-mapper=true` so routes use the
   `JsonMapper` that Spring Boot creates: routes and Spring MVC controllers then produce the same JSON, and
-  `spring.jackson.*` applies to both. Without it, Camel uses its own mapper and `spring.jackson.*` has no effect on
+  `+spring.jackson.*+` applies to both. Without it, Camel uses its own mapper and `+spring.jackson.*+` has no effect on
   routes. Two things to know:
-** Camel does not apply its own `camel.dataformat.jackson.*` customizations, such as features, modules, `timezone` or
-   `naming-strategy`, to a discovered mapper. Configure them with `spring.jackson.*` or a `JsonMapperBuilderCustomizer`
+** Camel does not apply its own `+camel.dataformat.jackson.*+` customizations, such as features, modules, `timezone` or
+   `naming-strategy`, to a discovered mapper. Configure them with `+spring.jackson.*+` or a `JsonMapperBuilderCustomizer`
    instead.
 ** Discovery only works when exactly one Jackson 3 `ObjectMapper` bean exists. Otherwise Camel silently creates its own
    default mapper.
