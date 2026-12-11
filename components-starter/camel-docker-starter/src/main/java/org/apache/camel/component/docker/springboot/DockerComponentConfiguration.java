@@ -62,11 +62,14 @@ public class DockerComponentConfiguration
      */
     private Integer port = 2375;
     /**
-     * The timeout in milliseconds to connect to the Docker daemon, and with
-     * JerseyDockerCmdExecFactory also to wait for data of a response. Not used
-     * with a cmdExecFactory other than NettyDockerCmdExecFactory and
-     * JerseyDockerCmdExecFactory. When not set, the defaults of the transport
-     * apply.
+     * The timeout in milliseconds to connect to the Docker daemon, and also to
+     * wait for data of a response with JerseyDockerCmdExecFactory and
+     * NettyDockerCmdExecFactory. Not used with other cmdExecFactory
+     * implementations. When not set, the defaults of the transport apply. Note:
+     * with NettyDockerCmdExecFactory, the read timeout also applies to
+     * long-running streaming commands such as the events stream, waitcontainer,
+     * log follow, attach and stats; these will fail when no data arrives within
+     * the timeout. Leave requestTimeout unset for streaming endpoints.
      */
     private Integer requestTimeout;
     /**
@@ -123,13 +126,15 @@ public class DockerComponentConfiguration
     @Deprecated
     private Boolean loggingFilter = false;
     /**
-     * Not used: the component does not pass this value to the
-     * DockerCmdExecFactory.
+     * The maximum number of connections per route when using
+     * JerseyDockerCmdExecFactory. Not used with NettyDockerCmdExecFactory or
+     * other factories.
      */
     private Integer maxPerRouteConnections = 100;
     /**
-     * Not used: the component does not pass this value to the
-     * DockerCmdExecFactory.
+     * The maximum number of connections across all routes when using
+     * JerseyDockerCmdExecFactory. Not used with NettyDockerCmdExecFactory or
+     * other factories.
      */
     private Integer maxTotalConnections = 100;
     /**
@@ -155,10 +160,12 @@ public class DockerComponentConfiguration
      * endpoint with the CamelDockerHost, CamelDockerPort,
      * CamelDockerSocketEnabled, CamelDockerSecure, CamelDockerTlsVerify,
      * CamelDockerCertPath, CamelDockerCmdExecFactory, CamelDockerUsername,
-     * CamelDockerPassword and CamelDockerServerAddress headers. Disabled by
-     * default; enable it only when the header source is trusted, since it lets
-     * a message choose the Docker daemon that the client connects to and how,
-     * and the registry that receives the username and password of the endpoint.
+     * CamelDockerPassword, CamelDockerEmail, CamelDockerServerAddress,
+     * CamelDockerRequestTimeout, CamelDockerMaxTotalConnections and
+     * CamelDockerMaxPerRouteConnections headers. Disabled by default; enable it
+     * only when the header source is trusted, since it lets a message choose
+     * the Docker daemon that the client connects to and how, and the registry
+     * that receives the username and password of the endpoint.
      */
     private Boolean allowConnectionAndCredentialsFromHeaders = false;
     /**

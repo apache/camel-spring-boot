@@ -93,14 +93,15 @@ public class FunctionsComponentConfiguration
      */
     private String runtime;
     /**
-     * The runtime version of the function app that createFunctionApp creates.
-     * Not used yet: createFunctionApp always sets the Functions runtime version
-     * 4.
+     * The runtime version of the function app that createFunctionApp creates,
+     * such as '~4'. Defaults to '~4'.
      */
-    private String runtimeVersion;
+    private String runtimeVersion = "~4";
     /**
      * The connection string of the storage account of the function app that
-     * createFunctionApp creates, set as the AzureWebJobsStorage app setting.
+     * createFunctionApp creates. The account name is parsed from the connection
+     * string and used to look up the storage account via the Azure SDK; the
+     * connection string is then set as the AzureWebJobsStorage app setting.
      * Required for createFunctionApp.
      */
     private String storageAccountConnectionString;
@@ -172,7 +173,8 @@ public class FunctionsComponentConfiguration
     /**
      * The ID of the Azure subscription of the function app, used by the
      * management operations. Required when the operation of the endpoint is a
-     * management operation (any operation other than invokeFunction).
+     * management operation (any operation other than invokeFunction), unless
+     * appServiceManager is set.
      */
     private String subscriptionId;
     /**

@@ -132,13 +132,15 @@ public class FhirComponentConfiguration
     /**
      * Whether the FhirContext scans a model class for its children only when
      * they are first accessed, rather than up front. This makes the startup
-     * faster.
+     * faster. Not applied when fhirContext is set.
      */
     private Boolean deferModelScanning = false;
     /**
      * The HAPI FHIR FhirContext to use. A FhirContext is expensive to create,
      * so set it to share one between endpoints. When set, fhirVersion is not
-     * used. The option is a ca.uhn.fhir.context.FhirContext type.
+     * used. Timeout, proxy and validationMode options are applied to the shared
+     * context's client factory, so endpoints sharing one context also share
+     * those settings. The option is a ca.uhn.fhir.context.FhirContext type.
      */
     private FhirContext fhirContext;
     /**
@@ -196,11 +198,12 @@ public class FhirComponentConfiguration
     private String accessToken;
     /**
      * The password for HTTP basic authentication, used when username is set.
+     * Not used when accessToken is set.
      */
     private String password;
     /**
      * The user name for HTTP basic authentication. The password option is used
-     * with it.
+     * with it. Not used when accessToken is set.
      */
     private String username;
 
