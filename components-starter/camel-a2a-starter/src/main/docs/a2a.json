@@ -44,6 +44,13 @@
       "description": "Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel's routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing.",
       "sourceType": "org.apache.camel.component.a2a.springboot.A2AComponentConfiguration",
       "defaultValue": false
+    },
+    {
+      "name": "camel.component.a2a.use-global-ssl-context-parameters",
+      "type": "java.lang.Boolean",
+      "description": "Whether to use the CamelContext SSL configuration for HTTPS card discovery and producer calls when the endpoint has no sslContextParameters. Global TLS key managers restrict the initial producer destination to host or the HTTP(S) agentCardSource origin. Enabling followRedirects allows subsequent requests to other HTTPS origins.",
+      "sourceType": "org.apache.camel.component.a2a.springboot.A2AComponentConfiguration",
+      "defaultValue": false
     }
   ],
   "hints": [],

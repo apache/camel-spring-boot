@@ -69,6 +69,15 @@ public class A2AComponentConfiguration
      * etc.
      */
     private Boolean autowiredEnabled = true;
+    /**
+     * Whether to use the CamelContext SSL configuration for HTTPS card
+     * discovery and producer calls when the endpoint has no
+     * sslContextParameters. Global TLS key managers restrict the initial
+     * producer destination to host or the HTTP(S) agentCardSource origin.
+     * Enabling followRedirects allows subsequent requests to other HTTPS
+     * origins.
+     */
+    private Boolean useGlobalSslContextParameters = false;
 
     public Boolean getBridgeErrorHandler() {
         return bridgeErrorHandler;
@@ -92,5 +101,14 @@ public class A2AComponentConfiguration
 
     public void setAutowiredEnabled(Boolean autowiredEnabled) {
         this.autowiredEnabled = autowiredEnabled;
+    }
+
+    public Boolean getUseGlobalSslContextParameters() {
+        return useGlobalSslContextParameters;
+    }
+
+    public void setUseGlobalSslContextParameters(
+            Boolean useGlobalSslContextParameters) {
+        this.useGlobalSslContextParameters = useGlobalSslContextParameters;
     }
 }
