@@ -46,10 +46,10 @@ public class OpensearchComponentConfiguration
      */
     private Integer connectionTimeout = 30000;
     /**
-     * The comma-separated list of the nodes to connect to, each as host:port,
-     * for example os1:9200,os2:9200. The port is 9200 if not set, and the
-     * scheme is https when enableSSL is set. Required unless the client or
-     * openSearchClient option is set.
+     * The comma-separated list of the nodes to connect to, each as host:port or
+     * [host]:port for IPv6, for example os1:9200,os2:9200. The port is 9200 if
+     * not set, and the scheme is https when enableSSL is set. Required unless
+     * the client or openSearchClient option is set.
      */
     private String hostAddresses;
     /**
@@ -112,10 +112,9 @@ public class OpensearchComponentConfiguration
      */
     private OpenSearchClient openSearchClient;
     /**
-     * The delay in milliseconds of the read of the nodes that the Sniffer
-     * schedules after a failed request. The component does not register the
-     * client listener that reports failures to the Sniffer, so this option has
-     * no effect.
+     * The delay in milliseconds before the Sniffer reads the nodes of the
+     * cluster after a failed request, when enableSniffer is set. The sniffer
+     * schedules a read after the delay, in addition to its regular interval.
      */
     private Integer sniffAfterFailureDelay = 60000;
     /**
