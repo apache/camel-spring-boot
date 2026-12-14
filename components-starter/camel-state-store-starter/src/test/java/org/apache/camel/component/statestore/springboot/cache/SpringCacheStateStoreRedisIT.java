@@ -29,7 +29,6 @@ import org.apache.camel.component.statestore.springboot.StateStoreComponentConve
 import org.apache.camel.spi.KeyValueRepository;
 import org.apache.camel.spring.boot.CamelAutoConfiguration;
 import org.apache.camel.support.DefaultExchange;
-import org.apache.camel.support.DefaultExchangeHolder;
 import org.apache.camel.support.KeyValueAggregationRepository;
 import org.apache.camel.support.KeyValueIdempotentRepository;
 import org.apache.camel.test.infra.redis.services.RedisService;
@@ -135,7 +134,7 @@ class SpringCacheStateStoreRedisIT {
     }
 
     @Test
-    void explicitEipAdaptersRoundTripSerializableValues() {
+    void explicitEipAdaptersRoundTripValues() {
         runner().run(context -> {
             CacheManager cacheManager = context.getBean(CacheManager.class);
             CamelContext camelContext = context.getBean(CamelContext.class);
@@ -161,8 +160,12 @@ class SpringCacheStateStoreRedisIT {
                 exchange.getMessage().setBody("payload");
                 aggregationRepository.add(camelContext, "corr-1", exchange);
 
+                // in a store other than MemoryKeyValueRepository the exchange is stored as JSON text,
+                // without Java serialization (CAMEL-28134)
                 assertThat(aggregateStore.get("aggregate:corr-1"))
-                        .isInstanceOf(DefaultExchangeHolder.class);
+                        .isInstanceOf(String.class)
+                        .asString()
+                        .contains("\"payload\"");
 
                 Exchange restored = aggregationRepository.get(camelContext, "corr-1");
                 assertThat(restored).isNotNull();

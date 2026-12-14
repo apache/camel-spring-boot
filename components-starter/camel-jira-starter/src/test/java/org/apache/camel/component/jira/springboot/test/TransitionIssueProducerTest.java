@@ -24,8 +24,10 @@ import static org.apache.camel.component.jira.springboot.test.Utils.createIssue;
 import static org.apache.camel.component.jira.springboot.test.Utils.transitionIssueDone;
 import static org.apache.camel.component.jira.springboot.test.JiraTestConstants.KEY;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.lenient;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import java.io.IOException;
@@ -104,7 +106,7 @@ public class TransitionIssueProducerTest {
 
                 issue = createIssue(1);
                 when(issueRestClient.getIssue(any())).then(inv -> Promises.promise(issue));
-                when(issueRestClient.transition(any(Issue.class), any(TransitionInput.class))).then(inv -> {
+                when(issueRestClient.transition(any(URI.class), any(TransitionInput.class))).then(inv -> {
                     URI doneStatusUri = URI.create(TEST_JIRA_URL + "/rest/api/2/status/1");
                     URI doneResolutionUri = URI.create(TEST_JIRA_URL + "/rest/api/2/resolution/1");
                     Status status = new Status(doneStatusUri, 1L, "Done", "Done", null, null);
@@ -130,6 +132,10 @@ public class TransitionIssueProducerTest {
         assertEquals(issue, retrievedIssue);
         assertEquals(issue.getStatus(), retrievedIssue.getStatus());
         assertEquals(issue.getResolution(), retrievedIssue.getResolution());
+        // the transitions URI is built from the configured jiraUrl and the issue key (CAMEL-28236)
+        verify(issueRestClient).transition(
+                eq(URI.create(TEST_JIRA_URL + "/rest/api/latest/issue/" + issue.getKey() + "/transitions")),
+                any(TransitionInput.class));
         mockResult.expectedMessageCount(1);
         mockResult.assertIsSatisfied();
     }
