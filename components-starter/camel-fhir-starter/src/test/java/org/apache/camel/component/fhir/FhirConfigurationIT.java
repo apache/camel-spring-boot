@@ -22,8 +22,9 @@ import ca.uhn.fhir.rest.api.SummaryEnum;
 import ca.uhn.fhir.rest.client.api.IClientInterceptor;
 import ca.uhn.fhir.rest.client.api.IGenericClient;
 import ca.uhn.fhir.rest.client.impl.GenericClient;
+import ca.uhn.fhir.rest.client.interceptor.BasicAuthInterceptor;
+import ca.uhn.fhir.rest.client.interceptor.BearerTokenAuthInterceptor;
 import org.apache.camel.CamelContext;
-import org.apache.camel.ExtendedCamelContext;
 import org.apache.camel.builder.RouteBuilder;
 import org.apache.camel.component.fhir.internal.FhirApiCollection;
 import org.apache.camel.component.fhir.internal.FhirCreateApiMethod;
@@ -96,7 +97,10 @@ public class FhirConfigurationIT extends AbstractFhirTestSupport {
         assertEquals(EncodingEnum.JSON, client.getEncoding());
         assertEquals(SummaryEnum.TEXT, client.getSummary());
         List<Object> interceptors = client.getInterceptorService().getAllRegisteredInterceptors();
-        assertEquals(6, interceptors.size());
+        assertEquals(5, interceptors.size());
+        // username and accessToken are both set: only the bearer token is sent (CAMEL-27969)
+        assertEquals(1, interceptors.stream().filter(BearerTokenAuthInterceptor.class::isInstance).count());
+        assertEquals(0, interceptors.stream().filter(BasicAuthInterceptor.class::isInstance).count());
 
         assertTrue(interceptors.contains(this.mockClientInterceptor), "User defined IClientInterceptor not found");
 
