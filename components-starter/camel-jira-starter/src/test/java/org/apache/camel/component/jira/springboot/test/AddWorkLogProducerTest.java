@@ -19,6 +19,7 @@ package org.apache.camel.component.jira.springboot.test;
 import static org.apache.camel.component.jira.JiraConstants.ISSUE_KEY;
 import static org.apache.camel.component.jira.JiraConstants.JIRA_REST_CLIENT_FACTORY;
 import static org.apache.camel.component.jira.JiraConstants.MINUTES_SPENT;
+import static org.apache.camel.component.jira.springboot.test.JiraTestConstants.TEST_JIRA_URL;
 import static org.apache.camel.component.jira.springboot.test.Utils.createIssueWithComments;
 import static org.apache.camel.component.jira.springboot.test.Utils.createIssueWithWorkLogs;
 import static org.apache.camel.component.jira.springboot.test.Utils.newWorkLog;
@@ -142,7 +143,10 @@ public class AddWorkLogProducerTest {
         mockResult.assertIsSatisfied();
 
         verify(issueRestClient).getIssue(backendIssue.getKey());
-        verify(issueRestClient).addWorklog(eq(backendIssue.getWorklogUri()), any(WorklogInput.class));
+        // the worklog URI is built from the configured jiraUrl and the issue key (CAMEL-28236)
+        verify(issueRestClient).addWorklog(
+                eq(URI.create(TEST_JIRA_URL + "/rest/api/latest/issue/" + backendIssue.getKey() + "/worklog")),
+                any(WorklogInput.class));
     }
 
     @Test
