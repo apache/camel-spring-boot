@@ -50,13 +50,12 @@ public class ReactiveStreamsComponentConfiguration
     private Integer threadPoolMaxSize = 10;
     /**
      * The core number of threads of the worker thread pool of the built-in
-     * engine. With 0, the pool starts one thread when there is work, and more
-     * threads, up to threadPoolMaxSize, only when its task queue (maxQueueSize
-     * of the default thread pool profile, 1000 by default) is full. Not used
-     * when reactiveStreamsEngineConfiguration is set, when the engine is a bean
-     * of the registry, or with another engine (see serviceType).
+     * engine. The pool creates threads up to this number before queuing
+     * additional tasks. It is capped at threadPoolMaxSize. Not used when
+     * reactiveStreamsEngineConfiguration is set, when the engine is a bean of
+     * the registry, or with another engine (see serviceType).
      */
-    private Integer threadPoolMinSize;
+    private Integer threadPoolMinSize = 10;
     /**
      * The name of the worker thread pool of the built-in engine, used in the
      * names of its threads. The pool calls onNext, onError and onComplete of

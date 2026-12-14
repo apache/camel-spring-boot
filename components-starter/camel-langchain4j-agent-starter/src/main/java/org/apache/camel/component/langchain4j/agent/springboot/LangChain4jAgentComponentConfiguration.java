@@ -101,7 +101,8 @@ public class LangChain4jAgentComponentConfiguration
      * (3) on Quarkus. When set, it wins over both. Only works when Camel
      * creates the agent, from agentConfiguration or provider: with agent,
      * agentFactory or an Agent bean from the registry, the producer fails to
-     * start. A negative value is rejected.
+     * start, also when the option is set on the component. A negative value is
+     * rejected.
      */
     private Integer guardrailMaxRetries;
     /**

@@ -74,8 +74,9 @@
     {
       "name": "camel.component.reactive-streams.thread-pool-min-size",
       "type": "java.lang.Integer",
-      "description": "The core number of threads of the worker thread pool of the built-in engine. With 0, the pool starts one thread when there is work, and more threads, up to threadPoolMaxSize, only when its task queue (maxQueueSize of the default thread pool profile, 1000 by default) is full. Not used when reactiveStreamsEngineConfiguration is set, when the engine is a bean of the registry, or with another engine (see serviceType).",
-      "sourceType": "org.apache.camel.component.reactive.streams.springboot.ReactiveStreamsComponentConfiguration"
+      "description": "The core number of threads of the worker thread pool of the built-in engine. The pool creates threads up to this number before queuing additional tasks. It is capped at threadPoolMaxSize. Not used when reactiveStreamsEngineConfiguration is set, when the engine is a bean of the registry, or with another engine (see serviceType).",
+      "sourceType": "org.apache.camel.component.reactive.streams.springboot.ReactiveStreamsComponentConfiguration",
+      "defaultValue": 10
     },
     {
       "name": "camel.component.reactive-streams.thread-pool-name",
