@@ -80,7 +80,8 @@ public class FhirJsonDataFormatConfiguration
     private String serverBaseUrl;
     /**
      * If set to true (default is false) the ID of any resources being encoded
-     * will not be included in the output.
+     * will not be included in the output. This applies only to root resources,
+     * not to contained resources.
      */
     private Boolean omitResourceId = false;
     /**

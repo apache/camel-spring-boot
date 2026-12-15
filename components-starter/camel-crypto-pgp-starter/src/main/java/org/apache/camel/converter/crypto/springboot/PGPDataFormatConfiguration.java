@@ -41,7 +41,9 @@ public class PGPDataFormatConfiguration
     private String keyUserid;
     /**
      * User ID of the key in the PGP keyring used for signing (during
-     * encryption) or signature verification (during decryption).
+     * encryption) or signature verification (during decryption). If no User ID
+     * is set for the signature verification, then any public key of the public
+     * keyring can be used.
      */
     private String signatureKeyUserid;
     /**
@@ -81,7 +83,8 @@ public class PGPDataFormatConfiguration
     private Boolean integrity = true;
     /**
      * Java Cryptography Extension (JCE) provider, default is Bouncy Castle
-     * (BC). Alternatively you can use, for example, the IAIK JCE provider.
+     * (BC). Alternatively you can use, for example, the IAIK JCE provider. The
+     * Sun JCE provider does not work.
      */
     private String provider;
     /**
@@ -107,6 +110,9 @@ public class PGPDataFormatConfiguration
     /**
      * Controls the behavior for verifying the signature during unmarshaling.
      * Possible values: optional, required, ignore, no_signature_allowed.
+     * optional verifies the signatures when there are any, required fails
+     * without a signature, ignore skips the verification, and
+     * no_signature_allowed fails when the message is signed.
      */
     private String signatureVerificationOption;
     /**

@@ -110,7 +110,8 @@ public class JacksonDataFormatConfiguration
      * can be separated by comma. When using Jackson 3, a feature can be
      * qualified with its enum class name (e.g.
      * SerializationFeature.WRAP_ROOT_VALUE) to tell apart features with the
-     * same name.
+     * same name. The features are names of Jackson enums such as
+     * SerializationFeature, DeserializationFeature or MapperFeature.
      */
     private String enableFeatures;
     /**
@@ -118,7 +119,8 @@ public class JacksonDataFormatConfiguration
      * can be separated by comma. When using Jackson 3, a feature can be
      * qualified with its enum class name (e.g.
      * SerializationFeature.WRAP_ROOT_VALUE) to tell apart features with the
-     * same name.
+     * same name. The features are names of Jackson enums such as
+     * SerializationFeature, DeserializationFeature or MapperFeature.
      */
     private String disableFeatures;
     /**
@@ -130,6 +132,7 @@ public class JacksonDataFormatConfiguration
     private Boolean allowUnmarshallType = false;
     /**
      * If set then Jackson will use the Timezone when marshalling/unmarshalling.
+     * Has no effect on the other JSON libraries, such as Gson and Fastjson.
      */
     private String timezone;
     /**

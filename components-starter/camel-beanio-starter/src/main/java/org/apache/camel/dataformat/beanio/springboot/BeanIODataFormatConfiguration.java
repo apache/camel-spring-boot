@@ -64,7 +64,9 @@ public class BeanIODataFormatConfiguration
     /**
      * To use a custom org.apache.camel.dataformat.beanio.BeanIOErrorHandler as
      * error handler while parsing. Configure the fully qualified class name of
-     * the error handler.
+     * the error handler. The options ignoreUnidentifiedRecords,
+     * ignoreUnexpectedRecords and ignoreInvalidRecords may not be in use with a
+     * custom error handler.
      */
     private String beanReaderErrorHandlerType;
     /**

@@ -109,14 +109,16 @@ public class JacksonDataFormatConfiguration
      * Set of features to enable on the Jackson ObjectMapper. Multiple features
      * can be separated by comma. A feature can be qualified with its enum class
      * name (e.g. SerializationFeature.WRAP_ROOT_VALUE) to tell apart features
-     * with the same name.
+     * with the same name. The features are names of Jackson enums such as
+     * SerializationFeature, DeserializationFeature or MapperFeature.
      */
     private String enableFeatures;
     /**
      * Set of features to disable on the Jackson ObjectMapper. Multiple features
      * can be separated by comma. A feature can be qualified with its enum class
      * name (e.g. SerializationFeature.WRAP_ROOT_VALUE) to tell apart features
-     * with the same name.
+     * with the same name. The features are names of Jackson enums such as
+     * SerializationFeature, DeserializationFeature or MapperFeature.
      */
     private String disableFeatures;
     /**
@@ -128,6 +130,7 @@ public class JacksonDataFormatConfiguration
     private Boolean allowUnmarshallType = false;
     /**
      * If set then Jackson will use the Timezone when marshalling/unmarshalling.
+     * Has no effect on the other JSON libraries, such as Gson and Fastjson.
      */
     private String timezone;
     /**

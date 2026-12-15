@@ -28,7 +28,7 @@ The starter supports 9 options, which are listed below.
 [width="100%",cols="2,5,^1,2",options="header"]
 |===
 | Name | Description | Default | Type
-| camel.dataformat.beanio.bean-reader-error-handler-type | To use a custom org.apache.camel.dataformat.beanio.BeanIOErrorHandler as error handler while parsing. Configure the fully qualified class name of the error handler. |  | String
+| camel.dataformat.beanio.bean-reader-error-handler-type | To use a custom org.apache.camel.dataformat.beanio.BeanIOErrorHandler as error handler while parsing. Configure the fully qualified class name of the error handler. The options ignoreUnidentifiedRecords, ignoreUnexpectedRecords and ignoreInvalidRecords may not be in use with a custom error handler. |  | String
 | camel.dataformat.beanio.enabled | Whether to enable auto configuration of the beanio data format. This is enabled by default. |  | Boolean
 | camel.dataformat.beanio.encoding | The charset to use. Is by default the JVM platform default charset. |  | String
 | camel.dataformat.beanio.ignore-invalid-records | Whether to ignore invalid records. | false | Boolean

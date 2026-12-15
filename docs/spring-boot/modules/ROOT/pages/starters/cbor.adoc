@@ -31,8 +31,8 @@ The starter supports 11 options, which are listed below.
 | camel.dataformat.cbor.allow-jms-type | Used for JMS users to allow the JMSType header from the JMS spec to specify a FQN classname to use to unmarshal to. | false | Boolean
 | camel.dataformat.cbor.allow-unmarshall-type | If enabled then Jackson CBOR is allowed to attempt to use the CamelCBORUnmarshalType header during the unmarshalling. | false | Boolean
 | camel.dataformat.cbor.collection-type | Refers to a custom collection type to lookup in the registry to use. |  | String
-| camel.dataformat.cbor.disable-features | Set of features to disable on the Jackson ObjectMapper. Multiple features can be separated by comma. |  | String
-| camel.dataformat.cbor.enable-features | Set of features to enable on the Jackson ObjectMapper. Multiple features can be separated by comma. |  | String
+| camel.dataformat.cbor.disable-features | Set of features to disable on the Jackson ObjectMapper. Multiple features can be separated by comma. The features are names of Jackson enums such as SerializationFeature, DeserializationFeature or MapperFeature. |  | String
+| camel.dataformat.cbor.enable-features | Set of features to enable on the Jackson ObjectMapper. Multiple features can be separated by comma. The features are names of Jackson enums such as SerializationFeature, DeserializationFeature or MapperFeature. |  | String
 | camel.dataformat.cbor.enabled | Whether to enable auto configuration of the cbor data format. This is enabled by default. |  | Boolean
 | camel.dataformat.cbor.object-mapper | Lookup and use the existing CBOR ObjectMapper with the given id when using Jackson. |  | String
 | camel.dataformat.cbor.pretty-print | To enable pretty printing output nicely formatted. Is by default false. | false | Boolean

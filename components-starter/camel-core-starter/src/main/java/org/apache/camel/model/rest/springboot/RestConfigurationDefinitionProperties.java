@@ -72,7 +72,8 @@ public class RestConfigurationDefinitionProperties {
     /**
      * Sets the location of the api document the REST producer will use to
      * validate the REST uri and query parameters are valid according to the api
-     * document.
+     * document. The document is loaded from the classpath by default; use file:
+     * or http: to load it from elsewhere.
      */
     private String producerApiDoc;
     /**
@@ -98,7 +99,8 @@ public class RestConfigurationDefinitionProperties {
     /**
      * Whether vendor extension is enabled in the Rest APIs. If enabled then
      * Camel will include additional information as vendor extension (eg keys
-     * starting with x-) such as route ids, class names etc.
+     * starting with x-) such as route ids, class names etc. Turn it off if the
+     * API tooling does not support vendor extensions.
      */
     private Boolean apiVendorExtension = false;
     /**
@@ -129,13 +131,14 @@ public class RestConfigurationDefinitionProperties {
     /**
      * Whether to enable validation of the client request to check whether
      * Content-Type/Accept headers, required parameters, and message body are
-     * valid.
+     * valid. A validation error returns HTTP status 415 (Content-Type), 406
+     * (Accept) or 400 (missing required data or an invalid body).
      */
     private Boolean clientRequestValidation = false;
     /**
      * Whether to validate what Camel is returning as response to the client,
      * such as checking status-code, Content-Type, and headers match the Rest
-     * DSL response definition.
+     * DSL response definition. A validation error returns HTTP status 500.
      */
     private Boolean clientResponseValidation = false;
     /**
@@ -151,6 +154,8 @@ public class RestConfigurationDefinitionProperties {
      * Inline routes in rest-dsl which are linked using direct endpoints. By
      * inlining, Camel can optimize and inline this as a single route, however
      * this requires to use direct endpoints, which must be unique per service.
+     * A rest service whose route does not start with a direct endpoint is not
+     * inlined.
      */
     private Boolean inlineRoutes = true;
     /**

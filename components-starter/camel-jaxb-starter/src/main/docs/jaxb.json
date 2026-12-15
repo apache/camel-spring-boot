@@ -16,7 +16,7 @@
     {
       "name": "camel.dataformat.jaxb.access-external-schema-protocols",
       "type": "java.lang.String",
-      "description": "Only in use if schema validation has been enabled. Restrict access to the protocols specified for external reference set by the schemaLocation attribute, Import and Include element.",
+      "description": "Only in use if schema validation has been enabled. Restrict access to the protocols specified for external reference set by the schemaLocation attribute, Import and Include element. Use false or none to deny all access, a protocol such as file to allow only that protocol, or all to allow all protocols.",
       "sourceType": "org.apache.camel.converter.jaxb.springboot.JaxbDataFormatConfiguration"
     },
     {
