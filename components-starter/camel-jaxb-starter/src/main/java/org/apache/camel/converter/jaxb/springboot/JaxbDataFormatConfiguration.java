@@ -92,7 +92,7 @@ public class JaxbDataFormatConfiguration
     /**
      * To omit the XML declaration when marshalling, by setting the
      * JAXB_FRAGMENT property on the JAXB marshaller. To marshal or unmarshal
-     * only part of the tree, or classes without the XmlRootElement annotation,
+     * only part of the tree, or classes without the @XmlRootElement annotation,
      * use partClass and partNamespace instead.
      */
     private Boolean fragment = false;

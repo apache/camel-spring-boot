@@ -36,7 +36,7 @@ public class GroovyXmlDataFormatConfiguration
     private Boolean enabled;
     /**
      * Whether to enable attribute mapping. When enabled, keys that start with _
-     * or character will be mapped to an XML attribute, and vice versa.
+     * or @ character will be mapped to an XML attribute, and vice versa.
      */
     private Boolean attributeMapping = true;
 

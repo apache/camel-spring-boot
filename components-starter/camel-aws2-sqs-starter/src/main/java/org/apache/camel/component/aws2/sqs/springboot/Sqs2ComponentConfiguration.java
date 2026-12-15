@@ -375,7 +375,7 @@ public class Sqs2ComponentConfiguration
      * The RedrivePolicy attribute of the queue, a JSON object with the
      * deadLetterTargetArn of the dead-letter queue and the maxReceiveCount
      * after which Amazon SQS moves a message to it, for example
-     * {deadLetterTargetArn:arn:aws:sqs:us-east-1:123456789012:dlq,maxReceiveCount:5}. The endpoint sets it when it starts, on a queue it creates and on an existing queue.
+     * {"deadLetterTargetArn":"arn:aws:sqs:us-east-1:123456789012:dlq","maxReceiveCount":"5"}. The endpoint sets it when it starts, on a queue it creates and on an existing queue.
      */
     private String redrivePolicy;
     /**

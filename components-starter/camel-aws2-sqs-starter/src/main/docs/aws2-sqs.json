@@ -280,7 +280,7 @@
     {
       "name": "camel.component.aws2-sqs.redrive-policy",
       "type": "java.lang.String",
-      "description": "The RedrivePolicy attribute of the queue, a JSON object with the deadLetterTargetArn of the dead-letter queue and the maxReceiveCount after which Amazon SQS moves a message to it, for example {deadLetterTargetArn:arn:aws:sqs:us-east-1:123456789012:dlq,maxReceiveCount:5}. The endpoint sets it when it starts, on a queue it creates and on an existing queue.",
+      "description": "The RedrivePolicy attribute of the queue, a JSON object with the deadLetterTargetArn of the dead-letter queue and the maxReceiveCount after which Amazon SQS moves a message to it, for example {\"deadLetterTargetArn\":\"arn:aws:sqs:us-east-1:123456789012:dlq\",\"maxReceiveCount\":\"5\"}. The endpoint sets it when it starts, on a queue it creates and on an existing queue.",
       "sourceType": "org.apache.camel.component.aws2.sqs.springboot.Sqs2ComponentConfiguration"
     },
     {

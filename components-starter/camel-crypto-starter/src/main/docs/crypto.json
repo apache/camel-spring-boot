@@ -34,7 +34,7 @@
     {
       "name": "camel.component.crypto.alias",
       "type": "java.lang.String",
-      "description": "The alias of the keystore entry: the sign operation signs with its private key, and the verify operation verifies with its certificate. If not set and the keystore holds exactly one entry, that entry is used.",
+      "description": "The alias of the keystore entry: the sign operation signs with its private key, and the verify operation verifies with its certificate. If not set and the keystore holds exactly one entry, that entry is used. The CamelSignatureKeyStoreAlias header overrides it.",
       "sourceType": "org.apache.camel.component.crypto.springboot.DigitalSignatureComponentConfiguration"
     },
     {
@@ -66,7 +66,7 @@
     {
       "name": "camel.component.crypto.clear-headers",
       "type": "java.lang.Boolean",
-      "description": "Whether to remove the headers whose names start with CamelSignature or CamelDigitalSignature after the operation succeeds. The sign operation removes them before it sets the signature header, and the verify operation also removes the signature header when its name matches.",
+      "description": "Whether to remove the headers whose names start with CamelSignature or CamelDigitalSignature after the operation succeeds. The sign operation removes them before it sets the signature header, and the verify operation also removes the signature header when its name matches. When disabled, headers such as CamelSignatureKeyStorePassword stay on the message.",
       "sourceType": "org.apache.camel.component.crypto.springboot.DigitalSignatureComponentConfiguration",
       "defaultValue": true
     },

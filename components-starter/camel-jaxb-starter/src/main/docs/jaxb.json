@@ -73,7 +73,7 @@
     {
       "name": "camel.dataformat.jaxb.fragment",
       "type": "java.lang.Boolean",
-      "description": "To omit the XML declaration when marshalling, by setting the JAXB_FRAGMENT property on the JAXB marshaller. To marshal or unmarshal only part of the tree, or classes without the XmlRootElement annotation, use partClass and partNamespace instead.",
+      "description": "To omit the XML declaration when marshalling, by setting the JAXB_FRAGMENT property on the JAXB marshaller. To marshal or unmarshal only part of the tree, or classes without the @XmlRootElement annotation, use partClass and partNamespace instead.",
       "sourceType": "org.apache.camel.converter.jaxb.springboot.JaxbDataFormatConfiguration",
       "defaultValue": false
     },

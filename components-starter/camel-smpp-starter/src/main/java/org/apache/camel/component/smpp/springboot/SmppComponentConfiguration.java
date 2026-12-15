@@ -359,7 +359,7 @@ public class SmppComponentConfiguration
     /**
      * The system_id with which the consumer or producer binds to the SMSC: the
      * user name that the SMSC authenticates. The user info of the URI, as in
-     * smpp://userhost, sets it too.
+     * smpp://user@host, sets it too.
      */
     private String systemId = "smppclient";
     /**

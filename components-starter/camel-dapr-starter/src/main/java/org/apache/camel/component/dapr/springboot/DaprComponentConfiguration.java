@@ -69,7 +69,7 @@ public class DaprComponentConfiguration
     /**
      * The name of the Dapr configuration store component of the configuration
      * operation, to get configuration items (producer) or to subscribe to their
-     * changes (consumer).
+     * changes (consumer). Required for the configuration operation.
      */
     private String configStore;
     /**

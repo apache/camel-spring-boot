@@ -16,7 +16,7 @@
     {
       "name": "camel.component.aws2-s3.access-key",
       "type": "java.lang.String",
-      "description": "The access key ID of the AWS credentials, used together with the secretKey option. The endpoint requires it, unless amazonS3Client is set or useDefaultCredentialsProvider, useProfileCredentialsProvider or useSessionCredentials is true. It is also required when useSessionCredentials is true.",
+      "description": "The access key ID of the AWS credentials, used together with the secretKey option. The endpoint requires it, unless amazonS3Client is set or useDefaultCredentialsProvider, useProfileCredentialsProvider or useSessionCredentials is true. Session credentials (useSessionCredentials) use it too, together with the sessionToken option.",
       "sourceType": "org.apache.camel.component.aws2.s3.springboot.AWS2S3ComponentConfiguration"
     },
     {
@@ -341,7 +341,7 @@
     {
       "name": "camel.component.aws2-s3.secret-key",
       "type": "java.lang.String",
-      "description": "The secret access key of the AWS credentials, used together with the accessKey option. The endpoint requires it, unless amazonS3Client is set or useDefaultCredentialsProvider, useProfileCredentialsProvider or useSessionCredentials is true. It is also required when useSessionCredentials is true.",
+      "description": "The secret access key of the AWS credentials, used together with the accessKey option. The endpoint requires it, unless amazonS3Client is set or useDefaultCredentialsProvider, useProfileCredentialsProvider or useSessionCredentials is true. Session credentials (useSessionCredentials) use it too, together with the sessionToken option.",
       "sourceType": "org.apache.camel.component.aws2.s3.springboot.AWS2S3ComponentConfiguration"
     },
     {

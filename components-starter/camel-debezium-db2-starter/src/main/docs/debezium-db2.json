@@ -95,7 +95,7 @@
       "type": "java.lang.String",
       "description": "Regular expression identifying configuration keys whose values should be masked. When set, this custom pattern replaces Debeziums default password masking pattern.",
       "sourceType": "org.apache.camel.component.debezium.db2.springboot.DebeziumDb2ComponentConfiguration",
-      "defaultValue": "\\.jaas.config$|.*basic.auth.user.info|.*registry.auth.client-secret|.*credentials.json$|.*connectionstring$|.*connection.string$"
+      "defaultValue": ".*secret$|.*password$|.*sasl\\.jaas\\.config$|.*basic\\.auth\\.user\\.info|.*registry\\.auth\\.client-secret|.*credentials\\.json$|.*connectionstring$|.*connection\\.string$"
     },
     {
       "name": "camel.component.debezium-db2.customizer.enabled",
@@ -618,7 +618,7 @@
     {
       "name": "camel.component.debezium-db2.snapshot-isolation-mode",
       "type": "java.lang.String",
-      "description": "Controls which transaction isolation level is used and how long the connector locks the monitored tables. The default is 'repeatable_read', which means that repeatable read isolation level is used. In addition, exclusive locks are taken only during schema snapshot. Using a value of 'exclusive' ensures that the connector holds the exclusive lock (and thus prevents any reads and updates) for all monitored tables during the entire snapshot duration. In 'read_committed' mode no table locks or any long-lasting* row-level locks are acquired, but connector does not guarantee snapshot consistency.In 'read_uncommitted' mode neither table nor row-level locks are acquired, but connector does not guarantee snapshot consistency.",
+      "description": "Controls which transaction isolation level is used and how long the connector locks the monitored tables. The default is 'repeatable_read', which means that repeatable read isolation level is used. In addition, exclusive locks are taken only during schema snapshot. Using a value of 'exclusive' ensures that the connector holds the exclusive lock (and thus prevents any reads and updates) for all monitored tables during the entire snapshot duration. In 'read_committed' mode no table locks or any *long-lasting* row-level locks are acquired, but connector does not guarantee snapshot consistency.In 'read_uncommitted' mode neither table nor row-level locks are acquired, but connector does not guarantee snapshot consistency.",
       "sourceType": "org.apache.camel.component.debezium.db2.springboot.DebeziumDb2ComponentConfiguration",
       "defaultValue": "repeatable_read"
     },

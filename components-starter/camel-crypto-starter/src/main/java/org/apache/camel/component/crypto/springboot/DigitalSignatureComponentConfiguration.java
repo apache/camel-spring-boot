@@ -52,7 +52,8 @@ public class DigitalSignatureComponentConfiguration
     /**
      * The alias of the keystore entry: the sign operation signs with its
      * private key, and the verify operation verifies with its certificate. If
-     * not set and the keystore holds exactly one entry, that entry is used.
+     * not set and the keystore holds exactly one entry, that entry is used. The
+     * CamelSignatureKeyStoreAlias header overrides it.
      */
     private String alias;
     /**
@@ -142,7 +143,9 @@ public class DigitalSignatureComponentConfiguration
      * Whether to remove the headers whose names start with CamelSignature or
      * CamelDigitalSignature after the operation succeeds. The sign operation
      * removes them before it sets the signature header, and the verify
-     * operation also removes the signature header when its name matches.
+     * operation also removes the signature header when its name matches. When
+     * disabled, headers such as CamelSignatureKeyStorePassword stay on the
+     * message.
      */
     private Boolean clearHeaders = true;
     /**

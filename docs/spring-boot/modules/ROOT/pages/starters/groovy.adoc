@@ -32,7 +32,7 @@ The starter supports 5 options, which are listed below.
 | Name | Description | Default | Type
 | camel.dataformat.groovy-json.enabled | Whether to enable auto configuration of the groovyJson data format. This is enabled by default. |  | Boolean
 | camel.dataformat.groovy-json.pretty-print | Whether to pretty print output nicely formatted. | true | Boolean
-| camel.dataformat.groovy-xml.attribute-mapping | Whether to enable attribute mapping. When enabled, keys that start with _ or character will be mapped to an XML attribute, and vice versa. | true | Boolean
+| camel.dataformat.groovy-xml.attribute-mapping | Whether to enable attribute mapping. When enabled, keys that start with _ or @ character will be mapped to an XML attribute, and vice versa. | true | Boolean
 | camel.dataformat.groovy-xml.enabled | Whether to enable auto configuration of the groovyXml data format. This is enabled by default. |  | Boolean
 | camel.language.groovy.enabled | Whether to enable auto configuration of the groovy language. This is enabled by default. |  | Boolean
 |===

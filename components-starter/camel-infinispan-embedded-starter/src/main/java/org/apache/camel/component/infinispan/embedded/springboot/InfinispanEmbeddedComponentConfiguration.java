@@ -86,7 +86,7 @@ public class InfinispanEmbeddedComponentConfiguration
     private Boolean clusteredListener = false;
     /**
      * To use a custom listener, a subclass of
-     * org.apache.camel.component.infinispan.embedded.InfinispanEmbeddedCustomListener annotated with the Infinispan Listener annotation, that the consumer registers on the cache in place of its own listener. The eventTypes, sync and clusteredListener options are not used then. Not used when queryBuilder is set. The option is a org.apache.camel.component.infinispan.embedded.InfinispanEmbeddedCustomListener type.
+     * org.apache.camel.component.infinispan.embedded.InfinispanEmbeddedCustomListener annotated with the Infinispan @Listener annotation, that the consumer registers on the cache in place of its own listener. The eventTypes, sync and clusteredListener options are not used then. Not used when queryBuilder is set. The option is a org.apache.camel.component.infinispan.embedded.InfinispanEmbeddedCustomListener type.
      */
     private InfinispanEmbeddedCustomListener customListener;
     /**

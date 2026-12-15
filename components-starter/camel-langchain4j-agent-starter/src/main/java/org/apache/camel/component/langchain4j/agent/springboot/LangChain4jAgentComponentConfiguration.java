@@ -72,9 +72,9 @@ public class LangChain4jAgentComponentConfiguration
     private AgentFactory agentFactory;
     /**
      * Whether LangChain4j runs the compensating actions when a tool fails: the
-     * methods annotated with CompensateFor for the tools that already ran. When
-     * set, it replaces the value of the agentConfiguration. Only works when
-     * Camel creates the agent, from agentConfiguration or provider.
+     * methods annotated with @CompensateFor for the tools that already ran.
+     * When set, it replaces the value of the agentConfiguration. Only works
+     * when Camel creates the agent, from agentConfiguration or provider.
      */
     private Boolean compensateOnToolErrors;
     /**

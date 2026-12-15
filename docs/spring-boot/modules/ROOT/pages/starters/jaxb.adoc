@@ -36,7 +36,7 @@ The starter supports 22 options, which are listed below.
 | camel.dataformat.jaxb.enabled | Whether to enable auto configuration of the jaxb data format. This is enabled by default. |  | Boolean
 | camel.dataformat.jaxb.encoding | To overrule and use a specific encoding. |  | String
 | camel.dataformat.jaxb.filter-non-xml-chars | To ignore non xml characters and replace them with an empty space. | false | Boolean
-| camel.dataformat.jaxb.fragment | To omit the XML declaration when marshalling, by setting the JAXB_FRAGMENT property on the JAXB marshaller. To marshal or unmarshal only part of the tree, or classes without the XmlRootElement annotation, use partClass and partNamespace instead. | false | Boolean
+| camel.dataformat.jaxb.fragment | To omit the XML declaration when marshalling, by setting the JAXB_FRAGMENT property on the JAXB marshaller. To marshal or unmarshal only part of the tree, or classes without the @XmlRootElement annotation, use partClass and partNamespace instead. | false | Boolean
 | camel.dataformat.jaxb.ignore-j-a-x-b-element | Whether to ignore JAXBElement elements - only needed to be set to false in very special use-cases. | true | Boolean
 | camel.dataformat.jaxb.jaxb-provider-properties | Refers to a custom java.util.Map to lookup in the registry containing custom JAXB provider properties to be used with the JAXB marshaller. |  | String
 | camel.dataformat.jaxb.must-be-j-a-x-b-element | Whether marshalling must be java objects with JAXB annotations. By default, any other message body is written as it is, such as when the data is already in XML format. Set this option to true to fail with an InvalidPayloadException instead. | false | Boolean

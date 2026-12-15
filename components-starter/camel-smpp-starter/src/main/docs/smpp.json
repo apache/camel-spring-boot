@@ -292,7 +292,7 @@
     {
       "name": "camel.component.smpp.system-id",
       "type": "java.lang.String",
-      "description": "The system_id with which the consumer or producer binds to the SMSC: the user name that the SMSC authenticates. The user info of the URI, as in smpp:\/\/userhost, sets it too.",
+      "description": "The system_id with which the consumer or producer binds to the SMSC: the user name that the SMSC authenticates. The user info of the URI, as in smpp:\/\/user@host, sets it too.",
       "sourceType": "org.apache.camel.component.smpp.springboot.SmppComponentConfiguration",
       "defaultValue": "smppclient"
     },

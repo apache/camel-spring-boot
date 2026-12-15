@@ -240,8 +240,9 @@ public class KafkaComponentConfiguration
      * offset: the failed record is consumed again, and so are the records after
      * the last commit. A record that always fails is consumed again and again,
      * so handle such errors with the Camel error handler. In batching mode,
-     * nothing is committed with allowManualCommit, and without it the failed
-     * batch is committed, so it is not consumed again.
+     * nothing is committed with allowManualCommit; without it the offset of the
+     * first record of the failed batch is committed, so the whole batch is
+     * consumed again.
      */
     private Boolean breakOnFirstError = false;
     /**
@@ -535,7 +536,7 @@ public class KafkaComponentConfiguration
      * be withheld until the relevant transaction has been completed. As a
      * result, read_committed consumers will not be able to read up to the high
      * watermark when there are in flight transactions. Further, when in
-     * read_committed the seekToEnd method will return the LSO
+     * read_committed the seekToEnd method will return the LSO.
      */
     private String isolationLevel = "read_uncommitted";
     /**
@@ -774,7 +775,9 @@ public class KafkaComponentConfiguration
     private Integer producerBatchSize = 16384;
     /**
      * Deprecated: this option has no effect. Use bufferMemorySize or maxBlockMs
-     * instead.
+     * instead. Deprecation note: This option has no effect since the old Scala
+     * Kafka producer was removed (CAMEL-9467). Use bufferMemorySize or
+     * maxBlockMs instead.
      */
     @Deprecated
     private Integer queueBufferingMaxMessages = 10000;

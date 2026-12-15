@@ -227,7 +227,7 @@ public class MiloClientComponentConfiguration
     /**
      * The password for authentication. Use this instead of embedding
      * credentials in the endpoint URI when the password contains special
-     * characters (such as ?, /, , &).
+     * characters (such as ?, /, @, &).
      */
     private String password;
     /**
@@ -254,7 +254,7 @@ public class MiloClientComponentConfiguration
     /**
      * The username for authentication. Use this instead of embedding
      * credentials in the endpoint URI when the username contains special
-     * characters (such as ?, /, , &).
+     * characters (such as ?, /, @, &).
      */
     private String username;
 

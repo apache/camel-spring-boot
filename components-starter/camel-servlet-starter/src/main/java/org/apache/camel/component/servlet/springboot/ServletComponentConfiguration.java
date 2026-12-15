@@ -71,7 +71,7 @@ public class ServletComponentConfiguration
      * on the Camel message, keyed by the part (form field) name and with the
      * part headers as attachment headers. The parts are read with
      * HttpServletRequest.getParts(), which the Servlet API allows only for a
-     * servlet with a multipart configuration (MultipartConfig, or
+     * servlet with a multipart configuration (@MultipartConfig, or
      * multipart-config in web.xml), so configure one for the
      * CamelHttpTransportServlet. Enabling it turns on disableStreamCache; an
      * explicit disableStreamCache=false fails the endpoint creation. This is

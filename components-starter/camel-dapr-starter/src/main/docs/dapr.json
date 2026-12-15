@@ -67,7 +67,7 @@
     {
       "name": "camel.component.dapr.config-store",
       "type": "java.lang.String",
-      "description": "The name of the Dapr configuration store component of the configuration operation, to get configuration items (producer) or to subscribe to their changes (consumer).",
+      "description": "The name of the Dapr configuration store component of the configuration operation, to get configuration items (producer) or to subscribe to their changes (consumer). Required for the configuration operation.",
       "sourceType": "org.apache.camel.component.dapr.springboot.DaprComponentConfiguration"
     },
     {

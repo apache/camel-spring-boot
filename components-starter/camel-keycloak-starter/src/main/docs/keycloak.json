@@ -175,7 +175,7 @@
     {
       "name": "camel.component.keycloak.operation",
       "type": "org.apache.camel.component.keycloak.KeycloakOperations",
-      "description": "The operation to perform",
+      "description": "The operation to perform. You can configure a default operation on the component level, or the operation as part of the endpoint. With allowOperationHeader enabled, a message header with the key CamelKeycloakOperation overrides it.",
       "sourceType": "org.apache.camel.component.keycloak.springboot.KeycloakComponentConfiguration"
     },
     {

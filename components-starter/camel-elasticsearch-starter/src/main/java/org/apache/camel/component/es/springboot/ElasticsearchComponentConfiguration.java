@@ -47,9 +47,9 @@ public class ElasticsearchComponentConfiguration
     /**
      * Whether the body of Update is only the partial document to merge into the
      * document. If false, the body is the request body of the Update API, such
-     * as {doc: {...}} or a script. Only JSON text, bytes, a stream, a file or a
-     * Map is read this way. The CamelElasticsearchEnableDocumentOnlyMode header
-     * replaces this option.
+     * as {"doc": {...}} or a script. Only JSON text, bytes, a stream, a file or
+     * a Map is read this way. The CamelElasticsearchEnableDocumentOnlyMode
+     * header replaces this option.
      */
     private Boolean enableDocumentOnlyMode = false;
     /**

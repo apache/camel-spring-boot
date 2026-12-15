@@ -53,7 +53,7 @@
     {
       "name": "camel.component.langchain4j-agent.compensate-on-tool-errors",
       "type": "java.lang.Boolean",
-      "description": "Whether LangChain4j runs the compensating actions when a tool fails: the methods annotated with CompensateFor for the tools that already ran. When set, it replaces the value of the agentConfiguration. Only works when Camel creates the agent, from agentConfiguration or provider.",
+      "description": "Whether LangChain4j runs the compensating actions when a tool fails: the methods annotated with @CompensateFor for the tools that already ran. When set, it replaces the value of the agentConfiguration. Only works when Camel creates the agent, from agentConfiguration or provider.",
       "sourceType": "org.apache.camel.component.langchain4j.agent.springboot.LangChain4jAgentComponentConfiguration"
     },
     {

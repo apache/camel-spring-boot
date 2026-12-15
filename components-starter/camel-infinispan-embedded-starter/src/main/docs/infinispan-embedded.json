@@ -85,7 +85,7 @@
     {
       "name": "camel.component.infinispan-embedded.custom-listener",
       "type": "org.apache.camel.component.infinispan.embedded.InfinispanEmbeddedCustomListener",
-      "description": "To use a custom listener, a subclass of org.apache.camel.component.infinispan.embedded.InfinispanEmbeddedCustomListener annotated with the Infinispan Listener annotation, that the consumer registers on the cache in place of its own listener. The eventTypes, sync and clusteredListener options are not used then. Not used when queryBuilder is set. The option is a org.apache.camel.component.infinispan.embedded.InfinispanEmbeddedCustomListener type.",
+      "description": "To use a custom listener, a subclass of org.apache.camel.component.infinispan.embedded.InfinispanEmbeddedCustomListener annotated with the Infinispan @Listener annotation, that the consumer registers on the cache in place of its own listener. The eventTypes, sync and clusteredListener options are not used then. Not used when queryBuilder is set. The option is a org.apache.camel.component.infinispan.embedded.InfinispanEmbeddedCustomListener type.",
       "sourceType": "org.apache.camel.component.infinispan.embedded.springboot.InfinispanEmbeddedComponentConfiguration"
     },
     {

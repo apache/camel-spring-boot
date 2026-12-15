@@ -40,7 +40,7 @@ public class VelocityComponentConfiguration
      * Sets whether the context map should allow access to all details. By
      * default only the message body and headers can be accessed. This option
      * can be enabled for full access to the current Exchange and CamelContext.
-     * Doing so impose a potential security risk as this opens access to the
+     * Doing so imposes a potential security risk as this opens access to the
      * full power of CamelContext API.
      */
     private Boolean allowContextMapAll = false;

@@ -56,7 +56,7 @@ public class JacksonXMLDataFormatConfiguration
     /**
      * When marshalling a POJO to JSON you might want to exclude certain fields
      * from the JSON output. With Jackson you can use JSON views to accomplish
-     * this. This option is to refer to the class which has JsonView
+     * this. This option is to refer to the class which has @JsonView
      * annotations.
      */
     private String jsonView;

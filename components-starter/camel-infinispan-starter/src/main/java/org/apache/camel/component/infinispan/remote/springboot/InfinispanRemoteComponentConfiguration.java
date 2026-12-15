@@ -86,7 +86,7 @@ public class InfinispanRemoteComponentConfiguration
     private Boolean bridgeErrorHandler = false;
     /**
      * To use a custom listener, a subclass of
-     * org.apache.camel.component.infinispan.remote.InfinispanRemoteCustomListener annotated with the Hot Rod ClientListener annotation, that the consumer registers on the cache in place of its own listener. The eventTypes option is not used then. Not used when queryBuilder is set. The option is a org.apache.camel.component.infinispan.remote.InfinispanRemoteCustomListener type.
+     * org.apache.camel.component.infinispan.remote.InfinispanRemoteCustomListener annotated with the Hot Rod @ClientListener annotation, that the consumer registers on the cache in place of its own listener. The eventTypes option is not used then. Not used when queryBuilder is set. The option is a org.apache.camel.component.infinispan.remote.InfinispanRemoteCustomListener type.
      */
     private InfinispanRemoteCustomListener customListener;
     /**

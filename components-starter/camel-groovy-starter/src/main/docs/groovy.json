@@ -56,7 +56,7 @@
     {
       "name": "camel.dataformat.groovy-xml.attribute-mapping",
       "type": "java.lang.Boolean",
-      "description": "Whether to enable attribute mapping. When enabled, keys that start with _ or character will be mapped to an XML attribute, and vice versa.",
+      "description": "Whether to enable attribute mapping. When enabled, keys that start with _ or @ character will be mapped to an XML attribute, and vice versa.",
       "sourceType": "org.apache.camel.groovy.xml.springboot.GroovyXmlDataFormatConfiguration",
       "defaultValue": true
     },
