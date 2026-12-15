@@ -56,6 +56,8 @@ public class FtpSimpleConsumeStreamingStepwiseFalseTest extends BaseFtp {
 
         configureMock();
 
+        context.getRouteController().startRoute("foo");
+
         assertMockEndpointsSatisfied();
         assertMore(mock);
     }
@@ -84,7 +86,8 @@ public class FtpSimpleConsumeStreamingStepwiseFalseTest extends BaseFtp {
                 public void configure() {
                     from("ftp://localhost:" + getPort()
                             + "/tmp/mytemp?username=admin&password=admin&delay=10000&disconnect=true&streamDownload=true&stepwise="
-                            + isStepwise()).to("mock:result");
+                            + isStepwise()).routeId("foo").autoStartup(false)
+                            .to("mock:result");
                 }
             };
         }
