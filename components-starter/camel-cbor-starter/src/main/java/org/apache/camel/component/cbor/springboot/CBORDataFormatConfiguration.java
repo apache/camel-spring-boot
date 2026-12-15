@@ -72,12 +72,14 @@ public class CBORDataFormatConfiguration
     private Boolean allowJmsType = false;
     /**
      * Set of features to enable on the Jackson ObjectMapper. Multiple features
-     * can be separated by comma.
+     * can be separated by comma. The features are names of Jackson enums such
+     * as SerializationFeature, DeserializationFeature or MapperFeature.
      */
     private String enableFeatures;
     /**
      * Set of features to disable on the Jackson ObjectMapper. Multiple features
-     * can be separated by comma.
+     * can be separated by comma. The features are names of Jackson enums such
+     * as SerializationFeature, DeserializationFeature or MapperFeature.
      */
     private String disableFeatures;
 

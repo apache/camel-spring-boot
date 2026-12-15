@@ -36,9 +36,9 @@ The starter supports 13 options, which are listed below.
 | camel.language.xpath.namespace-mappings | The XML Namespaces of prefix to uri mappings in one string, such as p1=uri1,p2=uri2. The mappings are separated by commas or new lines, and the prefix and the uri by the first =. This allows to configure several namespaces from one property placeholder. |  | String
 | camel.language.xpath.namespaces-ref | Reference to a org.apache.camel.support.builder.Namespaces bean in the registry to use for the XML Namespaces of prefix to uri mappings. |  | String
 | camel.language.xpath.object-model | The XPath object model to use. |  | String
-| camel.language.xpath.pre-compile | Whether to enable pre-compiling the xpath expression during initialization phase. pre-compile is enabled by default. | true | Boolean
+| camel.language.xpath.pre-compile | Whether to enable pre-compiling the xpath expression during initialization phase. pre-compile is enabled by default. Turn it off when the application is compiled ahead of time, such as with camel-quarkus, so the XPath factory of the runtime is used. | true | Boolean
 | camel.language.xpath.result-q-name | Sets the output type supported by XPath. | NODESET | String
 | camel.language.xpath.saxon | Whether to use Saxon. | false | Boolean
 | camel.language.xpath.source | Source to use, instead of message body. You can prefix with variable:, header:, or property: to specify kind of source. Otherwise, the source is assumed to be a variable. Use empty or null to use default source, which is the message body. |  | String
-| camel.language.xpath.thread-safety | Whether to enable thread-safety for the returned result of the xpath expression. This applies to when using NODESET as the result type, and the returned set has multiple elements. | false | Boolean
+| camel.language.xpath.thread-safety | Whether to enable thread-safety for the returned result of the xpath expression. This applies to when using NODESET as the result type, and the returned set has multiple elements. Enable it when the NODESET is processed concurrently, such as in a parallel Splitter, or when using Saxon. | false | Boolean
 |===

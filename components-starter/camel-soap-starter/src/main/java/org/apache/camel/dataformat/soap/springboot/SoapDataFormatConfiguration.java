@@ -44,8 +44,11 @@ public class SoapDataFormatConfiguration
      */
     private String encoding;
     /**
-     * Refers to an element strategy to lookup from the registry. The option is
-     * a org.apache.camel.dataformat.soap.name.ElementNameStrategy type.
+     * Refers to an element strategy to lookup from the registry. Out of the box
+     * there are QNameStrategy, TypeNameStrategy and ServiceInterfaceStrategy
+     * (for stub code generated with cxf-codegen) in the package
+     * org.apache.camel.dataformat.soap.name. The option is a
+     * org.apache.camel.dataformat.soap.name.ElementNameStrategy type.
      */
     private String elementNameStrategy;
     /**
@@ -66,7 +69,9 @@ public class SoapDataFormatConfiguration
      */
     private String schema;
     /**
-     * Whether to ignore headers that were not unmarshalled.
+     * Whether to ignore headers that were not unmarshalled. If false, such
+     * headers are stored in the header
+     * org.apache.camel.dataformat.soap.UNMARSHALLED_HEADER_LIST.
      */
     private Boolean ignoreUnmarshalledHeaders = false;
 

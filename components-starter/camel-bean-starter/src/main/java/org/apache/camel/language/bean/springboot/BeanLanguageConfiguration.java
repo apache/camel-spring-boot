@@ -36,7 +36,10 @@ public class BeanLanguageConfiguration
     private Boolean enabled;
     /**
      * Scope of bean. When using singleton scope (default) the bean is created
-     * or looked up only once and reused for the lifetime of the endpoint.
+     * or looked up only once and reused for the lifetime of the endpoint. A
+     * singleton bean must be thread-safe. Request scope creates or looks up the
+     * bean once per exchange, and prototype scope on every call (a lookup then
+     * depends on the bean registry).
      */
     private String scope = "Singleton";
     /**

@@ -23,14 +23,18 @@ Please refer to the above links for usage and configuration details.
 
 == Spring Boot Auto-Configuration
 
-The starter supports 5 options, which are listed below.
+The starter supports 9 options, which are listed below.
 
 [width="100%",cols="2,5,^1,2",options="header"]
 |===
 | Name | Description | Default | Type
+| camel.dataformat.zip-file.aes-key-strength | The AES key strength in bits, used when encrypting with the AES method (marshal only). When decrypting, the key strength is detected from the zip file. An unsupported value fails at startup. | 256 | Integer
 | camel.dataformat.zip-file.allow-empty-directory | If the zip file has more than one entry, setting this option to true, allows to get the iterator even if the directory is empty. | false | Boolean
+| camel.dataformat.zip-file.allow-unencrypted | When a password is set, whether to unmarshal a zip file entry that is not encrypted. By default such an entry fails, so that the password makes sure the content was encrypted with it. | false | Boolean
 | camel.dataformat.zip-file.enabled | Whether to enable auto configuration of the zipFile data format. This is enabled by default. |  | Boolean
+| camel.dataformat.zip-file.encryption-method | The encryption method used to encrypt the zip file when a password is set (marshal only). ZIP_STANDARD (ZipCrypto) is a legacy method with known weaknesses; prefer AES. When decrypting, the method is detected from the zip file. An unsupported value fails at startup. | AES | String
 | camel.dataformat.zip-file.max-decompressed-size | Set the maximum decompressed size of a zip file (in bytes). The default value if not specified corresponds to 1 gigabyte. Set to -1 to disable setting a maximum decompressed size. | 1073741824 | Long
+| camel.dataformat.zip-file.password | Password used to encrypt the zip file (marshal) or to decrypt it (unmarshal). The CamelZipFilePassword header, when present, takes precedence over this option. When neither is set, the zip file is not encrypted, and an encrypted zip file cannot be read. An empty password fails. |  | String
 | camel.dataformat.zip-file.preserve-path-elements | If the file name contains path elements, setting this option to true, allows the path to be maintained in the zip file. | false | Boolean
 | camel.dataformat.zip-file.using-iterator | If the zip file has more than one entry, the setting this option to true, allows working with the splitter EIP, to split the data using an iterator in a streaming mode. | false | Boolean
 |===

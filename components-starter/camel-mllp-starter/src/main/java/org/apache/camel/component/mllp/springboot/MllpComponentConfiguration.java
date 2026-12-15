@@ -122,11 +122,11 @@ public class MllpComponentConfiguration
     private Integer bindTimeout = 30000;
     /**
      * Allows for bridging the consumer to the Camel routing Error Handler,
-     * which mean any exceptions occurred while the consumer is trying to
+     * which means any exceptions occurred while the consumer is trying to
      * receive incoming messages, or the likes, will now be processed as a
      * message and handled by the routing Error Handler. If disabled, the
      * consumer will use the org.apache.camel.spi.ExceptionHandler to deal with
-     * exceptions by logging them at WARN or ERROR level and ignored.
+     * exceptions by logging them at WARN or ERROR level and ignoring them.
      */
     private Boolean bridgeErrorHandler = true;
     /**

@@ -64,12 +64,16 @@ public class XPathLanguageConfiguration
     /**
      * Whether to enable thread-safety for the returned result of the xpath
      * expression. This applies to when using NODESET as the result type, and
-     * the returned set has multiple elements.
+     * the returned set has multiple elements. Enable it when the NODESET is
+     * processed concurrently, such as in a parallel Splitter, or when using
+     * Saxon.
      */
     private Boolean threadSafety = false;
     /**
      * Whether to enable pre-compiling the xpath expression during
-     * initialization phase. pre-compile is enabled by default.
+     * initialization phase. pre-compile is enabled by default. Turn it off when
+     * the application is compiled ahead of time, such as with camel-quarkus, so
+     * the XPath factory of the runtime is used.
      */
     private Boolean preCompile = true;
     /**

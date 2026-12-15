@@ -146,7 +146,9 @@ public class JaxbDataFormatConfiguration
     /**
      * Only in use if schema validation has been enabled. Restrict access to the
      * protocols specified for external reference set by the schemaLocation
-     * attribute, Import and Include element.
+     * attribute, Import and Include element. Use false or none to deny all
+     * access, a protocol such as file to allow only that protocol, or all to
+     * allow all protocols.
      */
     private String accessExternalSchemaProtocols;
 

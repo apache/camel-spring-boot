@@ -470,7 +470,7 @@
     {
       "name": "camel.rest.api-vendor-extension",
       "type": "java.lang.Boolean",
-      "description": "Whether vendor extension is enabled in the Rest APIs. If enabled then Camel will include additional information as vendor extension (eg keys starting with x-) such as route ids, class names etc.",
+      "description": "Whether vendor extension is enabled in the Rest APIs. If enabled then Camel will include additional information as vendor extension (eg keys starting with x-) such as route ids, class names etc. Turn it off if the API tooling does not support vendor extensions.",
       "sourceType": "org.apache.camel.model.rest.springboot.RestConfigurationDefinitionProperties",
       "defaultValue": false
     },
@@ -490,14 +490,14 @@
     {
       "name": "camel.rest.client-request-validation",
       "type": "java.lang.Boolean",
-      "description": "Whether to enable validation of the client request to check whether Content-Type\/Accept headers, required parameters, and message body are valid.",
+      "description": "Whether to enable validation of the client request to check whether Content-Type\/Accept headers, required parameters, and message body are valid. A validation error returns HTTP status 415 (Content-Type), 406 (Accept) or 400 (missing required data or an invalid body).",
       "sourceType": "org.apache.camel.model.rest.springboot.RestConfigurationDefinitionProperties",
       "defaultValue": false
     },
     {
       "name": "camel.rest.client-response-validation",
       "type": "java.lang.Boolean",
-      "description": "Whether to validate what Camel is returning as response to the client, such as checking status-code, Content-Type, and headers match the Rest DSL response definition.",
+      "description": "Whether to validate what Camel is returning as response to the client, such as checking status-code, Content-Type, and headers match the Rest DSL response definition. A validation error returns HTTP status 500.",
       "sourceType": "org.apache.camel.model.rest.springboot.RestConfigurationDefinitionProperties",
       "defaultValue": false
     },
@@ -573,7 +573,7 @@
     {
       "name": "camel.rest.inline-routes",
       "type": "java.lang.Boolean",
-      "description": "Inline routes in rest-dsl which are linked using direct endpoints. By inlining, Camel can optimize and inline this as a single route, however this requires to use direct endpoints, which must be unique per service.",
+      "description": "Inline routes in rest-dsl which are linked using direct endpoints. By inlining, Camel can optimize and inline this as a single route, however this requires to use direct endpoints, which must be unique per service. A rest service whose route does not start with a direct endpoint is not inlined.",
       "sourceType": "org.apache.camel.model.rest.springboot.RestConfigurationDefinitionProperties",
       "defaultValue": true
     },
@@ -593,7 +593,7 @@
     {
       "name": "camel.rest.producer-api-doc",
       "type": "java.lang.String",
-      "description": "Sets the location of the api document the REST producer will use to validate the REST uri and query parameters are valid according to the api document.",
+      "description": "Sets the location of the api document the REST producer will use to validate the REST uri and query parameters are valid according to the api document. The document is loaded from the classpath by default; use file: or http: to load it from elsewhere.",
       "sourceType": "org.apache.camel.model.rest.springboot.RestConfigurationDefinitionProperties"
     },
     {

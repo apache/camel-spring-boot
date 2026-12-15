@@ -51,7 +51,7 @@
     {
       "name": "camel.component.fhir.bridge-error-handler",
       "type": "java.lang.Boolean",
-      "description": "Allows for bridging the consumer to the Camel routing Error Handler, which mean any exceptions (if possible) occurred while the Camel consumer is trying to pickup incoming messages, or the likes, will now be processed as a message and handled by the routing Error Handler. Important: This is only possible if the 3rd party component allows Camel to be alerted if an exception was thrown. Some components handle this internally only, and therefore bridgeErrorHandler is not possible. In other situations we may improve the Camel component to hook into the 3rd party component and make this possible for future releases. By default the consumer will use the org.apache.camel.spi.ExceptionHandler to deal with exceptions, that will be logged at WARN or ERROR level and ignored.",
+      "description": "Allows for bridging the consumer to the Camel routing Error Handler, which means any exceptions (if possible) occurred while the Camel consumer is trying to pickup incoming messages, or the likes, will now be processed as a message and handled by the routing Error Handler. Important: This is only possible if the 3rd party component allows Camel to be alerted if an exception was thrown. Some components handle this internally only, and therefore bridgeErrorHandler is not possible. In other situations we may improve the Camel component to hook into the 3rd party component and make this possible for future releases. By default the consumer will use the org.apache.camel.spi.ExceptionHandler to deal with exceptions, that will be logged at WARN or ERROR level and ignored.",
       "sourceType": "org.apache.camel.component.fhir.springboot.FhirComponentConfiguration",
       "defaultValue": false
     },
@@ -285,7 +285,7 @@
     {
       "name": "camel.dataformat.fhir-json.omit-resource-id",
       "type": "java.lang.Boolean",
-      "description": "If set to true (default is false) the ID of any resources being encoded will not be included in the output.",
+      "description": "If set to true (default is false) the ID of any resources being encoded will not be included in the output. This applies only to root resources, not to contained resources.",
       "sourceType": "org.apache.camel.component.fhir.springboot.FhirJsonDataFormatConfiguration",
       "defaultValue": false
     },
@@ -413,7 +413,7 @@
     {
       "name": "camel.dataformat.fhir-xml.omit-resource-id",
       "type": "java.lang.Boolean",
-      "description": "If set to true (default is false) the ID of any resources being encoded will not be included in the output.",
+      "description": "If set to true (default is false) the ID of any resources being encoded will not be included in the output. This applies only to root resources, not to contained resources.",
       "sourceType": "org.apache.camel.component.fhir.springboot.FhirXmlDataFormatConfiguration",
       "defaultValue": false
     },

@@ -491,7 +491,7 @@
     {
       "name": "camel.main.bean-post-processor-enabled",
       "type": "java.lang.Boolean",
-      "description": "Can be used to turn off bean post processing. Be careful to turn this off, as this means that beans that use Camel annotations such as {@link org.apache.camel.EndpointInject}, {@link org.apache.camel.ProducerTemplate}, {@link org.apache.camel.Produce}, {@link org.apache.camel.Consume} etc will not be injected and in use. Turning this off should only be done if you are sure you do not use any of these Camel features. Not all runtimes allow turning this off. The default value is true (enabled).",
+      "description": "Can be used to turn off bean post processing. Be careful to turn this off, as this means that beans that use Camel annotations such as org.apache.camel.EndpointInject, org.apache.camel.ProducerTemplate, org.apache.camel.Produce, org.apache.camel.Consume etc will not be injected and in use. Turning this off should only be done if you are sure you do not use any of these Camel features. Not all runtimes allow turning this off. The default value is true (enabled).",
       "sourceType": "org.apache.camel.spring.boot.CamelConfigurationProperties$Main",
       "defaultValue": true
     },
@@ -632,7 +632,7 @@
     {
       "name": "camel.main.endpoint-bridge-error-handler",
       "type": "java.lang.Boolean",
-      "description": "Allows for bridging the consumer to the Camel routing Error Handler, which means any exceptions occurred while the consumer is trying to pickup incoming messages, or the likes, will now be processed as a message and handled by the routing Error Handler. <p> By default the consumer will use the org.apache.camel.spi.ExceptionHandler to deal with exceptions, that will be logged at WARN\/ERROR level and ignored. The default value is false.",
+      "description": "Allows for bridging the consumer to the Camel routing Error Handler, which means any exceptions occurred while the consumer is trying to pickup incoming messages, or the likes, will now be processed as a message and handled by the routing Error Handler. By default the consumer will use the org.apache.camel.spi.ExceptionHandler to deal with exceptions, that will be logged at WARN\/ERROR level and ignored. The default value is false.",
       "sourceType": "org.apache.camel.spring.boot.CamelConfigurationProperties$Main",
       "defaultValue": false
     },
@@ -659,7 +659,7 @@
     {
       "name": "camel.main.global-options",
       "type": "java.util.Map<java.lang.String,java.lang.String>",
-      "description": "Sets global options that can be referenced in the camel context <p> <b>Important:<\/b> This has nothing to do with property placeholders, and is just a plain set of key\/value pairs which are used to configure global options on CamelContext, such as a maximum debug logging length etc.",
+      "description": "Sets global options that can be referenced in the camel context Important: This has nothing to do with property placeholders, and is just a plain set of key\/value pairs which are used to configure global options on CamelContext, such as a maximum debug logging length etc.",
       "sourceType": "org.apache.camel.spring.boot.CamelConfigurationProperties$Main"
     },
     {
@@ -766,7 +766,7 @@
     {
       "name": "camel.main.load-type-converters",
       "type": "java.lang.Boolean",
-      "description": "Whether to load custom type converters by scanning classpath. This is used for backwards compatibility with Camel 2.x. It's recommended to migrate to use fast type converter loading by setting <code>@Converter(loader = true)<\/code> on your custom type converter classes.",
+      "description": "Whether to load custom type converters by scanning classpath. This is used for backwards compatibility with Camel 2.x. It's recommended to migrate to use fast type converter loading by setting Converter(loader = true) on your custom type converter classes.",
       "sourceType": "org.apache.camel.spring.boot.CamelConfigurationProperties$Main",
       "defaultValue": false
     },
@@ -800,7 +800,7 @@
     {
       "name": "camel.main.log-name",
       "type": "java.lang.String",
-      "description": "The global name to use for Log EIP. The name is by default the routeId or the source:line if source location is enabled. You can also specify the name using tokens: <br> ${class} - the logger class name (org.apache.camel.processor.LogProcessor) <br> ${contextId} - the camel context id <br> ${routeId} - the route id <br> ${groupId} - the route group id <br> ${nodeId} - the node id <br> ${nodePrefixId} - the node prefix id <br> ${source} - the source:line (source location must be enabled) <br> ${source.name} - the source filename (source location must be enabled) <br> ${source.line} - the source line number (source location must be enabled). For example to use the route and node id you can specify the name as: ${routeId}\/${nodeId}",
+      "description": "The global name to use for Log EIP. The name is by default the routeId or the source:line if source location is enabled. You can also specify the name using tokens: ${class} - the logger class name (org.apache.camel.processor.LogProcessor) ${contextId} - the camel context id ${routeId} - the route id ${groupId} - the route group id ${nodeId} - the node id ${nodePrefixId} - the node prefix id ${source} - the source:line (source location must be enabled) ${source.name} - the source filename (source location must be enabled) ${source.line} - the source line number (source location must be enabled). For example to use the route and node id you can specify the name as: ${routeId}\/${nodeId}",
       "sourceType": "org.apache.camel.spring.boot.CamelConfigurationProperties$Main"
     },
     {
@@ -1145,7 +1145,7 @@
     {
       "name": "camel.main.tracing-standby",
       "type": "java.lang.Boolean",
-      "description": "Whether to set tracing on standby. If on standby then the tracer is installed and made available. Then the tracer can be enabled later at runtime via JMX or via {@link Tracer#setEnabled(boolean)}.",
+      "description": "Whether to set tracing on standby. If on standby then the tracer is installed and made available. Then the tracer can be enabled later at runtime via JMX or via Tracer#setEnabled(boolean).",
       "sourceType": "org.apache.camel.spring.boot.CamelConfigurationProperties$Main",
       "defaultValue": false
     },

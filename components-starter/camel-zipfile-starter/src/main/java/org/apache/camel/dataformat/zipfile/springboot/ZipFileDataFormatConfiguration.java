@@ -56,6 +56,33 @@ public class ZipFileDataFormatConfiguration
      * setting a maximum decompressed size.
      */
     private Long maxDecompressedSize = 1073741824L;
+    /**
+     * Password used to encrypt the zip file (marshal) or to decrypt it
+     * (unmarshal). The CamelZipFilePassword header, when present, takes
+     * precedence over this option. When neither is set, the zip file is not
+     * encrypted, and an encrypted zip file cannot be read. An empty password
+     * fails.
+     */
+    private String password;
+    /**
+     * The encryption method used to encrypt the zip file when a password is set
+     * (marshal only). ZIP_STANDARD (ZipCrypto) is a legacy method with known
+     * weaknesses; prefer AES. When decrypting, the method is detected from the
+     * zip file. An unsupported value fails at startup.
+     */
+    private String encryptionMethod = "AES";
+    /**
+     * The AES key strength in bits, used when encrypting with the AES method
+     * (marshal only). When decrypting, the key strength is detected from the
+     * zip file. An unsupported value fails at startup.
+     */
+    private Integer aesKeyStrength = 256;
+    /**
+     * When a password is set, whether to unmarshal a zip file entry that is not
+     * encrypted. By default such an entry fails, so that the password makes
+     * sure the content was encrypted with it.
+     */
+    private Boolean allowUnencrypted = false;
 
     public Boolean getUsingIterator() {
         return usingIterator;
@@ -87,5 +114,37 @@ public class ZipFileDataFormatConfiguration
 
     public void setMaxDecompressedSize(Long maxDecompressedSize) {
         this.maxDecompressedSize = maxDecompressedSize;
+    }
+
+    public String getPassword() {
+        return password;
+    }
+
+    public void setPassword(String password) {
+        this.password = password;
+    }
+
+    public String getEncryptionMethod() {
+        return encryptionMethod;
+    }
+
+    public void setEncryptionMethod(String encryptionMethod) {
+        this.encryptionMethod = encryptionMethod;
+    }
+
+    public Integer getAesKeyStrength() {
+        return aesKeyStrength;
+    }
+
+    public void setAesKeyStrength(Integer aesKeyStrength) {
+        this.aesKeyStrength = aesKeyStrength;
+    }
+
+    public Boolean getAllowUnencrypted() {
+        return allowUnencrypted;
+    }
+
+    public void setAllowUnencrypted(Boolean allowUnencrypted) {
+        this.allowUnencrypted = allowUnencrypted;
     }
 }
