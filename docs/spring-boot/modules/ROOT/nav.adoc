@@ -256,6 +256,7 @@
 ** xref:starters/kudu.adoc[Kudu]
 ** xref:starters/langchain4j-agent.adoc[LangChain4j Agent]
 ** xref:starters/langchain4j-chat.adoc[LangChain4j Chat]
+** xref:starters/langchain4j-chunker.adoc[LangChain4j Chunker]
 ** xref:starters/langchain4j-embeddings.adoc[LangChain4j Embeddings]
 ** xref:starters/langchain4j-embeddingstore.adoc[LangChain4j Embedding Store]
 ** xref:starters/langchain4j-ingest.adoc[LangChain4j Ingest]
