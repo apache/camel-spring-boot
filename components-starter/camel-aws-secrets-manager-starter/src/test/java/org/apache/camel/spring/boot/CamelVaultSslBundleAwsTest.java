@@ -17,16 +17,31 @@
 package org.apache.camel.spring.boot;
 
 import java.net.URI;
+import java.time.Duration;
+import java.time.Instant;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Properties;
 import java.util.UUID;
 
+import org.apache.camel.CamelContext;
 import org.apache.camel.component.aws.secretsmanager.SecretsManagerPropertiesFunction;
+import org.apache.camel.spi.ContextReloadStrategy;
+import org.apache.camel.support.DefaultContextReloadStrategy;
 import org.apache.camel.test.infra.aws.common.services.AWSService;
 import org.apache.camel.test.infra.aws2.services.AWSServiceFactory;
+import org.awaitility.Awaitility;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.RegisterExtension;
+import org.springframework.boot.SpringBootConfiguration;
+import org.springframework.boot.WebApplicationType;
+import org.springframework.boot.autoconfigure.EnableAutoConfiguration;
+import org.springframework.boot.builder.SpringApplicationBuilder;
+import org.springframework.boot.ssl.SslBundle;
+import org.springframework.boot.ssl.SslBundles;
+import org.springframework.context.ConfigurableApplicationContext;
 
 import software.amazon.awssdk.auth.credentials.AwsBasicCredentials;
 import software.amazon.awssdk.auth.credentials.StaticCredentialsProvider;
@@ -35,6 +50,18 @@ import software.amazon.awssdk.services.secretsmanager.SecretsManagerClient;
 import software.amazon.awssdk.services.secretsmanager.model.CreateSecretRequest;
 import software.amazon.awssdk.services.secretsmanager.model.DeleteSecretRequest;
 import software.amazon.awssdk.services.secretsmanager.model.PutSecretValueRequest;
+import software.amazon.awssdk.services.sqs.SqsClient;
+import software.amazon.awssdk.services.sqs.model.CreateQueueRequest;
+import software.amazon.awssdk.services.sqs.model.CreateQueueResponse;
+import software.amazon.awssdk.services.sqs.model.DeleteQueueRequest;
+import software.amazon.awssdk.services.sqs.model.QueueAttributeName;
+import software.amazon.awssdk.services.sqs.model.SendMessageRequest;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNotSame;
+import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class CamelVaultSslBundleAwsTest {
 
@@ -63,17 +90,20 @@ class CamelVaultSslBundleAwsTest {
                         .secretString(readFixture("private-key-a.pem")).build());
                 created.add(privateKeySecret);
 
+                SecretsManagerPropertiesFunction function = new SecretsManagerPropertiesFunction(client);
                 CamelVaultSslBundleTestSupport.assertSslBundleRefresh(
                         "{{aws:" + certificateSecret + "}}", "{{aws:" + privateKeySecret + "}}",
-                        new SecretsManagerPropertiesFunction(client),
+                        function,
                         () -> client.putSecretValue(PutSecretValueRequest.builder().secretId(certificateSecret)
                                 .secretString("not a PEM certificate").build()),
+                        () -> client.putSecretValue(PutSecretValueRequest.builder().secretId(certificateSecret)
+                                .secretString(readFixture("certificate-b.pem")).build()),
                         () -> {
                             client.putSecretValue(PutSecretValueRequest.builder().secretId(certificateSecret)
                                     .secretString(readFixture("certificate-b.pem")).build());
                             client.putSecretValue(PutSecretValueRequest.builder().secretId(privateKeySecret)
                                     .secretString(readFixture("private-key-b.pem")).build());
-                        });
+                        }, function::getSecrets);
             } finally {
                 for (String secret : created) {
                     client.deleteSecret(DeleteSecretRequest.builder().secretId(secret)
@@ -81,6 +111,150 @@ class CamelVaultSslBundleAwsTest {
                 }
             }
         }
+    }
+
+    @Test
+    void refreshesThroughSpringBootAutoConfigurationAndTheAwsRefreshTask() throws Exception {
+        Properties connection = service.getConnectionProperties();
+        URI endpoint = URI.create(connection.getProperty("aws.protocol") + "://"
+                + connection.getProperty("aws.host"));
+
+        try (SecretsManagerClient client = SecretsManagerClient.builder()
+                .credentialsProvider(StaticCredentialsProvider.create(AwsBasicCredentials.create(
+                        connection.getProperty("aws.access.key"), connection.getProperty("aws.secret.key"))))
+                .region(Region.of(connection.getProperty("aws.region")))
+                .endpointOverride(endpoint)
+                .build();
+                SqsClient sqs = SqsClient.builder()
+                        .credentialsProvider(StaticCredentialsProvider.create(AwsBasicCredentials.create(
+                                connection.getProperty("aws.access.key"), connection.getProperty("aws.secret.key"))))
+                        .region(Region.of(connection.getProperty("aws.region")))
+                        .endpointOverride(endpoint)
+                        .build()) {
+
+            String prefix = "camel-tls-spring-boot-" + UUID.randomUUID().toString().replace("-", "");
+            String certificateSecret = prefix + "-cert";
+            String privateKeySecret = prefix + "-key";
+            String certificateA = readFixture("certificate-a.pem");
+            String privateKeyA = readFixture("private-key-a.pem");
+            String certificateB = readFixture("certificate-b.pem");
+            String privateKeyB = readFixture("private-key-b.pem");
+            List<String> created = new ArrayList<>();
+
+            client.createSecret(CreateSecretRequest.builder().name(certificateSecret)
+                    .secretString(certificateA).build());
+            created.add(certificateSecret);
+            client.createSecret(CreateSecretRequest.builder().name(privateKeySecret)
+                    .secretString(privateKeyA).build());
+            created.add(privateKeySecret);
+
+            CreateQueueResponse queue = sqs.createQueue(CreateQueueRequest.builder()
+                    .queueName(prefix)
+                    .attributes(Map.of(QueueAttributeName.VISIBILITY_TIMEOUT, "1"))
+                    .build());
+            String queueUrl = queue.queueUrl();
+
+            try {
+                Map<String, Object> applicationProperties = new HashMap<>();
+                applicationProperties.put("spring.main.web-application-type", "none");
+                applicationProperties.put("camel.main.context-reload-enabled", "true");
+                applicationProperties.put("camel.component.aws-secrets-manager.early-resolve-properties", "true");
+                applicationProperties.put("camel.vault.aws.accessKey", connection.getProperty("aws.access.key"));
+                applicationProperties.put("camel.vault.aws.secretKey", connection.getProperty("aws.secret.key"));
+                applicationProperties.put("camel.vault.aws.region", connection.getProperty("aws.region"));
+                applicationProperties.put("camel.vault.aws.overrideEndpoint", "true");
+                applicationProperties.put("camel.vault.aws.uriEndpointOverride", endpoint.toString());
+                applicationProperties.put("camel.vault.aws.useSqsNotification", "true");
+                applicationProperties.put("camel.vault.aws.sqsQueueUrl", queueUrl);
+                applicationProperties.put("camel.vault.aws.refreshEnabled", "true");
+                applicationProperties.put("camel.vault.aws.refreshPeriod", "250");
+
+                // Deliberately omit camel.vault.aws.secrets. The SSL listener must register these
+                // SSL-only secret lookups with the runtime PropertiesFunction after Camel starts.
+                applicationProperties.put(
+                        "spring.ssl.bundle.pem.partner.keystore.certificate", "{{aws:" + certificateSecret + "}}");
+                applicationProperties.put(
+                        "spring.ssl.bundle.pem.partner.keystore.private-key", "{{aws:" + privateKeySecret + "}}");
+                applicationProperties.put(
+                        "spring.ssl.bundle.pem.partner.truststore.certificate", "{{aws:" + certificateSecret + "}}");
+
+                try (ConfigurableApplicationContext applicationContext
+                        = new SpringApplicationBuilder(TestApplication.class)
+                                .web(WebApplicationType.NONE)
+                                .properties(applicationProperties)
+                                // Override the shared test application.properties fixture. Its Vault secret
+                                // belongs to EarlyResolvedPropertiesTest and is not created by this LocalStack test.
+                                .run("--early.resolved.property=integration-test-override")) {
+
+                    assertNotNull(applicationContext.getBean(CamelVaultSslBundleSecretRotationAware.class),
+                            "the Spring Boot SSL bundle integration must be auto-configured");
+
+                    assertEquals("integration-test-override",
+                            applicationContext.getEnvironment().getProperty("early.resolved.property"),
+                            "the unrelated shared test fixture must not be resolved from LocalStack");
+
+                    CamelContext camelContext = applicationContext.getBean(CamelContext.class);
+                    SslBundles sslBundles = applicationContext.getBean(SslBundles.class);
+                    SslBundle initialBundle = sslBundles.getBundle("partner");
+
+                    DefaultContextReloadStrategy reloadStrategy = (DefaultContextReloadStrategy) camelContext
+                            .hasService(ContextReloadStrategy.class);
+                    assertNotNull(reloadStrategy, "context reload must be enabled for Vault secret refresh");
+
+                    assertEquals(CamelVaultSslBundleTestSupport.serialNumber(certificateA),
+                            CamelVaultSslBundleTestSupport.peerCertificateSerialNumber(initialBundle),
+                            "the initial Spring Boot bundle must present certificate A");
+
+                    // Rotate only the certificate. The new certificate and old private key do not match.
+                    // The provider refresh task must trigger Camel reload, and the listener must reject
+                    // the invalid pair while leaving the active bundle unchanged.
+                    client.putSecretValue(PutSecretValueRequest.builder().secretId(certificateSecret)
+                            .secretString(certificateB).build());
+                    sendSecretUpdate(sqs, queueUrl, certificateSecret);
+
+                    Awaitility.await().atMost(Duration.ofSeconds(20)).untilAsserted(
+                            () -> assertTrue(reloadStrategy.getFailedCounter() > 0,
+                                    "a mismatched PEM certificate/private-key pair must fail the reload"));
+
+                    assertSame(initialBundle, sslBundles.getBundle("partner"),
+                            "a failed key-pair verification must retain the active bundle");
+
+                    // Complete the rotation. The provider refresh task must discover the new key event
+                    // and the listener must publish the now-valid certificate B/private-key B pair.
+                    client.putSecretValue(PutSecretValueRequest.builder().secretId(privateKeySecret)
+                            .secretString(privateKeyB).build());
+                    sendSecretUpdate(sqs, queueUrl, privateKeySecret);
+
+                    Awaitility.await().atMost(Duration.ofSeconds(30)).untilAsserted(
+                            () -> assertNotSame(initialBundle, sslBundles.getBundle("partner"),
+                                    "the refreshed SSL bundle must be published by the provider refresh task"));
+
+                    SslBundle rotatedBundle = sslBundles.getBundle("partner");
+                    assertEquals(CamelVaultSslBundleTestSupport.serialNumber(certificateB),
+                            CamelVaultSslBundleTestSupport.peerCertificateSerialNumber(rotatedBundle),
+                            "a new TLS handshake must present certificate B");
+                }
+            } finally {
+                sqs.deleteQueue(DeleteQueueRequest.builder().queueUrl(queueUrl).build());
+                for (String secret : created) {
+                    client.deleteSecret(DeleteSecretRequest.builder().secretId(secret)
+                            .forceDeleteWithoutRecovery(true).build());
+                }
+            }
+        }
+    }
+
+    private static void sendSecretUpdate(SqsClient sqs, String queueUrl, String secretId) {
+        String body = "{\"detail\":{\"eventSource\":\"secretsmanager.amazonaws.com\","
+                + "\"eventName\":\"PutSecretValue\","
+                + "\"requestParameters\":{\"secretId\":\"" + secretId + "\"},"
+                + "\"eventTime\":\"" + Instant.now() + "\"}}";
+        sqs.sendMessage(SendMessageRequest.builder().queueUrl(queueUrl).messageBody(body).build());
+    }
+
+    @SpringBootConfiguration
+    @EnableAutoConfiguration
+    static class TestApplication {
     }
 
     private static String readFixture(String name) {

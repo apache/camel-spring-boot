@@ -23,6 +23,8 @@ import java.nio.charset.StandardCharsets;
 import java.security.cert.CertificateFactory;
 import java.security.cert.X509Certificate;
 import java.util.Map;
+import java.util.Set;
+import java.util.function.Supplier;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
@@ -71,7 +73,9 @@ final class CamelVaultSslBundleTestSupport {
             String privateKeyPlaceholder,
             PropertiesFunction delegate,
             Runnable invalidRotateSecret,
-            Runnable rotateSecret) throws Exception {
+            Runnable mismatchedRotateSecret,
+            Runnable rotateSecret,
+            Supplier<Set<String>> trackedSecrets) throws Exception {
         String certificateA = readFixture("certificate-a.pem");
         String privateKeyA = readFixture("private-key-a.pem");
         String certificateB = readFixture("certificate-b.pem");
@@ -84,7 +88,7 @@ final class CamelVaultSslBundleTestSupport {
                 TRUST_CERTIFICATE_PROPERTY, certificatePlaceholder)));
         // Model the high-precedence source installed by AbstractEarlyResolutionPropertiesParser at startup.
         environment.getPropertySources().addFirst(new MapPropertySource(
-                "overridden-camel-test-properties", Map.of(
+                "overridden-ibm-secrets-manager-properties", Map.of(
                         CERTIFICATE_PROPERTY, certificateA,
                         PRIVATE_KEY_PROPERTY, privateKeyA,
                         TRUST_CERTIFICATE_PROPERTY, certificateA)));
@@ -119,6 +123,13 @@ final class CamelVaultSslBundleTestSupport {
             camelContext.addService(contextReloadStrategy);
             camelContext.start();
 
+            // This plain DefaultCamelContext test exercises the listener's registration logic directly.
+            // The Spring Boot auto-configuration and provider refresh lifecycle are covered separately.
+            listener.afterApplicationStart(camelContext);
+
+            assertEquals(2, trackedSecrets.get().size(),
+                    "the two distinct Vault secrets referenced only by SSL bundle properties must be tracked");
+
             assertEquals(certificateA, camelContext.resolvePropertyPlaceholders(certificatePlaceholder));
             assertEquals(privateKeyA, camelContext.resolvePropertyPlaceholders(privateKeyPlaceholder));
 
@@ -142,12 +153,25 @@ final class CamelVaultSslBundleTestSupport {
                     "The previously active certificate must still complete a TLS handshake");
             assertEquals(0, updateNotifications.get(), "A failed bundle must not notify SSL bundle update handlers");
 
+            // A parseable certificate with the old private key is also invalid. The refresh must verify the
+            // certificate/key pair, retain the active bundle and leave the notification pending for retry.
+            mismatchedRotateSecret.run();
+            contextReloadStrategy.onReload("provider-test-mismatched-certificate-key-rotation");
+            assertEquals(2, contextReloadStrategy.getFailedCounter(),
+                    "a certificate and private key that do not match must fail the context reload");
+            assertSame(initialBundle, registry.getBundle("partner"),
+                    "a mismatched key pair must leave the previously active bundle registered");
+            assertEquals(serialNumber(certificateA), peerCertificateSerialNumber(registry.getBundle("partner")),
+                    "the previously active certificate must remain usable after a mismatched rotation");
+            assertEquals(0, updateNotifications.get(),
+                    "a mismatched certificate/key pair must not notify SSL bundle update handlers");
+
             // Rotate both provider values, then use Camel's normal context-reload notification path.
             // This verifies registry discovery and SecretRotationAware ordering without calling the listener directly.
             rotateSecret.run();
             contextReloadStrategy.onReload("provider-test-secret-rotation");
             assertEquals(1, contextReloadStrategy.getReloadCounter(), "Camel context reload must succeed");
-            assertEquals(1, contextReloadStrategy.getFailedCounter(), "Only the deliberately invalid rotation must fail");
+            assertEquals(2, contextReloadStrategy.getFailedCounter(), "Only the deliberately invalid and mismatched rotations must fail");
 
             SslBundle rotatedBundle = registry.getBundle("partner");
             assertNotSame(initialBundle, rotatedBundle, "The SSL Bundle registry must publish a new bundle");
@@ -174,7 +198,7 @@ final class CamelVaultSslBundleTestSupport {
         return PropertiesSslBundle.get(properties, new DefaultResourceLoader());
     }
 
-    private static BigInteger peerCertificateSerialNumber(SslBundle bundle) throws Exception {
+    static BigInteger peerCertificateSerialNumber(SslBundle bundle) throws Exception {
         SSLServerSocketFactory serverSocketFactory = bundle.createSslContext().getServerSocketFactory();
         try (SSLServerSocket serverSocket = (SSLServerSocket) serverSocketFactory.createServerSocket()) {
             serverSocket.bind(new InetSocketAddress("127.0.0.1", 0));
@@ -213,7 +237,7 @@ final class CamelVaultSslBundleTestSupport {
         }
     }
 
-    private static BigInteger serialNumber(String certificatePem) throws Exception {
+    static BigInteger serialNumber(String certificatePem) throws Exception {
         try (var input = new java.io.ByteArrayInputStream(certificatePem.getBytes(StandardCharsets.US_ASCII))) {
             return ((X509Certificate) CertificateFactory.getInstance("X.509").generateCertificate(input))
                     .getSerialNumber();

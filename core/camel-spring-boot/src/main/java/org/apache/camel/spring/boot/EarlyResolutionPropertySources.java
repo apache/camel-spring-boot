@@ -20,7 +20,6 @@ import java.util.Properties;
 
 import org.slf4j.Logger;
 import org.springframework.boot.origin.OriginTrackedValue;
-import org.springframework.core.env.MapPropertySource;
 import org.springframework.core.env.PropertySource;
 
 /**
@@ -61,9 +60,9 @@ public final class EarlyResolutionPropertySources {
     /**
      * Returns whether a property source with higher precedence defines the same key.
      * <p/>
-     * Only {@link MapPropertySource} instances are inspected, matching the scanning loop used by the early-resolution
-     * parsers. Higher-precedence non-map sources (for example command-line arguments via
-     * {@code SimpleCommandLinePropertySource}) are not detected by this helper.
+     * The property's own lookup implementation is used so relaxed aliases exposed by
+     * {@code SystemEnvironmentPropertySource} are detected. The synthetic {@code configurationProperties}
+     * source is skipped because it aggregates the underlying sources.
      */
     public static boolean hasHigherPrecedenceProperty(
             Iterable<PropertySource<?>> propertySources, PropertySource<?> currentPropertySource, Object key) {
@@ -71,7 +70,8 @@ public final class EarlyResolutionPropertySources {
             if (propertySource == currentPropertySource) {
                 return false;
             }
-            if (propertySource instanceof MapPropertySource && propertySource.containsProperty(key.toString())) {
+            if (!"configurationProperties".equals(propertySource.getName())
+                    && propertySource.getProperty(key.toString()) != null) {
                 return true;
             }
         }

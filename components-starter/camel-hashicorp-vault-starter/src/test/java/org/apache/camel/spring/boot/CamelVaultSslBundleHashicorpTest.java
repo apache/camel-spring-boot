@@ -50,15 +50,17 @@ class CamelVaultSslBundleHashicorpTest {
         try {
             operations.put(certificateSecret, Map.of("value", readFixture("certificate-a.pem")));
             operations.put(privateKeySecret, Map.of("value", readFixture("private-key-a.pem")));
+            HashicorpVaultPropertiesFunction function = new HashicorpVaultPropertiesFunction(client);
             CamelVaultSslBundleTestSupport.assertSslBundleRefresh(
                     "{{hashicorp:secret:" + certificateSecret + "#value}}",
                     "{{hashicorp:secret:" + privateKeySecret + "#value}}",
-                    new HashicorpVaultPropertiesFunction(client),
-                            () -> operations.put(certificateSecret, Map.of("value", "not a PEM certificate")),
-                            () -> {
+                    function,
+                    () -> operations.put(certificateSecret, Map.of("value", "not a PEM certificate")),
+                    () -> operations.put(certificateSecret, Map.of("value", readFixture("certificate-b.pem"))),
+                    () -> {
                         operations.put(certificateSecret, Map.of("value", readFixture("certificate-b.pem")));
                         operations.put(privateKeySecret, Map.of("value", readFixture("private-key-b.pem")));
-                    });
+                    }, function::getSecrets);
         } finally {
             try {
                 operations.delete(certificateSecret);

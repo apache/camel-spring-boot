@@ -16,6 +16,8 @@
  */
 package org.apache.camel.component.aws.secretsmanager.springboot;
 
+import java.net.URI;
+
 import org.apache.camel.RuntimeCamelException;
 import org.apache.camel.component.aws.secretsmanager.SecretsManagerPropertiesFunction;
 import org.apache.camel.spi.PropertiesFunction;
@@ -43,7 +45,6 @@ public class SpringBootAwsSecretsManagerPropertiesParser extends AbstractEarlyRe
 
     @Override
     protected PropertiesFunction createPropertiesFunction(ConfigurableEnvironment environment) {
-        SecretsManagerClient client;
         String accessKey = environment.getProperty("camel.vault.aws.accessKey");
         String secretKey = environment.getProperty("camel.vault.aws.secretKey");
         String region = environment.getProperty("camel.vault.aws.region");
@@ -52,26 +53,29 @@ public class SpringBootAwsSecretsManagerPropertiesParser extends AbstractEarlyRe
         boolean useProfileCredentialsProvider
                 = Boolean.parseBoolean(environment.getProperty("camel.vault.aws.profileCredentialsProvider"));
         String profileName = environment.getProperty("camel.vault.aws.profileName");
+        boolean overrideEndpoint = Boolean.parseBoolean(environment.getProperty("camel.vault.aws.overrideEndpoint"));
+        String uriEndpointOverride = environment.getProperty("camel.vault.aws.uriEndpointOverride");
+
+        SecretsManagerClientBuilder clientBuilder = SecretsManagerClient.builder();
         if (ObjectHelper.isNotEmpty(accessKey) && ObjectHelper.isNotEmpty(secretKey)
                 && ObjectHelper.isNotEmpty(region)) {
-            SecretsManagerClientBuilder clientBuilder = SecretsManagerClient.builder();
-            AwsBasicCredentials cred = AwsBasicCredentials.create(accessKey, secretKey);
-            clientBuilder = clientBuilder.credentialsProvider(StaticCredentialsProvider.create(cred));
+            AwsBasicCredentials credentials = AwsBasicCredentials.create(accessKey, secretKey);
+            clientBuilder.credentialsProvider(StaticCredentialsProvider.create(credentials));
             clientBuilder.region(Region.of(region));
-            client = clientBuilder.build();
         } else if (useDefaultCredentialsProvider && ObjectHelper.isNotEmpty(region)) {
-            SecretsManagerClientBuilder clientBuilder = SecretsManagerClient.builder();
             clientBuilder.region(Region.of(region));
-            client = clientBuilder.build();
         } else if (useProfileCredentialsProvider && ObjectHelper.isNotEmpty(profileName)) {
-            SecretsManagerClientBuilder clientBuilder = SecretsManagerClient.builder();
             clientBuilder.credentialsProvider(ProfileCredentialsProvider.create(profileName));
             clientBuilder.region(Region.of(region));
-            client = clientBuilder.build();
         } else {
             throw new RuntimeCamelException(
                     "Using the AWS Secrets Manager Properties Function requires setting AWS credentials as application properties or environment variables");
         }
-        return new SecretsManagerPropertiesFunction(client);
+
+        if (overrideEndpoint && ObjectHelper.isNotEmpty(uriEndpointOverride)) {
+            clientBuilder.endpointOverride(URI.create(uriEndpointOverride));
+        }
+
+        return new SecretsManagerPropertiesFunction(clientBuilder.build());
     }
 }

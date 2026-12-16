@@ -32,6 +32,7 @@ import org.springframework.boot.origin.OriginTrackedValue;
 import org.springframework.core.env.ConfigurableEnvironment;
 import org.springframework.core.env.MapPropertySource;
 import org.springframework.core.env.StandardEnvironment;
+import org.springframework.core.env.SystemEnvironmentPropertySource;
 
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -341,8 +342,60 @@ public class AbstractEarlyResolutionPropertiesParserTest {
         assertEquals("changeit", environment.getProperty("spring.ssl.bundle.jks.client.keystore.password"));
         assertEquals("-----BEGIN CERTIFICATE-----\nY2VydA==\n-----END CERTIFICATE-----",
                 environment.getProperty("spring.ssl.bundle.pem.client.truststore.certificate"));
-        assertEquals("prefix:resolved:suffix", environment.getProperty("literal.suffix"));
-        assertEquals(Set.of("tls/keystore", "tls/password", "tls/ca", "tls/suffix"), Set.copyOf(function.applied));
+        assertEquals("prefix:{{test:tls/suffix}}:suffix", environment.getProperty("literal.suffix"),
+                "embedded placeholders outside spring.ssl.bundle.* must remain for Camel's normal parser");
+        assertEquals(Set.of("tls/keystore", "tls/password", "tls/ca"), Set.copyOf(function.applied));
+    }
+
+    @Test
+    public void doesNotResolveVaultFallbackWhenSpringPlaceholderIsConfigured() {
+        String property = "spring.ssl.bundle.pem.partner.keystore.private-key";
+        RecordingEnvironment environment = environmentWith(Map.of(
+                GUARD, "true",
+                "DB_PASSWORD", "configured-password",
+                property, "${DB_PASSWORD:{{test:db-pass}}}"));
+        StubPropertiesFunction function = new StubPropertiesFunction(
+                Map.of("db-pass", "vault-password"), Set.of());
+
+        new TestParser(function).onApplicationEvent(eventFor(environment));
+
+        assertEquals("configured-password", environment.getProperty(property));
+        assertTrue(function.applied.isEmpty(),
+                "the Vault fallback must not be read when the Spring placeholder is already configured");
+    }
+
+    @Test
+    public void resolvesVaultFallbackWhenSpringPlaceholderIsNotConfigured() {
+        String property = "spring.ssl.bundle.pem.partner.keystore.private-key";
+        RecordingEnvironment environment = environmentWith(Map.of(
+                GUARD, "true",
+                property, "${DB_PASSWORD:{{test:db-pass}}}"));
+        StubPropertiesFunction function = new StubPropertiesFunction(
+                Map.of("db-pass", "vault-password"), Set.of());
+
+        new TestParser(function).onApplicationEvent(eventFor(environment));
+
+        assertEquals("vault-password", environment.getProperty(property));
+        assertEquals(List.of("db-pass"), function.applied);
+    }
+
+    @Test
+    public void skipsRelaxedEnvironmentVariableOverrides() {
+        String property = "spring.ssl.bundle.pem.partner.keystore.private-key";
+        ConfigurableEnvironment environment = new StandardEnvironment();
+        environment.getPropertySources().addFirst(new SystemEnvironmentPropertySource(
+                "test-environment", Map.of("SPRING_SSL_BUNDLE_PEM_PARTNER_KEYSTORE_PRIVATE_KEY", "env-key")));
+        environment.getPropertySources().addLast(new MapPropertySource("application", Map.of(
+                GUARD, "true",
+                property, "{{test:private-key}}")));
+
+        StubPropertiesFunction function = new StubPropertiesFunction(
+                Map.of("private-key", "vault-key"), Set.of());
+        new TestParser(function).onApplicationEvent(eventFor(environment));
+
+        assertEquals("env-key", environment.getProperty(property));
+        assertTrue(function.applied.isEmpty(),
+                "early resolution must not override a relaxed environment-variable property");
     }
 
     @Test
@@ -370,15 +423,16 @@ public class AbstractEarlyResolutionPropertiesParserTest {
     public void stripsOnlyTheLeadingPrefixAndTrailingDelimiters() {
         RecordingEnvironment environment = environmentWith(Map.of(
                 GUARD, "true",
-                "my.secret", "{{test:a}}b}}"));
-        StubPropertiesFunction function = new StubPropertiesFunction(Map.of("a}}b", "resolved"), Set.of());
+                "spring.ssl.bundle.pem.client.keystore.password", "{{test:a}}b}}"));
+        StubPropertiesFunction function = new StubPropertiesFunction(Map.of("a", "resolved"), Set.of());
         TestParser parser = new TestParser(function);
 
         parser.onApplicationEvent(eventFor(environment));
 
-        assertEquals(List.of("a}}b"), function.applied,
-                "a global replace of the delimiters would corrupt a remainder that itself contains them");
-        assertEquals("resolved", environment.getProperty("my.secret"));
+        assertEquals(List.of("a"), function.applied,
+                "the first closing delimiter must close the Vault expression");
+        assertEquals("resolvedb}}",
+                environment.getProperty("spring.ssl.bundle.pem.client.keystore.password"));
     }
 
     @Test
@@ -523,4 +577,62 @@ public class AbstractEarlyResolutionPropertiesParserTest {
                 "a shadowed lower-precedence placeholder must not be resolved");
         assertEquals("plain-value", environment.getProperty("my.secret"));
     }
+    @Test
+    public void leavesEmbeddedVaultPlaceholdersInOrdinaryPropertiesForCamelToResolve() {
+        String value = "login password=\"{{test:kafka-pass}}\";";
+        RecordingEnvironment environment = environmentWith(Map.of(GUARD, "true", "my.jaas", value));
+        StubPropertiesFunction function = new StubPropertiesFunction(Map.of("kafka-pass", "resolved"), Set.of());
+
+        new TestParser(function).onApplicationEvent(eventFor(environment));
+
+        assertEquals(value, environment.getProperty("my.jaas"));
+        assertTrue(function.applied.isEmpty(),
+                "embedded placeholders outside spring.ssl.bundle.* must remain for Camel's normal parser");
+    }
+
+    @Test
+    public void usesTheFirstClosingDelimiterForVaultPlaceholderInsideSslMaterial() {
+        String key = "spring.ssl.bundle.pem.partner.keystore.certificate";
+        String value = "{\"a\":{\"k\":\"{{test:certificate}}\"}}";
+        RecordingEnvironment environment = environmentWith(Map.of(GUARD, "true", key, value));
+        StubPropertiesFunction function = new StubPropertiesFunction(Map.of("certificate", "resolved-cert"), Set.of());
+
+        new TestParser(function).onApplicationEvent(eventFor(environment));
+
+        assertEquals("{\"a\":{\"k\":\"resolved-cert\"}}", environment.getProperty(key));
+        assertEquals(List.of("certificate"), function.applied,
+                "JSON closing braces after the Vault expression must not be passed to the properties function");
+    }
+
+    @Test
+    public void prefersConfiguredSpringPropertyOverNestedVaultFallback() {
+        String key = "spring.ssl.bundle.pem.partner.keystore.private-key";
+        RecordingEnvironment environment = environmentWith(Map.of(
+                GUARD, "true",
+                "DB_PASSWORD", "configured-password",
+                key, "${DB_PASSWORD:{{test:db-pass}}}"));
+        StubPropertiesFunction function = new StubPropertiesFunction(Map.of("db-pass", "vault-password"), Set.of());
+
+        new TestParser(function).onApplicationEvent(eventFor(environment));
+
+        assertEquals("configured-password", environment.getProperty(key));
+        assertTrue(function.applied.isEmpty(),
+                "the Vault fallback must not be requested when the Spring property is present");
+    }
+
+    @Test
+    public void resolvesNestedVaultFallbackWhenSpringPropertyIsAbsent() {
+        String key = "spring.ssl.bundle.pem.partner.keystore.private-key";
+        RecordingEnvironment environment = environmentWith(Map.of(
+                GUARD, "true",
+                key, "${DB_PASSWORD:{{test:db-pass}}}"));
+        StubPropertiesFunction function = new StubPropertiesFunction(Map.of("db-pass", "vault-password"), Set.of());
+
+        new TestParser(function).onApplicationEvent(eventFor(environment));
+
+        assertEquals("vault-password", environment.getProperty(key));
+        assertEquals(List.of("db-pass"), function.applied);
+    }
+
+
 }

@@ -41,14 +41,16 @@ class CamelVaultSslBundleAzureTest {
         client.setSecret(new KeyVaultSecret(certificateSecret, readFixture("certificate-a.pem")));
         client.setSecret(new KeyVaultSecret(privateKeySecret, readFixture("private-key-a.pem")));
 
+        KeyVaultPropertiesFunction function = new KeyVaultPropertiesFunction(client);
         CamelVaultSslBundleTestSupport.assertSslBundleRefresh(
                 "{{azure:" + certificateSecret + "}}", "{{azure:" + privateKeySecret + "}}",
-                new KeyVaultPropertiesFunction(client),
-                        () -> client.setSecret(new KeyVaultSecret(certificateSecret, "not a PEM certificate")),
-                        () -> {
+                function,
+                () -> client.setSecret(new KeyVaultSecret(certificateSecret, "not a PEM certificate")),
+                () -> client.setSecret(new KeyVaultSecret(certificateSecret, readFixture("certificate-b.pem"))),
+                () -> {
                     client.setSecret(new KeyVaultSecret(certificateSecret, readFixture("certificate-b.pem")));
                     client.setSecret(new KeyVaultSecret(privateKeySecret, readFixture("private-key-b.pem")));
-                });
+                }, function::getSecrets);
     }
 
     private static String readFixture(String name) {

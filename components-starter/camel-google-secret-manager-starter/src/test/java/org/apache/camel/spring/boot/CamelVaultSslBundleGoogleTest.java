@@ -65,14 +65,17 @@ class CamelVaultSslBundleGoogleTest {
                 created.add(privateKeySecret);
                 client.addSecretVersion(privateKey.getName(), payload(readFixture("private-key-a.pem")));
 
+                GoogleSecretManagerPropertiesFunction function
+                        = new GoogleSecretManagerPropertiesFunction(client, projectId);
                 CamelVaultSslBundleTestSupport.assertSslBundleRefresh(
                         "{{gcp:" + certificateSecret + "}}", "{{gcp:" + privateKeySecret + "}}",
-                        new GoogleSecretManagerPropertiesFunction(client, projectId),
+                        function,
                         () -> client.addSecretVersion(certificate.getName(), payload("not a PEM certificate")),
+                        () -> client.addSecretVersion(certificate.getName(), payload(readFixture("certificate-b.pem"))),
                         () -> {
                             client.addSecretVersion(certificate.getName(), payload(readFixture("certificate-b.pem")));
                             client.addSecretVersion(privateKey.getName(), payload(readFixture("private-key-b.pem")));
-                        });
+                        }, function::getSecrets);
             } finally {
                 for (String secret : created) {
                     client.deleteSecret(SecretName.of(projectId, secret));

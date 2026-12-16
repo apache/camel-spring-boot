@@ -19,6 +19,8 @@ package org.apache.camel.spring.boot;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Properties;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import org.apache.camel.RuntimeCamelException;
 import org.apache.camel.spi.PropertiesFunction;
 import org.apache.camel.support.service.ServiceHelper;
@@ -40,11 +42,11 @@ import org.springframework.core.env.PropertySource;
  * resolving them and registering the resolved values. Subclasses contribute only the component-specific client
  * construction and naming.
  * <p/>
- * A property value is an early-resolution candidate when it contains exactly one placeholder for this function,
- * optionally surrounded by literal text. The text between the placeholder delimiters is passed to the properties
- * function verbatim. For example, {@code base64:{{aws:keystore}}} resolves the vault placeholder while retaining
- * the {@code base64:} prefix. A value containing multiple placeholders, such as
- * {@code {{aws:user}}:{{aws:password}}}, is not handled by early resolution and remains unsupported.
+ * A property value outside {@code spring.ssl.bundle.*} is an early-resolution candidate only when the entire
+ * value is a single placeholder. This preserves Camel's normal resolution of embedded placeholders in other
+ * properties. SSL bundle properties may contain one Vault placeholder surrounded by literal text, for example
+ * {@code base64:{{aws:keystore}}}. Values containing multiple Vault placeholders remain unsupported by early
+ * resolution.
  */
 public abstract class AbstractEarlyResolutionPropertiesParser
         implements ApplicationListener<ApplicationEnvironmentPreparedEvent> {
@@ -55,6 +57,8 @@ public abstract class AbstractEarlyResolutionPropertiesParser
     public static final String IGNORE_RESOLUTION_FAILURES = "camel.vault.ignore-resolution-failures";
 
     private static final String SUFFIX = "}}";
+    private static final Pattern SPRING_VAULT_FALLBACK = Pattern.compile(
+            "\\$\\{([^}:]+):(\\{\\{[^{}]+\\}\\})\\}");
 
     private static final Logger LOG = LoggerFactory.getLogger(AbstractEarlyResolutionPropertiesParser.class);
 
@@ -117,6 +121,23 @@ public abstract class AbstractEarlyResolutionPropertiesParser
         }
     }
 
+    /**
+     * Resolves a Spring placeholder whose default is a Vault expression without asking Spring to parse the
+     * nested double-brace syntax. If the Spring property is present (including an empty value), its value wins
+     * and the Vault function is not called. Otherwise only the Vault fallback is retained for early resolution.
+     */
+    static String resolveSpringVaultFallbacks(String value, ConfigurableEnvironment environment) {
+        Matcher matcher = SPRING_VAULT_FALLBACK.matcher(value);
+        StringBuffer resolved = new StringBuffer();
+        while (matcher.find()) {
+            String configuredValue = environment.getProperty(matcher.group(1));
+            String replacement = configuredValue != null ? configuredValue : matcher.group(2);
+            matcher.appendReplacement(resolved, Matcher.quoteReplacement(replacement));
+        }
+        matcher.appendTail(resolved);
+        return resolved.toString();
+    }
+
     private void resolve(ConfigurableEnvironment environment, PropertiesFunction propertiesFunction) {
         // an unresolved placeholder would otherwise stay in the property value and become the effective
         // secret, so resolution failures abort startup unless the operator opts back into the old behaviour
@@ -137,23 +158,32 @@ public abstract class AbstractEarlyResolutionPropertiesParser
                         return;
                     }
 
-                    int placeholderStart = stringValue.indexOf(prefix);
-                    int placeholderEnd = stringValue.lastIndexOf(SUFFIX);
-                    int firstPlaceholderStart = stringValue.indexOf("{{");
-                    int secondPlaceholderStart = firstPlaceholderStart < 0
-                            ? -1 : stringValue.indexOf("{{", firstPlaceholderStart + 2);
+                    boolean sslBundleProperty = key.toString().startsWith("spring.ssl.bundle.");
+                    String candidateValue = sslBundleProperty
+                            ? resolveSpringVaultFallbacks(stringValue, environment) : stringValue;
 
-                    // Spring SSL Bundle values can have a literal prefix such as "base64:" before the
-                    // vault expression. Resolve only one placeholder per property value: resolving two
-                    // expressions in one value would require a separate escaping/grammar contract.
+                    int placeholderStart = candidateValue.indexOf(prefix);
+                    int placeholderEnd = placeholderStart < 0
+                            ? -1 : candidateValue.indexOf(SUFFIX, placeholderStart + prefix.length());
+                    int firstPlaceholderStart = candidateValue.indexOf("{{");
+                    int secondPlaceholderStart = firstPlaceholderStart < 0
+                            ? -1 : candidateValue.indexOf("{{", firstPlaceholderStart + 2);
+
+                    boolean isWholeValuePlaceholder = placeholderStart == 0
+                            && placeholderEnd == candidateValue.length() - SUFFIX.length();
+
+                    // Preserve the historical whole-value behaviour for ordinary properties. Embedded
+                    // placeholders are resolved early only for Spring SSL bundle properties.
                     if (placeholderStart >= 0 && placeholderStart == firstPlaceholderStart
                             && secondPlaceholderStart < 0
-                            && placeholderEnd > placeholderStart + prefix.length()) {
+                            && placeholderEnd > placeholderStart + prefix.length()
+                            && (sslBundleProperty || isWholeValuePlaceholder)) {
                         if (EarlyResolutionPropertySources.shouldSkipBecauseHigherPrecedenceDefines(
                                 environment.getPropertySources(), propertySource, key, LOG)) {
                             return;
                         }
-                        String remainder = stringValue.substring(placeholderStart + prefix.length(), placeholderEnd);
+                        String remainder = candidateValue.substring(
+                                placeholderStart + prefix.length(), placeholderEnd);
                         LOG.debug("Resolving and overriding property {}", key);
                         try {
                             String resolved = propertiesFunction.apply(remainder);
@@ -162,8 +192,8 @@ public abstract class AbstractEarlyResolutionPropertiesParser
                                         "The " + propertiesFunction.getName()
                                                 + " properties function returned no value for " + remainder);
                             }
-                            String resolvedValue = stringValue.substring(0, placeholderStart) + resolved
-                                    + stringValue.substring(placeholderEnd + SUFFIX.length());
+                            String resolvedValue = candidateValue.substring(0, placeholderStart) + resolved
+                                    + candidateValue.substring(placeholderEnd + SUFFIX.length());
                             EarlyResolutionPropertySources.putIfAbsent(props, key, resolvedValue);
                         } catch (Exception e) {
                             if (ignoreResolutionFailures) {
