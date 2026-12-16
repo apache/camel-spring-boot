@@ -25,6 +25,7 @@ import org.apache.camel.spring.boot.DataFormatConfigurationProperties;
 import org.apache.camel.spring.boot.util.CamelPropertiesHelper;
 import org.apache.camel.spring.boot.util.ConditionalOnCamelContextAndAutoConfigurationBeans;
 import org.apache.camel.spring.boot.util.ConditionalOnHierarchicalProperties;
+import org.apache.camel.spring.boot.util.CustomizerTargetHelper;
 import org.apache.camel.spring.boot.util.HierarchicalPropertiesEvaluator;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
@@ -72,7 +73,7 @@ public class Iso8583DataFormatAutoConfiguration {
                         applicationContext,
                         "camel.dataformat.customizer",
                         "camel.dataformat.iso8583.customizer")
-                    && target instanceof Iso8583DataFormat;
+                    && CustomizerTargetHelper.isDataFormatOfType(target, Iso8583DataFormat.class);
             }
         };
     }

@@ -26,6 +26,7 @@ import org.apache.camel.spring.boot.LanguageConfigurationProperties;
 import org.apache.camel.spring.boot.util.CamelPropertiesHelper;
 import org.apache.camel.spring.boot.util.ConditionalOnCamelContextAndAutoConfigurationBeans;
 import org.apache.camel.spring.boot.util.ConditionalOnHierarchicalProperties;
+import org.apache.camel.spring.boot.util.CustomizerTargetHelper;
 import org.apache.camel.spring.boot.util.HierarchicalPropertiesEvaluator;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
@@ -73,7 +74,7 @@ public class JsonPathLanguageAutoConfiguration {
                         applicationContext,
                         "camel.language.customizer",
                         "camel.language.jsonpath.customizer")
-                    && target instanceof JsonPathLanguage;
+                    && CustomizerTargetHelper.isLanguageOfType(target, JsonPathLanguage.class);
             }
         };
     }

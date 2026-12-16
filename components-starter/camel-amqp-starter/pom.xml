@@ -47,6 +47,12 @@
       </exclusions>
       <!--END OF GENERATED CODE-->
     </dependency>
+    <!-- AMQPComponent extends JmsComponent: the tests check that camel.component.jms is not applied to amqp -->
+    <dependency>
+      <groupId>org.apache.camel.springboot</groupId>
+      <artifactId>camel-jms-starter</artifactId>
+      <scope>test</scope>
+    </dependency>
     <!--START OF GENERATED CODE-->
     <dependency>
       <groupId>org.apache.camel.springboot</groupId>

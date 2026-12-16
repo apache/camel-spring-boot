@@ -25,6 +25,7 @@ import org.apache.camel.spring.boot.ComponentConfigurationProperties;
 import org.apache.camel.spring.boot.util.CamelPropertiesHelper;
 import org.apache.camel.spring.boot.util.ConditionalOnCamelContextAndAutoConfigurationBeans;
 import org.apache.camel.spring.boot.util.ConditionalOnHierarchicalProperties;
+import org.apache.camel.spring.boot.util.CustomizerTargetHelper;
 import org.apache.camel.spring.boot.util.HierarchicalPropertiesEvaluator;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
@@ -67,7 +68,7 @@ public class AWS2S3VectorsComponentAutoConfiguration {
                         applicationContext,
                         "camel.component.customizer",
                         "camel.component.aws2-s3-vectors.customizer")
-                    && target instanceof AWS2S3VectorsComponent;
+                    && CustomizerTargetHelper.isComponentOfType(target, AWS2S3VectorsComponent.class);
             }
         };
     }
