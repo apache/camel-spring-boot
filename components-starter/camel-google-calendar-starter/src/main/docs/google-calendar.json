@@ -84,7 +84,7 @@
     {
       "name": "camel.component.google-calendar-stream.consider-last-update",
       "type": "java.lang.Boolean",
-      "description": "Whether each poll only reads the events modified since the newest last modification time of the events delivered so far (the updatedMin filter, which also returns the events deleted since then). Cannot be used with syncFlow.",
+      "description": "Whether each poll applies the updatedMin filter to only return events modified since the newest last-modification time of the events delivered so far, and also returns events deleted since then. With the default considerLastUpdate=false, every poll scans all events matching the other filters and relies on the in-memory cursor to deduplicate already-delivered events. Cannot be used with syncFlow.",
       "sourceType": "org.apache.camel.component.google.calendar.stream.springboot.GoogleCalendarStreamComponentConfiguration",
       "defaultValue": false
     },
@@ -135,7 +135,7 @@
     {
       "name": "camel.component.google-calendar-stream.max-results",
       "type": "java.lang.Integer",
-      "description": "Maximum number of events returned per Google Calendar API page. With syncFlow=false and considerLastUpdate=true, each poll reads all pages; otherwise each poll reads one page.",
+      "description": "Maximum number of events returned per Google Calendar API page. With syncFlow=false, all pages are read per poll; otherwise each poll reads one page.",
       "sourceType": "org.apache.camel.component.google.calendar.stream.springboot.GoogleCalendarStreamComponentConfiguration",
       "defaultValue": 10
     },
@@ -161,7 +161,8 @@
       "name": "camel.component.google-calendar-stream.scopes",
       "type": "java.lang.String",
       "description": "The OAuth 2.0 scopes, which set the permissions of the application on the user account, separated by comma. See https:\/\/developers.google.com\/identity\/protocols\/googlescopes.",
-      "sourceType": "org.apache.camel.component.google.calendar.stream.springboot.GoogleCalendarStreamComponentConfiguration"
+      "sourceType": "org.apache.camel.component.google.calendar.stream.springboot.GoogleCalendarStreamComponentConfiguration",
+      "defaultValue": "https:\/\/www.googleapis.com\/auth\/calendar"
     },
     {
       "name": "camel.component.google-calendar-stream.service-account-key",

@@ -71,10 +71,12 @@ public class GoogleCalendarStreamComponentConfiguration
      */
     private GoogleCalendarStreamConfiguration configuration;
     /**
-     * Whether each poll only reads the events modified since the newest last
-     * modification time of the events delivered so far (the updatedMin filter,
-     * which also returns the events deleted since then). Cannot be used with
-     * syncFlow.
+     * Whether each poll applies the updatedMin filter to only return events
+     * modified since the newest last-modification time of the events delivered
+     * so far, and also returns events deleted since then. With the default
+     * considerLastUpdate=false, every poll scans all events matching the other
+     * filters and relies on the in-memory cursor to deduplicate
+     * already-delivered events. Cannot be used with syncFlow.
      */
     private Boolean considerLastUpdate = false;
     /**
@@ -90,8 +92,8 @@ public class GoogleCalendarStreamComponentConfiguration
     private String delegate;
     /**
      * Maximum number of events returned per Google Calendar API page. With
-     * syncFlow=false and considerLastUpdate=true, each poll reads all pages;
-     * otherwise each poll reads one page.
+     * syncFlow=false, all pages are read per poll; otherwise each poll reads
+     * one page.
      */
     private Integer maxResults = 10;
     /**
@@ -104,7 +106,7 @@ public class GoogleCalendarStreamComponentConfiguration
      * user account, separated by comma. See
      * https://developers.google.com/identity/protocols/googlescopes.
      */
-    private String scopes;
+    private String scopes = "https://www.googleapis.com/auth/calendar";
     /**
      * Whether to use the incremental synchronization of the Calendar API with
      * sync tokens: the first poll starts a full sync, and later polls read only
