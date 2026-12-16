@@ -17,6 +17,7 @@
 package org.apache.camel.spring.boot;
 
 import org.apache.camel.CamelContext;
+import org.apache.camel.main.MainLifecycleStrategy;
 import org.apache.camel.main.MainShutdownStrategy;
 import org.springframework.context.ApplicationContext;
 
@@ -34,13 +35,17 @@ public class CamelMainRunController {
         // to keep the JVM running
         controller = new CamelSpringBootApplicationController(applicationContext, false);
         controller.setCamelContext(camelContext);
+        // end the thread when Camel is stopped (such as by camel stop, JMX or Java code), as Camel Main does: the
+        // CamelSpringMain does not post-process the CamelContext, which would register this lifecycle strategy
+        camelContext.addLifecycleStrategy(new MainLifecycleStrategy(controller.getMainShutdownStrategy()));
 
         daemon = new Thread(new DaemonTask(), "CamelMainRunController");
     }
 
     public void start() {
-        // avoid starting twice such as suspending and resuming a camel context
-        if (!daemon.isAlive()) {
+        // avoid starting twice such as suspending and resuming a camel context, and do not restart the thread when
+        // a camel context that was stopped (which ends the thread) is started again
+        if (daemon.getState() == Thread.State.NEW) {
             daemon.start();
         }
     }
