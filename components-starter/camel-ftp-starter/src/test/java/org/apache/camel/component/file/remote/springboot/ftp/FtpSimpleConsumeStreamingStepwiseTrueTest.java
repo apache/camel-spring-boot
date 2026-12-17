@@ -16,13 +16,22 @@
  */
 package org.apache.camel.component.file.remote.springboot.ftp;
 
-import org.apache.camel.component.mock.MockEndpoint;
+import org.apache.camel.FailedToStartRouteException;
 import org.apache.camel.spring.boot.CamelAutoConfiguration;
 import org.apache.camel.test.spring.junit6.CamelSpringBootTest;
+import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.test.annotation.DirtiesContext;
 
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+/**
+ * streamDownload cannot be used with stepwise for ftp: the consumer fails at start, rather than failing to retrieve the
+ * file at each poll.
+ */
 @DirtiesContext
 @CamelSpringBootTest
 @SpringBootTest(classes = { CamelAutoConfiguration.class, FtpSimpleConsumeStreamingStepwiseTrueTest.class,
@@ -35,12 +44,12 @@ public class FtpSimpleConsumeStreamingStepwiseTrueTest extends FtpSimpleConsumeS
     }
 
     @Override
-    void configureMock() {
-        mock.expectedMessageCount(0);
-    }
-
-    @Override
-    void assertMore(MockEndpoint mock) {
+    @Test
+    public void testFtpSimpleConsumeAbsolute() {
+        Exception e = assertThrows(Exception.class, () -> context.getRouteController().startRoute("foo"));
+        assertInstanceOf(FailedToStartRouteException.class, e);
+        IllegalArgumentException cause = assertInstanceOf(IllegalArgumentException.class, e.getCause());
+        assertTrue(cause.getMessage().contains("streamDownload and stepwise cannot both be enabled"), cause.getMessage());
     }
 
     // *************************************
