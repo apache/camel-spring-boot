@@ -1719,6 +1719,13 @@
       "defaultValue": false
     },
     {
+      "name": "camel.vault.aws.refresh-max-reload-attempts",
+      "type": "java.lang.Integer",
+      "description": "Maximum consecutive failed full CamelContext reload attempts for automatic secret refresh.",
+      "sourceType": "org.apache.camel.spring.boot.vault.AwsVaultConfigurationProperties",
+      "defaultValue": 10
+    },
+    {
       "name": "camel.vault.aws.refresh-period",
       "type": "java.lang.Long",
       "description": "Define the refresh period",
@@ -1813,6 +1820,13 @@
       "defaultValue": false
     },
     {
+      "name": "camel.vault.azure.refresh-max-reload-attempts",
+      "type": "java.lang.Integer",
+      "description": "Maximum consecutive failed full CamelContext reload attempts for automatic secret refresh.",
+      "sourceType": "org.apache.camel.spring.boot.vault.AzureVaultConfigurationProperties",
+      "defaultValue": 10
+    },
+    {
       "name": "camel.vault.azure.refresh-period",
       "type": "java.lang.Long",
       "description": "The period (millis) between checking Azure for updated secrets.",
@@ -1868,6 +1882,27 @@
       "sourceType": "org.apache.camel.spring.boot.vault.CyberArkVaultConfigurationProperties"
     },
     {
+      "name": "camel.vault.cyberark.refresh-enabled",
+      "type": "java.lang.Boolean",
+      "description": "Whether to poll CyberArk Conjur for changes to the latest versions of secrets used by cyberark: placeholders.",
+      "sourceType": "org.apache.camel.spring.boot.vault.CyberArkVaultConfigurationProperties",
+      "defaultValue": false
+    },
+    {
+      "name": "camel.vault.cyberark.refresh-max-reload-attempts",
+      "type": "java.lang.Integer",
+      "description": "Maximum consecutive failed full CamelContext reload attempts for automatic secret refresh.",
+      "sourceType": "org.apache.camel.spring.boot.vault.CyberArkVaultConfigurationProperties",
+      "defaultValue": 10
+    },
+    {
+      "name": "camel.vault.cyberark.refresh-period",
+      "type": "java.lang.Long",
+      "description": "Poll period in milliseconds for checking the fingerprints of tracked CyberArk Conjur secrets.",
+      "sourceType": "org.apache.camel.spring.boot.vault.CyberArkVaultConfigurationProperties",
+      "defaultValue": 60000
+    },
+    {
       "name": "camel.vault.cyberark.secrets",
       "type": "java.lang.String",
       "description": "Specify the secret names (or pattern) to check for updates. Multiple secrets can be separated by comma.",
@@ -1904,6 +1939,13 @@
       "description": "Define if we want to refresh the secrets on update",
       "sourceType": "org.apache.camel.spring.boot.vault.GcpVaultConfigurationProperties",
       "defaultValue": false
+    },
+    {
+      "name": "camel.vault.gcp.refresh-max-reload-attempts",
+      "type": "java.lang.Integer",
+      "description": "Maximum consecutive failed full CamelContext reload attempts for automatic secret refresh.",
+      "sourceType": "org.apache.camel.spring.boot.vault.GcpVaultConfigurationProperties",
+      "defaultValue": 10
     },
     {
       "name": "camel.vault.gcp.refresh-period",
@@ -2050,6 +2092,13 @@
       "defaultValue": false
     },
     {
+      "name": "camel.vault.hashicorp.refresh-max-reload-attempts",
+      "type": "java.lang.Integer",
+      "description": "Maximum consecutive failed full CamelContext reload attempts for automatic secret refresh.",
+      "sourceType": "org.apache.camel.spring.boot.vault.HashicorpVaultConfigurationProperties",
+      "defaultValue": 10
+    },
+    {
       "name": "camel.vault.hashicorp.refresh-period",
       "type": "java.lang.Long",
       "description": "The period (millis) between checking Hashicorp Vault for updated secrets",
@@ -2147,6 +2196,20 @@
       "description": "Whether to automatically refresh the secrets on update",
       "sourceType": "org.apache.camel.spring.boot.vault.IBMVaultConfigurationProperties",
       "defaultValue": false
+    },
+    {
+      "name": "camel.vault.ibm.refresh-max-reload-attempts",
+      "type": "java.lang.Integer",
+      "description": "Maximum consecutive failed full CamelContext reload attempts for automatic secret refresh.",
+      "sourceType": "org.apache.camel.spring.boot.vault.IBMVaultConfigurationProperties",
+      "defaultValue": 10
+    },
+    {
+      "name": "camel.vault.ibm.refresh-period",
+      "type": "java.lang.Long",
+      "description": "The minimum period (millis) between retries of a failed IBM Event Streams secret refresh.",
+      "sourceType": "org.apache.camel.spring.boot.vault.IBMVaultConfigurationProperties",
+      "defaultValue": 30000
     },
     {
       "name": "camel.vault.ibm.secrets",

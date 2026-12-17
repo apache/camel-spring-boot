@@ -62,6 +62,21 @@ public class CyberArkVaultConfigurationProperties {
     private String certificatePath;
 
     /**
+     * Whether to poll CyberArk Conjur for changes to the latest versions of secrets used by cyberark: placeholders.
+     */
+    private boolean refreshEnabled;
+
+    /**
+     * Poll period in milliseconds for checking the fingerprints of tracked CyberArk Conjur secrets.
+     */
+    private long refreshPeriod = 60000;
+
+    /**
+     * Maximum consecutive failed full CamelContext reload attempts for automatic secret refresh.
+     */
+    private int refreshMaxReloadAttempts = 10;
+
+    /**
      * Specify the secret names (or pattern) to check for updates. Multiple secrets can be separated by comma.
      */
     private String secrets;
@@ -128,6 +143,30 @@ public class CyberArkVaultConfigurationProperties {
 
     public void setCertificatePath(String certificatePath) {
         this.certificatePath = certificatePath;
+    }
+
+    public boolean isRefreshEnabled() {
+        return refreshEnabled;
+    }
+
+    public void setRefreshEnabled(boolean refreshEnabled) {
+        this.refreshEnabled = refreshEnabled;
+    }
+
+    public long getRefreshPeriod() {
+        return refreshPeriod;
+    }
+
+    public void setRefreshPeriod(long refreshPeriod) {
+        this.refreshPeriod = refreshPeriod;
+    }
+
+    public int getRefreshMaxReloadAttempts() {
+        return refreshMaxReloadAttempts;
+    }
+
+    public void setRefreshMaxReloadAttempts(int refreshMaxReloadAttempts) {
+        this.refreshMaxReloadAttempts = refreshMaxReloadAttempts;
     }
 
     public String getSecrets() {

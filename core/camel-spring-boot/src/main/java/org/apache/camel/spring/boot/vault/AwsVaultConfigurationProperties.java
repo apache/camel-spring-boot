@@ -62,6 +62,11 @@ public class AwsVaultConfigurationProperties {
     private long refreshPeriod = 30000;
 
     /**
+     * Maximum consecutive failed full CamelContext reload attempts for automatic secret refresh.
+     */
+    private int refreshMaxReloadAttempts = 10;
+
+    /**
      * Define the secrets to look at
      */
     private String secrets;
@@ -150,6 +155,14 @@ public class AwsVaultConfigurationProperties {
 
     public void setRefreshPeriod(long refreshPeriod) {
         this.refreshPeriod = refreshPeriod;
+    }
+
+    public int getRefreshMaxReloadAttempts() {
+        return refreshMaxReloadAttempts;
+    }
+
+    public void setRefreshMaxReloadAttempts(int refreshMaxReloadAttempts) {
+        this.refreshMaxReloadAttempts = refreshMaxReloadAttempts;
     }
 
     public String getSecrets() {

@@ -22,6 +22,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.stream.Stream;
 
 import org.apache.camel.vault.AwsVaultConfiguration;
@@ -91,6 +92,43 @@ public class VaultConfigurationPropertiesMappingTest {
         assertTrue(missing.isEmpty(),
                 () -> camelConfiguration.getSimpleName() + " options not configurable via "
                         + starterProperties.getSimpleName() + " (add the missing properties): " + missing);
+    }
+
+    /**
+     * The vault auto-configurations copy every starter property onto the Camel configuration, including the ones the
+     * user did not set, so a starter default that differs from the Camel default (such as {@code 0} for a primitive
+     * without initializer) silently overrides the Camel default.
+     */
+    @ParameterizedTest
+    @MethodSource("vaultPairs")
+    void starterDefaultsMatchCamelVaultDefaults(Class<?> camelConfiguration, Class<?> starterProperties)
+            throws Exception {
+        Object camel = camelConfiguration.getDeclaredConstructor().newInstance();
+        Object starter = starterProperties.getDeclaredConstructor().newInstance();
+
+        Map<String, PropertyDescriptor> starterDescriptors = new HashMap<>();
+        for (PropertyDescriptor pd : Introspector.getBeanInfo(starterProperties, Object.class)
+                .getPropertyDescriptors()) {
+            starterDescriptors.put(pd.getName(), pd);
+        }
+
+        List<String> different = new ArrayList<>();
+        for (PropertyDescriptor pd : Introspector.getBeanInfo(camelConfiguration, VaultConfiguration.class)
+                .getPropertyDescriptors()) {
+            PropertyDescriptor sp = starterDescriptors.get(pd.getName());
+            if (pd.getReadMethod() == null || sp == null || sp.getReadMethod() == null) {
+                continue;
+            }
+            Object camelDefault = pd.getReadMethod().invoke(camel);
+            Object starterDefault = sp.getReadMethod().invoke(starter);
+            if (!Objects.equals(camelDefault, starterDefault)) {
+                different.add(pd.getName() + " (camel: " + camelDefault + ", starter: " + starterDefault + ")");
+            }
+        }
+
+        assertTrue(different.isEmpty(),
+                () -> starterProperties.getSimpleName() + " defaults differ from " + camelConfiguration.getSimpleName()
+                        + ": " + different);
     }
 
 }

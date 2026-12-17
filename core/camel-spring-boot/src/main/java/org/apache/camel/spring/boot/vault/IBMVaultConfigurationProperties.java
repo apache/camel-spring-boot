@@ -69,6 +69,16 @@ public class IBMVaultConfigurationProperties {
     private boolean refreshEnabled;
 
     /**
+     * The minimum period (millis) between retries of a failed IBM Event Streams secret refresh.
+     */
+    private long refreshPeriod = 30000;
+
+    /**
+     * Maximum consecutive failed full CamelContext reload attempts for automatic secret refresh.
+     */
+    private int refreshMaxReloadAttempts = 10;
+
+    /**
      * Define the secrets to look at
      */
     private String secrets;
@@ -79,6 +89,22 @@ public class IBMVaultConfigurationProperties {
 
     public void setRefreshEnabled(boolean refreshEnabled) {
         this.refreshEnabled = refreshEnabled;
+    }
+
+    public long getRefreshPeriod() {
+        return refreshPeriod;
+    }
+
+    public void setRefreshPeriod(long refreshPeriod) {
+        this.refreshPeriod = refreshPeriod;
+    }
+
+    public int getRefreshMaxReloadAttempts() {
+        return refreshMaxReloadAttempts;
+    }
+
+    public void setRefreshMaxReloadAttempts(int refreshMaxReloadAttempts) {
+        this.refreshMaxReloadAttempts = refreshMaxReloadAttempts;
     }
 
     public String getSecrets() {
