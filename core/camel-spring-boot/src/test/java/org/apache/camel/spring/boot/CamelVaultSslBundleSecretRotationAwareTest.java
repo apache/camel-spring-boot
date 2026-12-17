@@ -23,7 +23,6 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-import java.time.Duration;
 
 import org.apache.camel.builder.RouteBuilder;
 import org.apache.camel.impl.DefaultCamelContext;
@@ -32,7 +31,6 @@ import org.apache.camel.spi.SecretRotationAware;
 import org.apache.camel.spi.SecretRotationException;
 import org.apache.camel.support.DefaultContextReloadStrategy;
 import org.apache.camel.support.SimpleRegistry;
-import org.awaitility.Awaitility;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.autoconfigure.ssl.JksSslBundleProperties;
 import org.springframework.boot.autoconfigure.ssl.PemSslBundleProperties;
@@ -387,7 +385,7 @@ class CamelVaultSslBundleSecretRotationAwareTest {
     }
 
     @Test
-    void startupRegistrationContinuesAfterFailureAndRetriesWithoutProviderNotification() throws Exception {
+    void startupRegistrationContinuesAfterFailureAndProviderNotificationRetriesIt() throws Exception {
         try (TestContext test = new TestContext(
                 Map.of(PARTNER_PROTOCOL, PARTNER_PLACEHOLDER, OTHER_PROTOCOL, OTHER_PLACEHOLDER),
                 Map.of(PARTNER_PROTOCOL, "TLSv1.2", OTHER_PROTOCOL, "TLSv1.2"), "partner", "other")) {
@@ -407,12 +405,10 @@ class CamelVaultSslBundleSecretRotationAwareTest {
             assertSame(partnerBefore, test.registry.getBundle("partner"));
             assertSame(otherBefore, test.registry.getBundle("other"));
 
-            // The failed startup property must recover without waiting for a provider
-            // event. This also closes the race where a provider task establishes a
-            // first successful polling baseline before it can emit a rotation event.
-            Awaitility.await().pollInterval(Duration.ofMillis(50)).atMost(Duration.ofSeconds(10))
-                    .untilAsserted(() -> assertNotSame(
-                            partnerBefore, test.registry.getBundle("partner")));
+            // The failed property remains eligible for lookup. The next provider
+            // notification retries it and publishes the value that arrived after startup.
+            test.listener.onSecretRotation("next-provider-notification");
+            assertNotSame(partnerBefore, test.registry.getBundle("partner"));
 
             assertSame(otherBefore, test.registry.getBundle("other"),
                     "unchanged properties must not cause an unrelated bundle to be republished");

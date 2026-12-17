@@ -25,9 +25,6 @@ import java.util.Objects;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicBoolean;
-import java.util.concurrent.ScheduledExecutorService;
-import java.util.concurrent.ScheduledFuture;
-import java.util.concurrent.TimeUnit;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -93,11 +90,9 @@ public class CamelVaultSslBundleSecretRotationAware implements SecretRotationAwa
     // Startup registration must run once per complete CamelContext start, not once
     // per route start. Camel can restart routes after a secret-rotation notification.
     private final AtomicBoolean startupRegistrationAttempted = new AtomicBoolean();
-    // Failed SSL secret lookups are retried independently of provider notifications.
-    private final Set<String> startupRegistrationFailures = ConcurrentHashMap.newKeySet();
-    private volatile ScheduledExecutorService vaultLookupRetryExecutor;
-    private volatile ScheduledFuture<?> vaultLookupRetryFuture;
-    private int vaultLookupRetryAttempts;
+    // Avoid repeating the same lookup warning on every provider poll. The entry is cleared
+    // when that property is successfully resolved or when the Camel context is stopped.
+    private final Set<String> loggedVaultLookupFailures = ConcurrentHashMap.newKeySet();
 
     // Track successful registration independently. A failed lookup must not prevent
     // other secrets from being registered, and failed properties must remain retryable.
@@ -145,9 +140,8 @@ public class CamelVaultSslBundleSecretRotationAware implements SecretRotationAwa
                 @Override
                 public void onContextStopped(CamelContext context) {
                     registeredVaultProperties.clear();
-                    startupRegistrationFailures.clear();
+                    loggedVaultLookupFailures.clear();
                     startupRegistrationAttempted.set(false);
-                    stopVaultLookupRetry(context);
                 }
             });
 
@@ -213,7 +207,6 @@ public class CamelVaultSslBundleSecretRotationAware implements SecretRotationAwa
         PropertiesComponent propertiesComponent = context.getPropertiesComponent();
         Map<String, Object> startupChanges = new LinkedHashMap<>();
         Set<String> failedProperties = new LinkedHashSet<>();
-        boolean applyFailed = false;
 
         for (Map.Entry<String, String> entry : findVaultBackedBundleProperties().entrySet()) {
             String propertyName = entry.getKey();
@@ -232,6 +225,7 @@ public class CamelVaultSslBundleSecretRotationAware implements SecretRotationAwa
                 }
 
                 registeredVaultProperties.add(propertyName);
+                loggedVaultLookupFailures.remove(propertyName);
 
                 String currentValue = getRawEffectivePropertyValue(propertyName);
                 if (!Objects.equals(currentValue, resolvedValue)) {
@@ -239,9 +233,11 @@ public class CamelVaultSslBundleSecretRotationAware implements SecretRotationAwa
                 }
             } catch (Exception e) {
                 failedProperties.add(propertyName);
-                LOG.warn(
-                        "Unable to register Vault-backed SSL property '{}' ({})",
-                        propertyName, e.getClass().getSimpleName());
+                if (loggedVaultLookupFailures.add(propertyName)) {
+                    LOG.warn(
+                            "Unable to register Vault-backed SSL property '{}' ({})",
+                            propertyName, e.getClass().getSimpleName());
+                }
             }
         }
 
@@ -249,7 +245,6 @@ public class CamelVaultSslBundleSecretRotationAware implements SecretRotationAwa
             try {
                 applyResolvedProperties(startupChanges, failedProperties);
             } catch (Exception e) {
-                applyFailed = true;
                 registeredVaultProperties.removeAll(startupChanges.keySet());
                 LOG.warn(
                         "Unable to apply startup-resolved Vault SSL properties ({})",
@@ -257,14 +252,9 @@ public class CamelVaultSslBundleSecretRotationAware implements SecretRotationAwa
             }
         }
 
-        startupRegistrationFailures.clear();
-        startupRegistrationFailures.addAll(failedProperties);
-
-        if (!failedProperties.isEmpty() || applyFailed) {
-            scheduleVaultLookupRetry(context);
-        } else {
-            cancelVaultLookupRetry();
-        }
+        // A failed lookup remains unregistered. Each provider PropertiesFunction records
+        // the secret name before attempting retrieval, so a later provider notification
+        // will retry this property through onSecretRotation.
     }
 
     @Override
@@ -292,107 +282,12 @@ public class CamelVaultSslBundleSecretRotationAware implements SecretRotationAwa
                     "Cannot refresh Vault-backed Spring SSL bundles after a secret rotation");
         }
 
-        startupRegistrationFailures.clear();
-        startupRegistrationFailures.addAll(failedProperties);
-
         if (!failedProperties.isEmpty()) {
             // A provider-triggered notification must not be acknowledged while any Vault
             // value is unreadable. DefaultContextReloadStrategy still restarts routes, then
             // reports this failure so the provider retries the same pending rotation.
-            cancelVaultLookupRetry();
             throw new SecretRotationException(
                     "Unable to resolve one or more Vault-backed Spring SSL bundle properties");
-        }
-
-        cancelVaultLookupRetry();
-    }
-
-    /**
-     * Retries failed Vault lookups with bounded exponential backoff.
-     *
-     * This retry is deliberately independent of Camel startup callbacks:
-     * route restarts must not re-register properties or publish deferred
-     * bundles using stale startup values.
-     */
-    private synchronized void scheduleVaultLookupRetry(CamelContext context) {
-        if (context == null || !context.isStarted() || context.isStopping()) {
-            return;
-        }
-
-        if (vaultLookupRetryFuture != null && !vaultLookupRetryFuture.isDone()) {
-            return;
-        }
-
-        if (vaultLookupRetryExecutor == null || vaultLookupRetryExecutor.isShutdown()) {
-            vaultLookupRetryExecutor = context.getExecutorServiceManager()
-                    .newSingleThreadScheduledExecutor(this, "VaultSslBundleLookupRetry");
-        }
-
-        long multiplier = 1L << Math.min(vaultLookupRetryAttempts, 7);
-        long delayMillis = Math.min(30_000L, 250L * multiplier);
-        vaultLookupRetryAttempts = Math.min(vaultLookupRetryAttempts + 1, 7);
-
-        vaultLookupRetryFuture = vaultLookupRetryExecutor.schedule(
-                () -> retryVaultLookupProperties(context), delayMillis, TimeUnit.MILLISECONDS);
-    }
-
-    /**
-     * Re-resolves current property values and completes pending bundle updates.
-     * It never invokes the startup listener, which is reserved for complete
-     * CamelContext start transitions.
-     */
-    private synchronized void retryVaultLookupProperties(CamelContext context) {
-        vaultLookupRetryFuture = null;
-
-        if (context == null || !context.isStarted() || context.isStopping()) {
-            return;
-        }
-
-        Set<String> failedProperties = new LinkedHashSet<>();
-        Map<String, Object> refreshedProperties =
-                resolveVaultBackedBundleProperties(failedProperties);
-        boolean retryAfterPublicationFailure = false;
-
-        try {
-            if (!refreshedProperties.isEmpty() || !pendingBundleUpdates.isEmpty()) {
-                applyResolvedProperties(refreshedProperties, failedProperties);
-            }
-        } catch (Exception e) {
-            // A lookup may have recovered but the newly readable material may
-            // still be incomplete. Keep the previous bundle and retry later.
-            retryAfterPublicationFailure = true;
-            LOG.warn(
-                    "Unable to publish a retried Vault-backed SSL bundle ({})",
-                    e.getClass().getSimpleName());
-        }
-
-        startupRegistrationFailures.clear();
-        startupRegistrationFailures.addAll(failedProperties);
-
-        if (!failedProperties.isEmpty() || retryAfterPublicationFailure) {
-            scheduleVaultLookupRetry(context);
-        } else {
-            cancelVaultLookupRetry();
-        }
-    }
-
-    private synchronized void cancelVaultLookupRetry() {
-        if (vaultLookupRetryFuture != null) {
-            vaultLookupRetryFuture.cancel(false);
-            vaultLookupRetryFuture = null;
-        }
-        vaultLookupRetryAttempts = 0;
-    }
-
-    private synchronized void stopVaultLookupRetry(CamelContext context) {
-        cancelVaultLookupRetry();
-
-        if (vaultLookupRetryExecutor != null) {
-            try {
-                context.getExecutorServiceManager().shutdownGraceful(vaultLookupRetryExecutor);
-            } finally {
-                vaultLookupRetryExecutor = null;
-            }
         }
     }
 
@@ -411,6 +306,7 @@ public class CamelVaultSslBundleSecretRotationAware implements SecretRotationAwa
                 }
 
                 registeredVaultProperties.add(propertyName);
+                loggedVaultLookupFailures.remove(propertyName);
 
                 String currentValue = getRawEffectivePropertyValue(propertyName);
                 if (!Objects.equals(currentValue, newValue)) {
@@ -421,9 +317,11 @@ public class CamelVaultSslBundleSecretRotationAware implements SecretRotationAwa
                 // The provider function records the secret name before retrieving its value,
                 // allowing subsequent provider refreshes to retry the lookup.
                 failedProperties.add(propertyName);
-                LOG.warn(
-                        "Unable to resolve Vault-backed SSL property '{}' ({})",
-                        propertyName, e.getClass().getSimpleName());
+                if (loggedVaultLookupFailures.add(propertyName)) {
+                    LOG.warn(
+                            "Unable to resolve Vault-backed SSL property '{}' ({})",
+                            propertyName, e.getClass().getSimpleName());
+                }
             }
         }
 

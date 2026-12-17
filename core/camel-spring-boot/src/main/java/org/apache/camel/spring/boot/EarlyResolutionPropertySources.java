@@ -98,16 +98,16 @@ public final class EarlyResolutionPropertySources {
     public static boolean containsCanonicalProperty(PropertySource<?> propertySource, String propertyName) {
         ConfigurationPropertySource configurationPropertySource =
                 ConfigurationPropertySource.from(propertySource);
+        ConfigurationPropertyName configurationPropertyName = ConfigurationPropertyName.ofIfValid(propertyName);
 
-        if (configurationPropertySource != null
-                && configurationPropertySource.getConfigurationProperty(
-                        ConfigurationPropertyName.of(propertyName)) != null) {
+        if (configurationPropertySource != null && configurationPropertyName != null
+                && configurationPropertySource.getConfigurationProperty(configurationPropertyName) != null) {
             return true;
         }
 
-        // Do not reverse-engineer system-environment aliases here. Their underscore
-        // characters can represent either dots or dashes. Spring Boot's adapter above
-        // uses SystemEnvironmentPropertyMapper and is authoritative for Binder lookups.
+        // Non-canonical names (for example camelCase SSL bundle names) cannot be represented
+        // by ConfigurationPropertyName. Fall back to the property's own lookup semantics;
+        // this also preserves SystemEnvironmentPropertySource's relaxed environment aliases.
         return propertySource.getProperty(propertyName) != null;
     }
 
