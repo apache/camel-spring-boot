@@ -131,9 +131,16 @@ camel.component.http.ssl-bundle-hot-reload=true
 
 The same approach applies to PEM bundles and the other Camel Vault property functions. SSL-only secret names are
 registered with the runtime properties function after Camel starts, so an explicit `camel.vault.<provider>.secrets`
-list is not required for secrets referenced only by SSL bundle properties. Configure the list separately when the
-provider must also monitor non-SSL secrets. The provider's existing refresh settings determine when a context reload
-is triggered. Components that consume the bundle must support Spring
+list is not required for secrets referenced only by SSL bundle properties for AWS, Azure, Google, HashiCorp and IBM.
+
+CyberArk handles the `secrets` option differently: a non-empty `camel.vault.cyberark.secrets` list filters the
+tracked secrets. Leave this option unset to monitor all registered SSL-only secrets, or include every SSL-backed
+secret in the list. An SSL secret omitted from a non-empty CyberArk list will not be polled.
+
+Temporary Vault lookup failures for SSL-backed properties are retried by the listener with bounded exponential backoff. Readable bundles can still be refreshed without failing unrelated context reloads. Invalid SSL material is not published, and the previously active bundle remains in service.
+
+The provider's existing refresh settings determine when a context reload is triggered. Components that consume the
+bundle must support Spring
 SSL bundle update notifications to replace their own TLS resources. For Camel HTTP, enable
 `camel.component.http.ssl-bundle-hot-reload` so its connection managers are recreated after the bundle update.
 

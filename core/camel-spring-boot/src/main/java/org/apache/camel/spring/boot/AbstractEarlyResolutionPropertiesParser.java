@@ -58,7 +58,7 @@ public abstract class AbstractEarlyResolutionPropertiesParser
 
     private static final String SUFFIX = "}}";
     private static final Pattern SPRING_VAULT_FALLBACK = Pattern.compile(
-            "\\$\\{([^}:]+):((?:[^{}]|\\{(?!\\{))*)(\\{\\{[^{}]+\\}\\})\\}");
+            "\\$\\{([^}:]+):((?:[^{}]|\\{(?!\\{))*)(\\{\\{[^{}]+\\}\\})((?:[^{}]|\\{(?!\\{))*)\\}");
 
     private static final Logger LOG = LoggerFactory.getLogger(AbstractEarlyResolutionPropertiesParser.class);
 
@@ -131,7 +131,7 @@ public abstract class AbstractEarlyResolutionPropertiesParser
         StringBuffer resolved = new StringBuffer();
         while (matcher.find()) {
             String configuredValue = environment.getProperty(matcher.group(1));
-            String vaultFallback = matcher.group(2) + matcher.group(3);
+            String vaultFallback = matcher.group(2) + matcher.group(3) + matcher.group(4);
             String replacement = configuredValue != null ? configuredValue : vaultFallback;
             matcher.appendReplacement(resolved, Matcher.quoteReplacement(replacement));
         }
@@ -213,7 +213,7 @@ public abstract class AbstractEarlyResolutionPropertiesParser
                         } catch (Exception e) {
                             if (ignoreResolutionFailures) {
                                 LOG.warn("Failed to resolve property {} from {}; the placeholder is left "
-                                         + "unresolved because {} is enabled",
+                                         + "unresolved because {} is enabled ({})",
                                         key, getSourceDescription(), IGNORE_RESOLUTION_FAILURES,
                                         e.getClass().getSimpleName());
                             } else {

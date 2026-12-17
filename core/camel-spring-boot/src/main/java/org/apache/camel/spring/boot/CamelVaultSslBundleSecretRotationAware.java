@@ -24,6 +24,10 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.concurrent.ScheduledExecutorService;
+import java.util.concurrent.ScheduledFuture;
+import java.util.concurrent.TimeUnit;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -32,6 +36,7 @@ import org.apache.camel.ExtendedStartupListener;
 import org.apache.camel.spi.PropertiesComponent;
 import org.apache.camel.spi.SecretRotationAware;
 import org.apache.camel.spi.SecretRotationException;
+import org.apache.camel.support.LifecycleStrategySupport;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.boot.autoconfigure.ssl.JksSslBundleProperties;
@@ -85,6 +90,15 @@ public class CamelVaultSslBundleSecretRotationAware implements SecretRotationAwa
     private final SslBundleRegistry sslBundleRegistry;
     private final ResourceLoader resourceLoader;
     private final SslBundleFactory sslBundleFactory;
+    // Startup registration must run once per complete CamelContext start, not once
+    // per route start. Camel can restart routes after a secret-rotation notification.
+    private final AtomicBoolean startupRegistrationAttempted = new AtomicBoolean();
+    // Failed SSL secret lookups are retried independently of provider notifications.
+    private final Set<String> startupRegistrationFailures = ConcurrentHashMap.newKeySet();
+    private volatile ScheduledExecutorService vaultLookupRetryExecutor;
+    private volatile ScheduledFuture<?> vaultLookupRetryFuture;
+    private int vaultLookupRetryAttempts;
+
     // Track successful registration independently. A failed lookup must not prevent
     // other secrets from being registered, and failed properties must remain retryable.
     private final Set<String> registeredVaultProperties = ConcurrentHashMap.newKeySet();
@@ -124,6 +138,19 @@ public class CamelVaultSslBundleSecretRotationAware implements SecretRotationAwa
         }
 
         try {
+            // Provider PropertiesFunctions clear their tracked secret names on stop.
+            // Clear our matching state after the complete context has stopped so a
+            // subsequent full start can register the SSL-only secrets again.
+            camelContext.addLifecycleStrategy(new LifecycleStrategySupport() {
+                @Override
+                public void onContextStopped(CamelContext context) {
+                    registeredVaultProperties.clear();
+                    startupRegistrationFailures.clear();
+                    startupRegistrationAttempted.set(false);
+                    stopVaultLookupRetry(context);
+                }
+            });
+
             camelContext.addStartupListener(new ExtendedStartupListener() {
                 @Override
                 public void onCamelContextStarted(CamelContext context, boolean alreadyStarted) {
@@ -177,21 +204,27 @@ public class CamelVaultSslBundleSecretRotationAware implements SecretRotationAwa
     }
 
     public synchronized void afterApplicationStart(CamelContext context) {
-        PropertiesComponent propertiesComponent = context.getPropertiesComponent();
+        // Route restarts also invoke startup listeners. Registration must only
+        // run once per complete CamelContext start.
+        if (!startupRegistrationAttempted.compareAndSet(false, true)) {
+            return;
+        }
 
+        PropertiesComponent propertiesComponent = context.getPropertiesComponent();
         Map<String, Object> startupChanges = new LinkedHashMap<>();
         Set<String> failedProperties = new LinkedHashSet<>();
+        boolean applyFailed = false;
 
         for (Map.Entry<String, String> entry : findVaultBackedBundleProperties().entrySet()) {
             String propertyName = entry.getKey();
 
-            if (registeredVaultProperties.contains(propertyName)) {
+            if (registeredVaultProperties.contains(propertyName) && pendingBundleUpdates.isEmpty()) {
                 continue;
             }
 
             try {
-                // Use PropertiesComponent directly to avoid the additional unmasked
-                // DEBUG logging performed by CamelContext.resolvePropertyPlaceholders().
+                // Do not use CamelContext.resolvePropertyPlaceholders here:
+                // its DEBUG logging can expose resolved secret material.
                 String resolvedValue = propertiesComponent.parseUri(entry.getValue());
 
                 if (resolvedValue == null) {
@@ -200,8 +233,6 @@ public class CamelVaultSslBundleSecretRotationAware implements SecretRotationAwa
 
                 registeredVaultProperties.add(propertyName);
 
-                // Compare raw effective values: resolving ${...} here would corrupt legitimate
-                // secret material such as generated passwords containing placeholder syntax.
                 String currentValue = getRawEffectivePropertyValue(propertyName);
                 if (!Objects.equals(currentValue, resolvedValue)) {
                     startupChanges.put(propertyName, resolvedValue);
@@ -218,12 +249,21 @@ public class CamelVaultSslBundleSecretRotationAware implements SecretRotationAwa
             try {
                 applyResolvedProperties(startupChanges, failedProperties);
             } catch (Exception e) {
-                // Permit another startup callback or subsequent provider refresh to retry.
+                applyFailed = true;
                 registeredVaultProperties.removeAll(startupChanges.keySet());
                 LOG.warn(
                         "Unable to apply startup-resolved Vault SSL properties ({})",
                         e.getClass().getSimpleName());
             }
+        }
+
+        startupRegistrationFailures.clear();
+        startupRegistrationFailures.addAll(failedProperties);
+
+        if (!failedProperties.isEmpty() || applyFailed) {
+            scheduleVaultLookupRetry(context);
+        } else {
+            cancelVaultLookupRetry();
         }
     }
 
@@ -239,16 +279,128 @@ public class CamelVaultSslBundleSecretRotationAware implements SecretRotationAwa
         Map<String, Object> refreshedProperties =
                 resolveVaultBackedBundleProperties(failedProperties);
 
+        // A temporary lookup failure is not a reason to fail an unrelated
+        // context reload. The local retry below ensures that an acknowledged
+        // provider notification cannot permanently lose the SSL rotation.
         if (refreshedProperties.isEmpty() && pendingBundleUpdates.isEmpty()) {
+            startupRegistrationFailures.clear();
+            startupRegistrationFailures.addAll(failedProperties);
+
+            if (!failedProperties.isEmpty()) {
+                scheduleVaultLookupRetry(camelContext);
+            } else {
+                cancelVaultLookupRetry();
+            }
             return;
         }
 
         try {
+            // Readable bundles can be applied while a bundle with an unreadable
+            // property remains pending. The previous active bundle is retained.
             applyResolvedProperties(refreshedProperties, failedProperties);
         } catch (Exception e) {
-            // Do not expose provider exception messages, which can contain secret material.
+            // Invalid material and failed registry publication remain critical.
+            // The provider must retain the notification and retry it.
             throw new SecretRotationException(
                     "Cannot refresh Vault-backed Spring SSL bundles after a secret rotation");
+        }
+
+        startupRegistrationFailures.clear();
+        startupRegistrationFailures.addAll(failedProperties);
+
+        if (!failedProperties.isEmpty()) {
+            scheduleVaultLookupRetry(camelContext);
+        } else {
+            cancelVaultLookupRetry();
+        }
+    }
+
+    /**
+     * Retries failed Vault lookups with bounded exponential backoff.
+     *
+     * This retry is deliberately independent of Camel startup callbacks:
+     * route restarts must not re-register properties or publish deferred
+     * bundles using stale startup values.
+     */
+    private synchronized void scheduleVaultLookupRetry(CamelContext context) {
+        if (context == null || !context.isStarted() || context.isStopping()) {
+            return;
+        }
+
+        if (vaultLookupRetryFuture != null && !vaultLookupRetryFuture.isDone()) {
+            return;
+        }
+
+        if (vaultLookupRetryExecutor == null || vaultLookupRetryExecutor.isShutdown()) {
+            vaultLookupRetryExecutor = context.getExecutorServiceManager()
+                    .newSingleThreadScheduledExecutor(this, "VaultSslBundleLookupRetry");
+        }
+
+        long multiplier = 1L << Math.min(vaultLookupRetryAttempts, 7);
+        long delayMillis = Math.min(30_000L, 250L * multiplier);
+        vaultLookupRetryAttempts = Math.min(vaultLookupRetryAttempts + 1, 7);
+
+        vaultLookupRetryFuture = vaultLookupRetryExecutor.schedule(
+                () -> retryVaultLookupProperties(context), delayMillis, TimeUnit.MILLISECONDS);
+    }
+
+    /**
+     * Re-resolves current property values and completes pending bundle updates.
+     * It never invokes the startup listener, which is reserved for complete
+     * CamelContext start transitions.
+     */
+    private synchronized void retryVaultLookupProperties(CamelContext context) {
+        vaultLookupRetryFuture = null;
+
+        if (context == null || !context.isStarted() || context.isStopping()) {
+            return;
+        }
+
+        Set<String> failedProperties = new LinkedHashSet<>();
+        Map<String, Object> refreshedProperties =
+                resolveVaultBackedBundleProperties(failedProperties);
+        boolean retryAfterPublicationFailure = false;
+
+        try {
+            if (!refreshedProperties.isEmpty() || !pendingBundleUpdates.isEmpty()) {
+                applyResolvedProperties(refreshedProperties, failedProperties);
+            }
+        } catch (Exception e) {
+            // A lookup may have recovered but the newly readable material may
+            // still be incomplete. Keep the previous bundle and retry later.
+            retryAfterPublicationFailure = true;
+            LOG.warn(
+                    "Unable to publish a retried Vault-backed SSL bundle ({})",
+                    e.getClass().getSimpleName());
+        }
+
+        startupRegistrationFailures.clear();
+        startupRegistrationFailures.addAll(failedProperties);
+
+        if (!failedProperties.isEmpty() || retryAfterPublicationFailure) {
+            scheduleVaultLookupRetry(context);
+        } else {
+            cancelVaultLookupRetry();
+        }
+    }
+
+    private synchronized void cancelVaultLookupRetry() {
+        if (vaultLookupRetryFuture != null) {
+            vaultLookupRetryFuture.cancel(false);
+            vaultLookupRetryFuture = null;
+        }
+        vaultLookupRetryAttempts = 0;
+    }
+
+    private synchronized void stopVaultLookupRetry(CamelContext context) {
+        cancelVaultLookupRetry();
+
+        if (vaultLookupRetryExecutor != null) {
+            try {
+                context.getExecutorServiceManager().shutdownGraceful(vaultLookupRetryExecutor);
+            } finally {
+                vaultLookupRetryExecutor = null;
+            }
         }
     }
 
@@ -555,9 +707,13 @@ public class CamelVaultSslBundleSecretRotationAware implements SecretRotationAwa
     private static boolean hasRefreshedProperty(Set<String> names, String type, String bundleName) {
         String regularPrefix = SSL_BUNDLE_PREFIX + type + "." + bundleName + ".";
         String bracketedPrefix = SSL_BUNDLE_PREFIX + type + ".[" + bundleName + "].";
+        // Spring YAML flattening produces jks[partner.eu], without a dot before '['.
+        String yamlBracketedPrefix = SSL_BUNDLE_PREFIX + type + "[" + bundleName + "].";
 
         for (String name : names) {
-            if (name.startsWith(regularPrefix) || name.startsWith(bracketedPrefix)) {
+            if (name.startsWith(regularPrefix)
+                    || name.startsWith(bracketedPrefix)
+                    || name.startsWith(yamlBracketedPrefix)) {
                 return true;
             }
         }

@@ -126,10 +126,6 @@ final class CamelVaultSslBundleTestSupport {
             camelContext.addService(contextReloadStrategy);
             camelContext.start();
 
-            // This plain DefaultCamelContext test exercises the listener's registration logic directly.
-            // The Spring Boot auto-configuration and provider refresh lifecycle are covered separately.
-            listener.afterApplicationStart(camelContext);
-
             assertEquals(2, trackedSecrets.get().size(),
                     "the two distinct Vault secrets referenced only by SSL bundle properties must be tracked");
 

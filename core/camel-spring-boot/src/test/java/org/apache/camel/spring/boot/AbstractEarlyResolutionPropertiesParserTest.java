@@ -717,4 +717,89 @@ public class AbstractEarlyResolutionPropertiesParserTest {
     }
 
 
+
+    @Test
+    public void resolvesPrivateKeyPasswordEnvironmentAliasesWithBootMapping() {
+        String keyStorePassword = "spring.ssl.bundle.pem.partner.keystore.private-key-password";
+        String trustStorePassword = "spring.ssl.bundle.pem.partner.truststore.private-key-password";
+
+        RecordingEnvironment environment = environmentWith(Map.of(GUARD, "true"));
+        environment.getPropertySources().addFirst(new SystemEnvironmentPropertySource(
+                "systemEnvironment", Map.of(
+                        "SPRING_SSL_BUNDLE_PEM_PARTNER_KEYSTORE_PRIVATE_KEY_PASSWORD",
+                        "{{test:keystore-password}}",
+                        "SPRING_SSL_BUNDLE_PEM_PARTNER_TRUSTSTORE_PRIVATEKEYPASSWORD",
+                        "{{test:truststore-password}}")));
+
+        StubPropertiesFunction function = new StubPropertiesFunction(Map.of(
+                "keystore-password", "resolved-keystore-password",
+                "truststore-password", "resolved-truststore-password"), Set.of());
+
+        new TestParser(function).onApplicationEvent(eventFor(environment));
+
+        assertEquals("resolved-keystore-password",
+                Binder.get(environment).bind(keyStorePassword, String.class).orElse(null));
+        assertEquals("resolved-truststore-password",
+                Binder.get(environment).bind(trustStorePassword, String.class).orElse(null));
+        assertEquals(Set.of("keystore-password", "truststore-password"), Set.copyOf(function.applied));
+    }
+
+    @Test
+    public void honoursBootCanonicalEnvironmentOverrideOverLowerPrecedenceVaultPlaceholder() {
+        String property = "spring.ssl.bundle.pem.partner.keystore.private-key-password";
+
+        RecordingEnvironment environment = environmentWith(Map.of(
+                GUARD, "true",
+                property, "{{test:must-not-run}}"));
+
+        environment.getPropertySources().addFirst(new SystemEnvironmentPropertySource(
+                "systemEnvironment", Map.of(
+                        "SPRING_SSL_BUNDLE_PEM_PARTNER_KEYSTORE_PRIVATEKEYPASSWORD",
+                        "environment-password")));
+
+        StubPropertiesFunction function = new StubPropertiesFunction(Map.of(), Set.of("must-not-run"));
+        new TestParser(function).onApplicationEvent(eventFor(environment));
+
+        assertEquals("environment-password",
+                Binder.get(environment).bind(property, String.class).orElse(null));
+        assertTrue(function.applied.isEmpty(),
+                "the lower-precedence Vault placeholder must not be resolved");
+    }
+
+    @Test
+    public void prefersConfiguredSpringPropertyWhenVaultFallbackHasLiteralSuffix() {
+        String property = "spring.ssl.bundle.jks.partner.keystore.location";
+
+        RecordingEnvironment environment = environmentWith(Map.of(
+                GUARD, "true",
+                "STORE", "configured-store.p12",
+                property, "${STORE:base64:{{test:keystore}}.p12}"));
+
+        StubPropertiesFunction function = new StubPropertiesFunction(
+                Map.of("keystore", "vault-store"), Set.of());
+
+        new TestParser(function).onApplicationEvent(eventFor(environment));
+
+        assertEquals("configured-store.p12", environment.getProperty(property));
+        assertTrue(function.applied.isEmpty(),
+                "a configured Spring value must suppress the Vault fallback");
+    }
+
+    @Test
+    public void resolvesVaultFallbackAndPreservesItsLiteralSuffix() {
+        String property = "spring.ssl.bundle.jks.partner.keystore.location";
+
+        RecordingEnvironment environment = environmentWith(Map.of(
+                GUARD, "true",
+                property, "${STORE:base64:{{test:keystore}}.p12}"));
+
+        StubPropertiesFunction function = new StubPropertiesFunction(
+                Map.of("keystore", "vault-store"), Set.of());
+
+        new TestParser(function).onApplicationEvent(eventFor(environment));
+
+        assertEquals("base64:vault-store.p12", environment.getProperty(property));
+        assertEquals(List.of("keystore"), function.applied);
+    }
+
 }

@@ -24,6 +24,7 @@ import org.springframework.boot.autoconfigure.ssl.SslAutoConfiguration;
 import org.springframework.boot.ssl.SslBundleRegistry;
 import org.springframework.boot.ssl.SslBundles;
 import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Lazy;
 import org.springframework.core.env.ConfigurableEnvironment;
 import org.springframework.core.io.ResourceLoader;
 
@@ -35,6 +36,7 @@ import org.springframework.core.io.ResourceLoader;
 public class CamelVaultSslBundleAutoConfiguration {
 
     @Bean
+    @Lazy(false)
     @ConditionalOnMissingBean(CamelVaultSslBundleSecretRotationAware.class)
     CamelVaultSslBundleSecretRotationAware camelVaultSslBundleSecretRotationAware(
             CamelContext camelContext,
