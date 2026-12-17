@@ -745,6 +745,49 @@ public class AbstractEarlyResolutionPropertiesParserTest {
     }
 
     @Test
+    public void honoursAllBootPrivateKeyEnvironmentAliasesOverLowerPrecedenceVaultValues() {
+        String[][] aliases = {
+                {"SPRING_SSL_BUNDLE_PEM_PARTNER_KEYSTORE_PRIVATEKEY",
+                        "spring.ssl.bundle.pem.partner.keystore.private-key"},
+                {"SPRING_SSL_BUNDLE_PEM_PARTNER_KEYSTORE_PRIVATE_KEY",
+                        "spring.ssl.bundle.pem.partner.keystore.private-key"},
+                {"SPRING_SSL_BUNDLE_PEM_PARTNER_KEYSTORE_PRIVATEKEYPASSWORD",
+                        "spring.ssl.bundle.pem.partner.keystore.private-key-password"},
+                {"SPRING_SSL_BUNDLE_PEM_PARTNER_KEYSTORE_PRIVATE_KEY_PASSWORD",
+                        "spring.ssl.bundle.pem.partner.keystore.private-key-password"},
+                {"SPRING_SSL_BUNDLE_PEM_PARTNER_TRUSTSTORE_PRIVATEKEY",
+                        "spring.ssl.bundle.pem.partner.truststore.private-key"},
+                {"SPRING_SSL_BUNDLE_PEM_PARTNER_TRUSTSTORE_PRIVATE_KEY",
+                        "spring.ssl.bundle.pem.partner.truststore.private-key"},
+                {"SPRING_SSL_BUNDLE_PEM_PARTNER_TRUSTSTORE_PRIVATEKEYPASSWORD",
+                        "spring.ssl.bundle.pem.partner.truststore.private-key-password"},
+                {"SPRING_SSL_BUNDLE_PEM_PARTNER_TRUSTSTORE_PRIVATE_KEY_PASSWORD",
+                        "spring.ssl.bundle.pem.partner.truststore.private-key-password"}
+        };
+
+        for (String[] alias : aliases) {
+            StandardEnvironment environment = new StandardEnvironment();
+            environment.getPropertySources().replace(
+                    StandardEnvironment.SYSTEM_ENVIRONMENT_PROPERTY_SOURCE_NAME,
+                    new SystemEnvironmentPropertySource(
+                            StandardEnvironment.SYSTEM_ENVIRONMENT_PROPERTY_SOURCE_NAME,
+                            Map.of(alias[0], "environment-override")));
+            environment.getPropertySources().addLast(new MapPropertySource("application", Map.of(
+                    GUARD, "true",
+                    alias[1], "{{test:must-not-run}}")));
+
+            StubPropertiesFunction function = new StubPropertiesFunction(Map.of(), Set.of("must-not-run"));
+            new TestParser(function).onApplicationEvent(eventFor(environment));
+
+            assertEquals("environment-override",
+                    Binder.get(environment).bind(alias[1], String.class).orElse(null),
+                    "Boot's mapper must recognize " + alias[0] + " as " + alias[1]);
+            assertTrue(function.applied.isEmpty(),
+                    "the lower-precedence Vault placeholder must not be invoked for " + alias[0]);
+        }
+    }
+
+    @Test
     public void honoursBootCanonicalEnvironmentOverrideOverLowerPrecedenceVaultPlaceholder() {
         String property = "spring.ssl.bundle.pem.partner.keystore.private-key-password";
 

@@ -279,28 +279,15 @@ public class CamelVaultSslBundleSecretRotationAware implements SecretRotationAwa
         Map<String, Object> refreshedProperties =
                 resolveVaultBackedBundleProperties(failedProperties);
 
-        // A temporary lookup failure is not a reason to fail an unrelated
-        // context reload. The local retry below ensures that an acknowledged
-        // provider notification cannot permanently lose the SSL rotation.
-        if (refreshedProperties.isEmpty() && pendingBundleUpdates.isEmpty()) {
-            startupRegistrationFailures.clear();
-            startupRegistrationFailures.addAll(failedProperties);
-
-            if (!failedProperties.isEmpty()) {
-                scheduleVaultLookupRetry(camelContext);
-            } else {
-                cancelVaultLookupRetry();
-            }
-            return;
-        }
-
         try {
-            // Readable bundles can be applied while a bundle with an unreadable
-            // property remains pending. The previous active bundle is retained.
-            applyResolvedProperties(refreshedProperties, failedProperties);
+            // Apply readable bundles before reporting lookup failures. A bundle with an
+            // unreadable property remains pending and keeps its previously active value.
+            if (!refreshedProperties.isEmpty() || !pendingBundleUpdates.isEmpty()) {
+                applyResolvedProperties(refreshedProperties, failedProperties);
+            }
         } catch (Exception e) {
-            // Invalid material and failed registry publication remain critical.
-            // The provider must retain the notification and retry it.
+            // Invalid material and failed registry publication are critical. The provider
+            // must retain the notification and retry it.
             throw new SecretRotationException(
                     "Cannot refresh Vault-backed Spring SSL bundles after a secret rotation");
         }
@@ -309,10 +296,15 @@ public class CamelVaultSslBundleSecretRotationAware implements SecretRotationAwa
         startupRegistrationFailures.addAll(failedProperties);
 
         if (!failedProperties.isEmpty()) {
-            scheduleVaultLookupRetry(camelContext);
-        } else {
+            // A provider-triggered notification must not be acknowledged while any Vault
+            // value is unreadable. DefaultContextReloadStrategy still restarts routes, then
+            // reports this failure so the provider retries the same pending rotation.
             cancelVaultLookupRetry();
+            throw new SecretRotationException(
+                    "Unable to resolve one or more Vault-backed Spring SSL bundle properties");
         }
+
+        cancelVaultLookupRetry();
     }
 
     /**

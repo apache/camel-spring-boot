@@ -23,7 +23,6 @@ import org.slf4j.Logger;
 import org.springframework.boot.context.properties.source.ConfigurationPropertyName;
 import org.springframework.boot.context.properties.source.ConfigurationPropertySource;
 import org.springframework.boot.origin.OriginTrackedValue;
-import org.springframework.core.env.EnumerablePropertySource;
 import org.springframework.core.env.PropertySource;
 
 /**
@@ -106,15 +105,9 @@ public final class EarlyResolutionPropertySources {
             return true;
         }
 
-        // Retain a fallback for enumerable property sources that cannot be adapted.
-        if (propertySource instanceof EnumerablePropertySource<?> enumerable) {
-            for (String candidate : enumerable.getPropertyNames()) {
-                if (propertyName.equals(canonicalSslBundlePropertyName(candidate))) {
-                    return true;
-                }
-            }
-        }
-
+        // Do not reverse-engineer system-environment aliases here. Their underscore
+        // characters can represent either dots or dashes. Spring Boot's adapter above
+        // uses SystemEnvironmentPropertyMapper and is authoritative for Binder lookups.
         return propertySource.getProperty(propertyName) != null;
     }
 

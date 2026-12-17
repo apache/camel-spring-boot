@@ -24,6 +24,7 @@ import java.nio.charset.StandardCharsets;
 import java.security.KeyFactory;
 import java.security.KeyStore;
 import java.security.PrivateKey;
+import java.security.cert.Certificate;
 import java.security.cert.CertificateFactory;
 import java.security.cert.X509Certificate;
 import java.security.spec.PKCS8EncodedKeySpec;
@@ -431,7 +432,7 @@ class CamelVaultSslBundleAwsTest {
         KeyStore keyStore = KeyStore.getInstance("PKCS12");
         keyStore.load(null, password.toCharArray());
         keyStore.setKeyEntry("partner", privateKey, password.toCharArray(),
-                new java.security.cert.Certificate[] { certificate });
+                new Certificate[] { certificate });
 
         try (ByteArrayOutputStream output = new ByteArrayOutputStream()) {
             keyStore.store(output, password.toCharArray());

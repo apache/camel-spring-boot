@@ -324,18 +324,19 @@ class CamelVaultSslBundleSecretRotationAwareTest {
             test.propertiesFunction.put("other-tls-protocol", "TLSv1.3");
             test.propertiesFunction.failOnce("partner-tls-protocol");
 
-            assertDoesNotThrow(() -> test.listener.onSecretRotation("unrelated-secret-rotation"),
-                    "a temporary lookup failure must not fail the context reload");
+            assertThrows(SecretRotationException.class,
+                    () -> test.listener.onSecretRotation("unrelated-secret-rotation"),
+                    "a failed SSL lookup must keep the provider notification pending");
 
             assertSame(partnerBefore, test.registry.getBundle("partner"),
-                    "the bundle with an unreadable property must remain active until retry");
+                    "the bundle with an unreadable property must remain active until provider retry");
             assertNotSame(otherBefore, test.registry.getBundle("other"),
-                    "a different readable bundle must still be refreshed");
+                    "a different readable bundle must still be refreshed before the failure is reported");
 
-            Awaitility.await().pollInterval(Duration.ofMillis(50)).atMost(Duration.ofSeconds(10))
-                    .untilAsserted(() -> assertNotSame(
-                            partnerBefore, test.registry.getBundle("partner"),
-                            "the failed property must be retried without another provider notification"));
+            // Simulate the provider's next poll, which retries the still-pending notification.
+            test.listener.onSecretRotation("provider-retry-after-transient-failure");
+            assertNotSame(partnerBefore, test.registry.getBundle("partner"),
+                    "the failed bundle must publish after the provider retries the notification");
         }
     }
 
@@ -362,7 +363,9 @@ class CamelVaultSslBundleSecretRotationAwareTest {
             test.propertiesFunction.put("partner-tls-protocol", "TLSv1.3");
             test.propertiesFunction.failOnce("partner-keystore-password");
 
-            assertDoesNotThrow(() -> test.listener.onSecretRotation("defer-same-bundle-update"));
+            assertThrows(SecretRotationException.class,
+                    () -> test.listener.onSecretRotation("defer-same-bundle-update"),
+                    "the provider must retry while one property in the changed bundle is unreadable");
 
             assertSame(original, test.registry.getBundle("partner"),
                     "a bundle must not be published while one of its Vault properties is unreadable");
@@ -371,10 +374,11 @@ class CamelVaultSslBundleSecretRotationAwareTest {
             assertEquals("startup-password", test.environment.getProperty(passwordProperty),
                     "the unreadable property must continue using its last effective value");
 
-            Awaitility.await().pollInterval(Duration.ofMillis(50)).atMost(Duration.ofSeconds(10))
-                    .untilAsserted(() -> assertNotSame(
-                            original, test.registry.getBundle("partner"),
-                            "the deferred bundle must publish after the property becomes readable"));
+            // The provider redelivers the pending rotation. The changed protocol remains
+            // in the refresh source, and the now-readable password completes the bundle.
+            test.listener.onSecretRotation("provider-retry-deferred-same-bundle-update");
+            assertNotSame(original, test.registry.getBundle("partner"),
+                    "the deferred bundle must publish when the provider retry can read every property");
 
             assertEquals(List.of("TLSv1.3"), test.bundleFactory.protocols);
             assertEquals(List.of("startup-password"), test.bundleFactory.passwords);
@@ -691,17 +695,18 @@ class CamelVaultSslBundleSecretRotationAwareTest {
             // rebuild the deferred bundle with the stale password.
             reloadStrategy.onReload("unreadable-password-rotation");
 
-            assertEquals(0, reloadStrategy.getFailedCounter(),
-                    "a temporary Vault lookup failure must not fail the unrelated context reload");
+            assertEquals(1, reloadStrategy.getFailedCounter(),
+                    "a failed SSL lookup must mark the provider-triggered reload as failed");
             assertSame(original, registry.getBundle("partner"),
                     "route restart must not publish a bundle with the stale password");
             assertTrue(bundleFactory.protocols.isEmpty(),
                     "the deferred bundle must not be constructed during route restart");
 
-            // The SSL listener must retry the property itself, without relying on
-            // a second provider event or a second route restart.
-            Awaitility.await().pollInterval(Duration.ofMillis(50)).atMost(Duration.ofSeconds(10))
-                    .untilAsserted(() -> assertNotSame(original, registry.getBundle("partner")));
+            // The provider retries the pending notification. The startup callback must
+            // not run again during route restart; the rotation listener completes the bundle.
+            reloadStrategy.onReload("retry-unreadable-password-rotation");
+            assertEquals(1, reloadStrategy.getReloadCounter());
+            assertNotSame(original, registry.getBundle("partner"));
 
             assertEquals(List.of("TLSv1.3"), bundleFactory.protocols);
             assertEquals(List.of("startup-password"), bundleFactory.passwords);

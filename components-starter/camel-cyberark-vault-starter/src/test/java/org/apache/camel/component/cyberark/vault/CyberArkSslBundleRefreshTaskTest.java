@@ -34,6 +34,7 @@ import org.springframework.core.io.DefaultResourceLoader;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotSame;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class CyberArkSslBundleRefreshTaskTest {
@@ -169,7 +170,7 @@ class CyberArkSslBundleRefreshTaskTest {
     }
 
     @Test
-    void providerTaskAcknowledgesRotationAndListenerRetryRecoversWithoutAnotherNotification() throws Exception {
+    void providerTaskRetriesRotationAfterTransientSslLookupFailure() throws Exception {
         InMemoryConjurClient client = new InMemoryConjurClient();
         client.values.put("tls/protocol", "TLSv1.2");
 
@@ -216,40 +217,39 @@ class CyberArkSslBundleRefreshTaskTest {
             int readsBeforeRotation = client.getReadCount();
             // One read is the provider task's fingerprint poll. The next read is
             // the listener resolving the changed SSL property during tryReload().
-            // Fail that listener-side read once; its own scheduler must recover it.
+            // Fail that listener-side read once so the context reload is rejected.
             client.failAfterSuccessfulReads(1);
 
             task.run();
 
             assertTrue(task.getUpdates().containsKey("tls/protocol"),
                     "the actual CyberArk refresh task must detect the changed fingerprint");
-            assertEquals(1, reload.getReloadCounter(),
-                    "the provider task must invoke the context reload and the real SecretRotationAware listener");
+            assertEquals(0, reload.getReloadCounter(),
+                    "the first reload must not be counted as successful when the SSL lookup fails");
+            assertEquals(1, reload.getFailedCounter(),
+                    "SecretRotationException must make the provider-triggered context reload fail");
+            assertEquals(1, task.getFailedReloads(),
+                    "CyberArk must retain the notification and increment its failed-reload counter");
             assertEquals(1, client.getTransientFailureCount(),
                     "the SSL listener must encounter the injected transient read failure");
+            assertSame(initialBundle, sslRegistry.getBundle("partner"),
+                    "the previously active bundle must remain in service after the failed attempt");
+
+            // Poll again: CyberArk must redeliver the same pending fingerprint change.
+            task.run();
+
+            assertEquals(1, reload.getReloadCounter(),
+                    "the provider retry must invoke the real listener and complete the context reload");
+            assertEquals(1, reload.getFailedCounter(),
+                    "the failed first attempt remains visible in the reload statistics");
             assertEquals(0, task.getFailedReloads(),
-                    "the listener must return normally after scheduling its independent retry, allowing the "
-                            + "provider task to acknowledge this notification");
-
-            // Do not call task.run() again and do not send another provider event.
-            // The extra read and bundle replacement must come from the listener's
-            // scheduled retry, not from CyberArk polling the same fingerprint again.
-            long deadline = System.nanoTime() + 10_000_000_000L;
-            int expectedMinimumReads = readsBeforeRotation + 3; // poll + failed resolve + retry resolve
-            while (System.nanoTime() < deadline
-                    && (client.getReadCount() < expectedMinimumReads
-                            || !"TLSv1.3".equals(sslRegistry.getBundle("partner").getProtocol()))) {
-                Thread.sleep(25);
-            }
-
-            assertTrue(client.getReadCount() >= expectedMinimumReads,
-                    "the independent listener retry must perform another Conjur read without a provider poll");
+                    "a successful provider retry must reset the consecutive failure counter");
+            assertTrue(client.getReadCount() >= readsBeforeRotation + 4,
+                    "the second provider poll and successful listener lookup must both read Conjur again");
             assertNotSame(initialBundle, sslRegistry.getBundle("partner"),
-                    "the scheduled retry must replace the active bundle");
+                    "the provider retry must replace the active bundle");
             assertEquals("TLSv1.3", sslRegistry.getBundle("partner").getProtocol(),
-                    "the bundle must eventually contain the rotated secret value");
-            assertEquals(0, task.getFailedReloads(),
-                    "the provider notification was already acknowledged; recovery must not need another task run");
+                    "the bundle must contain the rotated secret value");
         } finally {
             task.stop();
             camelContext.stop();
