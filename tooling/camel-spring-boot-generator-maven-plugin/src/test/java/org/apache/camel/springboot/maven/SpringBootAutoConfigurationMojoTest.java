@@ -77,6 +77,24 @@ class SpringBootAutoConfigurationMojoTest {
     }
 
     @Test
+    @DisplayName("Generated customizers leave a subclass that is a component of its own to its starter (CAMEL-28427)")
+    void testCustomizersDoNotConfigureSubclassesOfTheirOwn() {
+        // AMQPComponent extends JmsComponent: a bare instanceof applied camel.component.jms.* to the amqp component
+        assertThat(SpringBootAutoConfigurationMojo.createComponentBody("JmsComponent", "jms"))
+                .contains("            && CustomizerTargetHelper.isComponentOfType(target, JmsComponent.class);\n")
+                .doesNotContain("instanceof");
+        // SoapDataFormat extends JaxbDataFormat
+        assertThat(SpringBootAutoConfigurationMojo.createDataFormatBody("JaxbDataFormat", "jaxb"))
+                .contains("            && CustomizerTargetHelper.isDataFormatOfType(target, JaxbDataFormat.class);\n")
+                .doesNotContain("instanceof");
+        // FileLanguage extends SimpleLanguage; the CamelContextAware check in configure is unrelated
+        String language = SpringBootAutoConfigurationMojo.createLanguageBody("SimpleLanguage", "simple");
+        assertThat(language)
+                .contains("            && CustomizerTargetHelper.isLanguageOfType(target, SimpleLanguage.class);\n")
+                .doesNotContain("instanceof SimpleLanguage");
+    }
+
+    @Test
     @DisplayName("A catalog option named enabled or customizer fails the build")
     void testReservedOptionNamesAreRejected() {
         assertThatThrownBy(() -> SpringBootAutoConfigurationMojo.checkReservedOptionName("component", "foo", "enabled"))

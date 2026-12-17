@@ -1409,6 +1409,7 @@ public class SpringBootAutoConfigurationMojo extends AbstractSpringBootGenerator
         javaClass.addImport("org.apache.camel.spring.boot.ComponentConfigurationProperties");
         javaClass.addImport("org.apache.camel.spring.boot.util.CamelPropertiesHelper");
         javaClass.addImport("org.apache.camel.spring.boot.util.ConditionalOnCamelContextAndAutoConfigurationBeans");
+        javaClass.addImport("org.apache.camel.spring.boot.util.CustomizerTargetHelper");
         javaClass.addImport("org.apache.camel.spring.boot.util.HierarchicalPropertiesEvaluator");
         javaClass.addImport(model.getJavaType());
 
@@ -1599,6 +1600,7 @@ public class SpringBootAutoConfigurationMojo extends AbstractSpringBootGenerator
         javaClass.addImport("org.apache.camel.spring.boot.DataFormatConfigurationProperties");
         javaClass.addImport("org.apache.camel.spring.boot.util.CamelPropertiesHelper");
         javaClass.addImport("org.apache.camel.spring.boot.util.ConditionalOnCamelContextAndAutoConfigurationBeans");
+        javaClass.addImport("org.apache.camel.spring.boot.util.CustomizerTargetHelper");
         javaClass.addImport("org.apache.camel.spring.boot.util.HierarchicalPropertiesEvaluator");
         javaClass.addImport("org.apache.camel.spi.DataFormat");
         javaClass.addImport("org.apache.camel.spi.DataFormatCustomizer");
@@ -1699,6 +1701,7 @@ public class SpringBootAutoConfigurationMojo extends AbstractSpringBootGenerator
         javaClass.addImport("org.apache.camel.spring.boot.LanguageConfigurationProperties");
         javaClass.addImport("org.apache.camel.spring.boot.util.CamelPropertiesHelper");
         javaClass.addImport("org.apache.camel.spring.boot.util.ConditionalOnCamelContextAndAutoConfigurationBeans");
+        javaClass.addImport("org.apache.camel.spring.boot.util.CustomizerTargetHelper");
         javaClass.addImport("org.apache.camel.spring.boot.util.HierarchicalPropertiesEvaluator");
         javaClass.addImport("org.apache.camel.CamelContextAware");
         javaClass.addImport("org.apache.camel.spi.Language");
@@ -1802,7 +1805,8 @@ public class SpringBootAutoConfigurationMojo extends AbstractSpringBootGenerator
                 .append("                applicationContext,\n")
                 .append("                \"camel.component.customizer\",\n")
                 .append("                \"camel.component.").append(name).append(".customizer\")\n")
-                .append("            && target instanceof ").append(shortJavaType).append(";\n").append("    }\n")
+                .append("            && CustomizerTargetHelper.isComponentOfType(target, ").append(shortJavaType)
+                .append(".class);\n").append("    }\n")
                 .append("};\n").toString();
     }
 
@@ -1817,7 +1821,8 @@ public class SpringBootAutoConfigurationMojo extends AbstractSpringBootGenerator
                 .append("                applicationContext,\n")
                 .append("                \"camel.dataformat.customizer\",\n")
                 .append("                \"camel.dataformat.").append(name).append(".customizer\")\n")
-                .append("            && target instanceof ").append(shortJavaType).append(";\n").append("    }\n")
+                .append("            && CustomizerTargetHelper.isDataFormatOfType(target, ").append(shortJavaType)
+                .append(".class);\n").append("    }\n")
                 .append("};\n").toString();
     }
 
@@ -1835,8 +1840,9 @@ public class SpringBootAutoConfigurationMojo extends AbstractSpringBootGenerator
                 .append("        return HierarchicalPropertiesEvaluator.evaluate(\n")
                 .append("                applicationContext,\n")
                 .append("                \"camel.language.customizer\",\n").append("                \"camel.language.")
-                .append(name).append(".customizer\")\n").append("            && target instanceof ")
-                .append(shortJavaType).append(";\n").append("    }\n").append("};\n").toString();
+                .append(name).append(".customizer\")\n")
+                .append("            && CustomizerTargetHelper.isLanguageOfType(target, ").append(shortJavaType)
+                .append(".class);\n").append("    }\n").append("};\n").toString();
     }
 
     private static void sortImports(JavaClass importer) {

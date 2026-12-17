@@ -25,6 +25,7 @@ import org.apache.camel.spring.boot.ComponentConfigurationProperties;
 import org.apache.camel.spring.boot.util.CamelPropertiesHelper;
 import org.apache.camel.spring.boot.util.ConditionalOnCamelContextAndAutoConfigurationBeans;
 import org.apache.camel.spring.boot.util.ConditionalOnHierarchicalProperties;
+import org.apache.camel.spring.boot.util.CustomizerTargetHelper;
 import org.apache.camel.spring.boot.util.HierarchicalPropertiesEvaluator;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
@@ -67,7 +68,7 @@ public class Plc4XComponentAutoConfiguration {
                         applicationContext,
                         "camel.component.customizer",
                         "camel.component.plc4x.customizer")
-                    && target instanceof Plc4XComponent;
+                    && CustomizerTargetHelper.isComponentOfType(target, Plc4XComponent.class);
             }
         };
     }
