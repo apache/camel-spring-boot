@@ -19,20 +19,20 @@ package org.apache.camel.component.cyberark.vault;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
-import java.util.concurrent.atomic.AtomicInteger;
 
 import org.apache.camel.impl.DefaultCamelContext;
 import org.apache.camel.component.cyberark.vault.client.ConjurClient;
 import org.apache.camel.spring.boot.CamelVaultSslBundleSecretRotationAware;
-import org.apache.camel.spi.SecretRotationAware;
 import org.apache.camel.support.DefaultContextReloadStrategy;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.ssl.DefaultSslBundleRegistry;
+import org.springframework.boot.ssl.SslBundle;
 import org.springframework.core.env.MapPropertySource;
 import org.springframework.core.env.StandardEnvironment;
 import org.springframework.core.io.DefaultResourceLoader;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class CyberArkSslBundleRefreshTaskTest {
@@ -80,9 +80,7 @@ class CyberArkSslBundleRefreshTaskTest {
     @Test
     void refreshTaskSeesSslOnlySecretLoadedAfterTheTaskStarts() throws Exception {
         InMemoryConjurClient client = new InMemoryConjurClient();
-        client.values.put("tls/certificate", "certificate-A");
-        client.values.put("tls/private-key", "private-key-A");
-        client.values.put("tls/ca", "trust-A");
+        client.values.put("tls/protocol", "TLSv1.2");
 
         TestPropertiesFunction function = new TestPropertiesFunction(client);
         DefaultCamelContext camelContext = new DefaultCamelContext();
@@ -91,45 +89,50 @@ class CyberArkSslBundleRefreshTaskTest {
 
         DefaultContextReloadStrategy reload = new DefaultContextReloadStrategy();
         camelContext.addService(reload);
-        AtomicInteger reloadCallbacks = new AtomicInteger();
-        camelContext.getRegistry().bind("testSecretRotationAware",
-                (SecretRotationAware) source -> reloadCallbacks.incrementAndGet());
+
+        StandardEnvironment environment = new StandardEnvironment();
+        environment.getPropertySources().addFirst(new MapPropertySource("application", Map.of(
+                "camel.vault.cyberark.refreshEnabled", "true",
+                "spring.ssl.bundle.jks.partner.protocol", "{{cyberark:tls/protocol}}")));
+        DefaultSslBundleRegistry sslRegistry = new DefaultSslBundleRegistry();
+        sslRegistry.registerBundle("partner", SslBundle.systemDefault());
 
         CyberArkVaultReloadTriggerTask task = new CyberArkVaultReloadTriggerTask();
         task.setCamelContext(camelContext);
 
         try {
+            // Start Camel and the provider task before constructing the SSL listener. This
+            // simulates lazy bean creation while keeping the scheduled task fully operational.
             camelContext.start();
             task.start();
 
-            StandardEnvironment environment = new StandardEnvironment();
-            environment.getPropertySources().addFirst(new MapPropertySource("application", Map.of(
-                    "spring.ssl.bundle.pem.partner.keystore.certificate", "{{cyberark:tls/certificate}}",
-                    "spring.ssl.bundle.pem.partner.keystore.private-key", "{{cyberark:tls/private-key}}",
-                    "spring.ssl.bundle.pem.partner.truststore.certificate", "{{cyberark:tls/ca}}")));
-            DefaultSslBundleRegistry sslRegistry = new DefaultSslBundleRegistry();
             CamelVaultSslBundleSecretRotationAware listener = new CamelVaultSslBundleSecretRotationAware(
                     camelContext, environment, sslRegistry, sslRegistry, new DefaultResourceLoader());
+            camelContext.getRegistry().bind("camelVaultSslBundleSecretRotationAware", listener);
 
-            // Exercise the after-start registration logic directly. The AWS Spring Boot end-to-end
-            // test covers the real application startup callback.
-            listener.afterApplicationStart(camelContext);
-
-            assertEquals(Set.of("tls/certificate", "tls/private-key", "tls/ca"), function.getSecrets(),
-                    "all SSL-only Conjur secrets must be registered with the runtime properties function");
+            assertEquals(Set.of("tls/protocol"), function.getSecrets(),
+                    "the real SSL listener must register SSL-only Conjur secrets with the runtime function");
             assertTrue(function.getLoadedSecretFingerprints().keySet().containsAll(function.getSecrets()),
-                    "CyberArk must retain the fingerprints of values loaded by the after-start callback");
+                    "CyberArk must retain fingerprints for values resolved by the startup listener");
+            SslBundle initialBundle = sslRegistry.getBundle("partner");
+            assertEquals("TLSv1.2", initialBundle.getProtocol(),
+                    "the configured Vault value must be bound into the initial Spring SSL bundle");
 
-            // The task started before the values were loaded, so it must use the function's loaded fingerprints
-            // as its baseline on the first poll instead of treating them as untracked secrets.
-            client.values.put("tls/certificate", "certificate-B");
+            task.run();
+            assertEquals(0, reload.getReloadCounter(),
+                    "the first poll must use the fingerprint registered by SSL startup resolution as its baseline");
+
+            client.values.put("tls/protocol", "TLSv1.3");
             task.run();
 
             assertEquals(1, reload.getReloadCounter(),
                     "a change to an SSL-only CyberArk secret must trigger the existing provider refresh task");
-            assertEquals(1, reloadCallbacks.get());
-            assertTrue(task.getUpdates().containsKey("tls/certificate"));
-            assertTrue(function.getLoadedSecretFingerprints().containsKey("tls/certificate"));
+            assertTrue(task.getUpdates().containsKey("tls/protocol"));
+            assertTrue(function.getLoadedSecretFingerprints().containsKey("tls/protocol"));
+            assertNotSame(initialBundle, sslRegistry.getBundle("partner"),
+                    "the actual SecretRotationAware listener must publish a new SSL bundle");
+            assertEquals("TLSv1.3", sslRegistry.getBundle("partner").getProtocol(),
+                    "the refreshed bundle must contain the newly resolved Vault property value");
         } finally {
             task.stop();
             camelContext.stop();

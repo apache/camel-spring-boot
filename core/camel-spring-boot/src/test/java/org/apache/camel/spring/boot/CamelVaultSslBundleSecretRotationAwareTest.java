@@ -16,430 +16,545 @@
  */
 package org.apache.camel.spring.boot;
 
-import java.nio.file.Files;
-import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
-import org.apache.camel.CamelContext;
-import org.apache.camel.spi.CamelEvent;
-import org.apache.camel.spi.CamelEvent.Type;
-import org.apache.camel.spi.EventNotifier;
-import org.apache.camel.spi.ManagementStrategy;
+import org.apache.camel.impl.DefaultCamelContext;
+import org.apache.camel.spi.PropertiesFunction;
 import org.apache.camel.spi.SecretRotationException;
 import org.junit.jupiter.api.Test;
-import org.mockito.ArgumentCaptor;
 import org.springframework.boot.autoconfigure.ssl.JksSslBundleProperties;
 import org.springframework.boot.autoconfigure.ssl.PemSslBundleProperties;
+import org.springframework.boot.autoconfigure.ssl.PropertiesSslBundle;
+import org.springframework.boot.context.properties.bind.Binder;
 import org.springframework.boot.ssl.DefaultSslBundleRegistry;
 import org.springframework.boot.ssl.SslBundle;
-import org.springframework.boot.ssl.SslBundleRegistry;
-import org.springframework.boot.ssl.SslBundles;
 import org.springframework.core.env.MapPropertySource;
-import org.springframework.core.env.SystemEnvironmentPropertySource;
 import org.springframework.core.env.StandardEnvironment;
+import org.springframework.core.env.SystemEnvironmentPropertySource;
 import org.springframework.core.io.DefaultResourceLoader;
 import org.springframework.core.io.ResourceLoader;
 
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotSame;
 import static org.junit.jupiter.api.Assertions.assertSame;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.eq;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.never;
-import static org.mockito.Mockito.times;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class CamelVaultSslBundleSecretRotationAwareTest {
 
-    private static final String PROPERTY = "spring.ssl.bundle.jks.partner.protocol";
-    private static final String PLACEHOLDER = "{{aws:partner-tls-protocol}}";
-
-    @Test
-    void refreshesOnlyTheBundleBackedByAVaultProperty() throws Exception {
-        StandardEnvironment environment = environment();
-        CamelContext camelContext = mock(CamelContext.class);
-        when(camelContext.resolvePropertyPlaceholders(PLACEHOLDER)).thenReturn("TLSv1.3");
-        SslBundleRegistry registry = mock(SslBundleRegistry.class);
-
-        CamelVaultSslBundleSecretRotationAware.SslBundleFactory factory
-                = new CamelVaultSslBundleSecretRotationAware.SslBundleFactory() {
-                    @Override
-                    public SslBundle create(JksSslBundleProperties properties, ResourceLoader resourceLoader) {
-                        assertEquals("TLSv1.3", properties.getProtocol());
-                        return SslBundle.systemDefault();
-                    }
-
-                    @Override
-                    public SslBundle create(PemSslBundleProperties properties, ResourceLoader resourceLoader) {
-                        throw new AssertionError("The PEM bundle factory must not be called");
-                    }
-                };
-
-        SslBundles sslBundles = mock(SslBundles.class);
-        when(sslBundles.getBundle("partner")).thenReturn(SslBundle.systemDefault());
-        CamelVaultSslBundleSecretRotationAware listener = new CamelVaultSslBundleSecretRotationAware(
-                camelContext, environment, sslBundles, registry, new DefaultResourceLoader(), factory);
-        listener.onSecretRotation("test-rotation");
-
-        assertEquals("TLSv1.3", environment.getProperty(PROPERTY));
-        verify(registry).updateBundle(eq("partner"), any(SslBundle.class));
-    }
-
-    @Test
-    void restoresRegistryBundleWhenAnUpdateHandlerFails() throws Exception {
-        StandardEnvironment environment = environment();
-        CamelContext camelContext = mock(CamelContext.class);
-        when(camelContext.resolvePropertyPlaceholders(PLACEHOLDER)).thenReturn("TLSv1.3");
-
-        DefaultSslBundleRegistry registry = new DefaultSslBundleRegistry();
-        SslBundle previousBundle = SslBundle.systemDefault();
-        registry.registerBundle("partner", previousBundle);
-        registry.addBundleUpdateHandler("partner", updated -> {
-            throw new IllegalStateException("update handler failed");
-        });
-
-        CamelVaultSslBundleSecretRotationAware.SslBundleFactory factory
-                = new CamelVaultSslBundleSecretRotationAware.SslBundleFactory() {
-                    @Override
-                    public SslBundle create(JksSslBundleProperties properties, ResourceLoader resourceLoader) {
-                        return SslBundle.systemDefault();
-                    }
-
-                    @Override
-                    public SslBundle create(PemSslBundleProperties properties, ResourceLoader resourceLoader) {
-                        throw new AssertionError("The PEM bundle factory must not be called");
-                    }
-                };
-
-        CamelVaultSslBundleSecretRotationAware listener = new CamelVaultSslBundleSecretRotationAware(
-                camelContext, environment, registry, registry, new DefaultResourceLoader(), factory);
-
-        SecretRotationException exception = assertThrows(SecretRotationException.class,
-                () -> listener.onSecretRotation("test-rotation"));
-        assertEquals("Cannot refresh Vault-backed Spring SSL bundles after a secret rotation", exception.getMessage());
-        assertSame(previousBundle, registry.getBundle("partner"));
-        assertEquals("TLSv1.2", environment.getProperty(PROPERTY));
-    }
-
-    @Test
-    void doesNothingWhenNoVaultBackedBundlePropertyExists() throws Exception {
-        StandardEnvironment environment = new StandardEnvironment();
-        environment.getPropertySources().addFirst(new MapPropertySource(
-                "application", Map.of(PROPERTY, "TLSv1.3")));
-        CamelContext camelContext = mock(CamelContext.class);
-        SslBundleRegistry registry = mock(SslBundleRegistry.class);
-
-        SslBundles sslBundles = mock(SslBundles.class);
-        CamelVaultSslBundleSecretRotationAware listener = new CamelVaultSslBundleSecretRotationAware(
-                camelContext, environment, sslBundles, registry, new DefaultResourceLoader());
-        listener.onSecretRotation("test-rotation");
-
-        verify(camelContext, never()).resolvePropertyPlaceholders(any(String.class));
-        verify(registry, never()).updateBundle(any(String.class), any(SslBundle.class));
-    }
-
-    @Test
-    void doesNotRepublishAnUnchangedBundle() throws Exception {
-        StandardEnvironment environment = environment();
-        CamelContext camelContext = mock(CamelContext.class);
-        when(camelContext.resolvePropertyPlaceholders(PLACEHOLDER)).thenReturn("TLSv1.2");
-        SslBundleRegistry registry = mock(SslBundleRegistry.class);
-        SslBundles sslBundles = mock(SslBundles.class);
-
-        CamelVaultSslBundleSecretRotationAware listener = new CamelVaultSslBundleSecretRotationAware(
-                camelContext, environment, sslBundles, registry, new DefaultResourceLoader());
-        listener.onSecretRotation("test-rotation");
-
-        verify(registry, never()).updateBundle(any(String.class), any(SslBundle.class));
-        assertEquals("TLSv1.2", environment.getProperty(PROPERTY));
-    }
-
-    @Test
-    void doesNotResolveVaultValueWhenRelaxedEnvironmentVariableOverridesIt() throws Exception {
-        StandardEnvironment environment = new StandardEnvironment();
-        environment.getPropertySources().addFirst(new SystemEnvironmentPropertySource(
-                "test-environment", Map.of("SPRING_SSL_BUNDLE_JKS_PARTNER_PROTOCOL", "TLSv1.3")));
-        environment.getPropertySources().addLast(new MapPropertySource(
-                "application", Map.of(PROPERTY, PLACEHOLDER)));
-
-        CamelContext camelContext = mock(CamelContext.class);
-        SslBundleRegistry registry = mock(SslBundleRegistry.class);
-        SslBundles sslBundles = mock(SslBundles.class);
-
-        CamelVaultSslBundleSecretRotationAware listener = new CamelVaultSslBundleSecretRotationAware(
-                camelContext, environment, sslBundles, registry, new DefaultResourceLoader());
-        listener.onSecretRotation("test-rotation");
-
-        assertEquals("TLSv1.3", environment.getProperty(PROPERTY));
-        verify(camelContext, never()).resolvePropertyPlaceholders(any(String.class));
-        verify(registry, never()).updateBundle(any(String.class), any(SslBundle.class));
-    }
-
-    @Test
-    void registersSslOnlySecretsOnCamelContextStartedEvent() throws Exception {
-        StandardEnvironment environment = environment();
-        CamelContext camelContext = mock(CamelContext.class);
-        when(camelContext.resolvePropertyPlaceholders(PLACEHOLDER)).thenReturn("TLSv1.3");
-
-        ManagementStrategy managementStrategy = mock(ManagementStrategy.class);
-        when(camelContext.getManagementStrategy()).thenReturn(managementStrategy);
-
-        SslBundleRegistry registry = mock(SslBundleRegistry.class);
-        SslBundles sslBundles = mock(SslBundles.class);
-
-        new CamelVaultSslBundleSecretRotationAware(
-                camelContext, environment, sslBundles, registry, new DefaultResourceLoader());
-
-        ArgumentCaptor<EventNotifier> captor = ArgumentCaptor.forClass(EventNotifier.class);
-        verify(managementStrategy).addEventNotifier(captor.capture());
-        EventNotifier notifier = captor.getValue();
-
-        CamelEvent unrelatedEvent = mock(CamelEvent.class);
-        when(unrelatedEvent.getType()).thenReturn(Type.RouteStarted);
-        assertFalse(notifier.isEnabled(unrelatedEvent),
-                "events other than CamelContextStarted must be ignored");
-
-        CamelEvent startedEvent = mock(CamelEvent.class);
-        when(startedEvent.getType()).thenReturn(Type.CamelContextStarted);
-        assertTrue(notifier.isEnabled(startedEvent));
-
-        notifier.notify(startedEvent);
-        notifier.notify(startedEvent);
-
-        verify(camelContext, times(1)).resolvePropertyPlaceholders(PLACEHOLDER);
-    }
-
-    @Test
-    void registersSslOnlySecretsAfterCamelHasStarted() {
-        StandardEnvironment environment = environment();
-        CamelContext camelContext = mock(CamelContext.class);
-        when(camelContext.resolvePropertyPlaceholders(PLACEHOLDER)).thenReturn("TLSv1.3");
-        SslBundleRegistry registry = mock(SslBundleRegistry.class);
-        SslBundles sslBundles = mock(SslBundles.class);
-
-        CamelVaultSslBundleSecretRotationAware listener = new CamelVaultSslBundleSecretRotationAware(
-                camelContext, environment, sslBundles, registry, new DefaultResourceLoader());
-
-        listener.afterApplicationStart(camelContext);
-
-        verify(camelContext).resolvePropertyPlaceholders(PLACEHOLDER);
-    }
-
-    @Test
-    void leavesThePreviousRefreshSourceInPlaceWhenResolutionFails() throws Exception {
-        StandardEnvironment environment = environment();
-        CamelContext camelContext = mock(CamelContext.class);
-        when(camelContext.resolvePropertyPlaceholders(PLACEHOLDER))
-                .thenThrow(new IllegalStateException("secret lookup failed"));
-        SslBundleRegistry registry = mock(SslBundleRegistry.class);
-
-        SslBundles sslBundles = mock(SslBundles.class);
-        CamelVaultSslBundleSecretRotationAware listener = new CamelVaultSslBundleSecretRotationAware(
-                camelContext, environment, sslBundles, registry, new DefaultResourceLoader());
-
-        SecretRotationException exception = assertThrows(SecretRotationException.class,
-                () -> listener.onSecretRotation("test-rotation"));
-        assertEquals("Cannot refresh Vault-backed Spring SSL bundles after a secret rotation",
-                exception.getMessage());
-        assertNull(exception.getCause());
-        assertEquals("TLSv1.2", environment.getProperty(PROPERTY));
-        verify(registry, never()).updateBundle(any(String.class), any(SslBundle.class));
-    }
-
-    @Test
-    void doesNotReplaceARefreshValueWithARelaxedEnvironmentVariableOverride() throws Exception {
-        StandardEnvironment environment = environment();
-        environment.getPropertySources().addFirst(new SystemEnvironmentPropertySource(
-                "test-environment", Map.of("SPRING_SSL_BUNDLE_JKS_PARTNER_PROTOCOL", "TLSv1.3")));
-
-        CamelContext camelContext = mock(CamelContext.class);
-        SslBundleRegistry registry = mock(SslBundleRegistry.class);
-        SslBundles sslBundles = mock(SslBundles.class);
-        CamelVaultSslBundleSecretRotationAware listener = new CamelVaultSslBundleSecretRotationAware(
-                camelContext, environment, sslBundles, registry, new DefaultResourceLoader());
-
-        listener.onSecretRotation("relaxed-environment-override-test");
-
-        assertEquals("TLSv1.3", environment.getProperty(PROPERTY));
-        verify(camelContext, never()).resolvePropertyPlaceholders(any(String.class));
-        verify(registry, never()).updateBundle(any(String.class), any(SslBundle.class));
-    }
-
-    @Test
-    void allowsTrustOnlyPemBundlesWithoutForcingKeyPairVerification() throws Exception {
-        String trustProperty = "spring.ssl.bundle.pem.trust-only.truststore.certificate";
-        StandardEnvironment environment = new StandardEnvironment();
-        environment.getPropertySources().addFirst(new MapPropertySource(
-                "application", Map.of(trustProperty, "{{aws:partner-ca}}")));
-        environment.getPropertySources().addFirst(new MapPropertySource(
-                "overridden-ibm-secrets-manager-properties", Map.of(trustProperty, "certificate-A")));
-
-        CamelContext camelContext = mock(CamelContext.class);
-        when(camelContext.resolvePropertyPlaceholders("{{aws:partner-ca}}")).thenReturn("certificate-B");
-        SslBundleRegistry registry = mock(SslBundleRegistry.class);
-        SslBundles sslBundles = mock(SslBundles.class);
-        when(sslBundles.getBundle("trust-only")).thenReturn(SslBundle.systemDefault());
-
-        CamelVaultSslBundleSecretRotationAware.SslBundleFactory factory
-                = new CamelVaultSslBundleSecretRotationAware.SslBundleFactory() {
-                    @Override
-                    public SslBundle create(JksSslBundleProperties properties, ResourceLoader resourceLoader) {
-                        throw new AssertionError("The JKS bundle factory must not be called");
-                    }
-
-                    @Override
-                    public SslBundle create(PemSslBundleProperties properties, ResourceLoader resourceLoader) {
-                        assertEquals("certificate-B", properties.getTruststore().getCertificate());
-                        assertEquals(null, properties.getKeystore().getCertificate());
-                        assertEquals(null, properties.getKeystore().getPrivateKey());
-                        assertEquals(false, properties.getKeystore().isVerifyKeys());
-                        return SslBundle.systemDefault();
-                    }
-                };
-
-        CamelVaultSslBundleSecretRotationAware listener = new CamelVaultSslBundleSecretRotationAware(
-                camelContext, environment, sslBundles, registry, new DefaultResourceLoader(), factory);
-        listener.onSecretRotation("trust-only-pem-test");
-
-        verify(registry).updateBundle(eq("trust-only"), any(SslBundle.class));
-    }
-
-    @Test
-    void refreshesBundleFromTheOriginalApplicationValueWhenIbmEarlyResolutionSourceExists() throws Exception {
-        StandardEnvironment environment = environment();
-        assertEquals("TLSv1.2", environment.getProperty(PROPERTY));
-
-        CamelContext camelContext = mock(CamelContext.class);
-        when(camelContext.resolvePropertyPlaceholders(PLACEHOLDER)).thenReturn("TLSv1.3");
-        SslBundleRegistry registry = mock(SslBundleRegistry.class);
-        SslBundles sslBundles = mock(SslBundles.class);
-        when(sslBundles.getBundle("partner")).thenReturn(SslBundle.systemDefault());
-
-        CamelVaultSslBundleSecretRotationAware.SslBundleFactory factory
-                = new CamelVaultSslBundleSecretRotationAware.SslBundleFactory() {
-                    @Override
-                    public SslBundle create(JksSslBundleProperties properties, ResourceLoader resourceLoader) {
-                        assertEquals("TLSv1.3", properties.getProtocol());
-                        return SslBundle.systemDefault();
-                    }
-
-                    @Override
-                    public SslBundle create(PemSslBundleProperties properties, ResourceLoader resourceLoader) {
-                        throw new AssertionError("The PEM bundle factory must not be called");
-                    }
-                };
-
-        CamelVaultSslBundleSecretRotationAware listener = new CamelVaultSslBundleSecretRotationAware(
-                camelContext, environment, sslBundles, registry, new DefaultResourceLoader(), factory);
-        listener.onSecretRotation("ibm-source-name-test");
-
-        assertEquals("TLSv1.3", environment.getProperty(PROPERTY));
-        verify(registry).updateBundle(eq("partner"), any(SslBundle.class));
-    }
-
-    @Test
-    void updatesOnlyBundlesWhoseVaultBackedValuesActuallyChanged() throws Exception {
-        String otherProperty = "spring.ssl.bundle.jks.other.protocol";
-        StandardEnvironment environment = new StandardEnvironment();
-        environment.getPropertySources().addFirst(new MapPropertySource("application", Map.of(
-                PROPERTY, PLACEHOLDER,
-                otherProperty, "{{aws:other-protocol}}")));
-        environment.getPropertySources().addFirst(new MapPropertySource(
-                "overridden-ibm-secrets-manager-properties", Map.of(
-                        PROPERTY, "TLSv1.2",
-                        otherProperty, "TLSv1.2")));
-
-        CamelContext camelContext = mock(CamelContext.class);
-        when(camelContext.resolvePropertyPlaceholders(PLACEHOLDER)).thenReturn("TLSv1.3");
-        when(camelContext.resolvePropertyPlaceholders("{{aws:other-protocol}}" )).thenReturn("TLSv1.2");
-        SslBundleRegistry registry = mock(SslBundleRegistry.class);
-        SslBundles sslBundles = mock(SslBundles.class);
-        when(sslBundles.getBundle("partner")).thenReturn(SslBundle.systemDefault());
-
-        CamelVaultSslBundleSecretRotationAware.SslBundleFactory factory
-                = new CamelVaultSslBundleSecretRotationAware.SslBundleFactory() {
-                    @Override
-                    public SslBundle create(JksSslBundleProperties properties, ResourceLoader resourceLoader) {
-                        assertEquals("TLSv1.3", properties.getProtocol());
-                        return SslBundle.systemDefault();
-                    }
-
-                    @Override
-                    public SslBundle create(PemSslBundleProperties properties, ResourceLoader resourceLoader) {
-                        throw new AssertionError("The PEM bundle factory must not be called");
-                    }
-                };
-
-        CamelVaultSslBundleSecretRotationAware listener = new CamelVaultSslBundleSecretRotationAware(
-                camelContext, environment, sslBundles, registry, new DefaultResourceLoader(), factory);
-        listener.onSecretRotation("one-bundle-changed-test");
-
-        verify(registry).updateBundle(eq("partner"), any(SslBundle.class));
-        verify(registry, never()).updateBundle(eq("other"), any(SslBundle.class));
-    }
-
-    @Test
-    void resolvesSpringPlaceholdersAndPlainFileLocationsLikeSpringBootOnRefresh() throws Exception {
-        Path storeFile = Files.createTempFile("camel-vault-ssl-bundle", ".p12");
-        try {
-            Files.writeString(storeFile, "test-store-content");
-            StandardEnvironment environment = new StandardEnvironment();
-            Map<String, Object> applicationProperties = new LinkedHashMap<>();
-            applicationProperties.put(PROPERTY, PLACEHOLDER);
-            applicationProperties.put("spring.ssl.bundle.jks.partner.keystore.location", "${TLS_STORE_LOCATION}");
-            applicationProperties.put("spring.ssl.bundle.jks.partner.keystore.password", "${TLS_STORE_PASSWORD}");
-            applicationProperties.put("TLS_STORE_LOCATION", storeFile.toString());
-            applicationProperties.put("TLS_STORE_PASSWORD", "store-password");
-            environment.getPropertySources().addFirst(new MapPropertySource("application", applicationProperties));
-            environment.getPropertySources().addFirst(new MapPropertySource(
-                    "overridden-ibm-secrets-manager-properties", Map.of(PROPERTY, "TLSv1.2")));
-
-            CamelContext camelContext = mock(CamelContext.class);
-            when(camelContext.resolvePropertyPlaceholders(PLACEHOLDER)).thenReturn("TLSv1.3");
-            SslBundleRegistry registry = mock(SslBundleRegistry.class);
-            SslBundles sslBundles = mock(SslBundles.class);
-            when(sslBundles.getBundle("partner")).thenReturn(SslBundle.systemDefault());
-
-            CamelVaultSslBundleSecretRotationAware.SslBundleFactory factory
-                    = new CamelVaultSslBundleSecretRotationAware.SslBundleFactory() {
-                        @Override
-                        public SslBundle create(JksSslBundleProperties properties, ResourceLoader resourceLoader) {
-                            assertEquals(storeFile.toString(), properties.getKeystore().getLocation());
-                            assertEquals("store-password", properties.getKeystore().getPassword());
-                            assertTrue(resourceLoader.getResource(properties.getKeystore().getLocation()).exists(),
-                                    "an unqualified file path must resolve as a file, as it does during Boot startup");
-                            return SslBundle.systemDefault();
-                        }
-
-                        @Override
-                        public SslBundle create(PemSslBundleProperties properties, ResourceLoader resourceLoader) {
-                            throw new AssertionError("The PEM bundle factory must not be called");
-                        }
-                    };
-
-            CamelVaultSslBundleSecretRotationAware listener = new CamelVaultSslBundleSecretRotationAware(
-                    camelContext, environment, sslBundles, registry, new DefaultResourceLoader(), factory);
-            listener.onSecretRotation("file-location-and-placeholder-test");
-
-            verify(registry).updateBundle(eq("partner"), any(SslBundle.class));
-        } finally {
-            Files.deleteIfExists(storeFile);
+    private static final String PARTNER_PROTOCOL = "spring.ssl.bundle.jks.partner.protocol";
+    private static final String PARTNER_PLACEHOLDER = "{{aws:partner-tls-protocol}}";
+    private static final String OTHER_PROTOCOL = "spring.ssl.bundle.jks.other.protocol";
+    private static final String OTHER_PLACEHOLDER = "{{aws:other-tls-protocol}}";
+    private static final String EARLY_SOURCE = "overridden-camel-aws-secrets-manager-properties";
+
+    /** A deterministic PropertiesFunction registered with Camel's real PropertiesComponent. */
+    private static final class TestPropertiesFunction implements PropertiesFunction {
+        private final Map<String, String> values = new HashMap<>();
+        private final Set<String> failOnce = new HashSet<>();
+        private final List<String> resolved = new ArrayList<>();
+
+        @Override
+        public String getName() {
+            return "aws";
+        }
+
+        @Override
+        public String apply(String remainder) {
+            resolved.add(remainder);
+            if (failOnce.remove(remainder)) {
+                throw new IllegalStateException("simulated transient lookup failure");
+            }
+            String value = values.get(remainder);
+            if (value == null) {
+                throw new IllegalArgumentException("No test value configured for the requested property");
+            }
+            return value;
+        }
+
+        void put(String key, String value) {
+            values.put(key, value);
+        }
+
+        void failOnce(String key) {
+            failOnce.add(key);
         }
     }
 
-    private static StandardEnvironment environment() {
+    private static final class TestBundleFactory implements CamelVaultSslBundleSecretRotationAware.SslBundleFactory {
+        private final List<String> protocols = new ArrayList<>();
+        private final List<String> passwords = new ArrayList<>();
+
+        @Override
+        public SslBundle create(JksSslBundleProperties properties, ResourceLoader resourceLoader) {
+            protocols.add(properties.getProtocol());
+            if (properties.getKeystore() != null && properties.getKeystore().getPassword() != null) {
+                passwords.add(properties.getKeystore().getPassword());
+            }
+            // Exercise Spring Boot's production SSL bundle construction, not a Mockito or dummy bundle.
+            return PropertiesSslBundle.get(properties, resourceLoader);
+        }
+
+        @Override
+        public SslBundle create(PemSslBundleProperties properties, ResourceLoader resourceLoader) {
+            throw new AssertionError("This JKS-focused test must not create a PEM bundle");
+        }
+    }
+
+    private static final class TestContext implements AutoCloseable {
+        final DefaultCamelContext camelContext = new DefaultCamelContext();
+        final StandardEnvironment environment = new StandardEnvironment();
+        final DefaultSslBundleRegistry registry = new DefaultSslBundleRegistry();
+        final TestPropertiesFunction propertiesFunction = new TestPropertiesFunction();
+        final TestBundleFactory bundleFactory = new TestBundleFactory();
+        final CamelVaultSslBundleSecretRotationAware listener;
+
+        TestContext(Map<String, Object> application, Map<String, Object> earlyValues, String... bundleNames) {
+            this(EARLY_SOURCE, application, earlyValues, bundleNames);
+        }
+
+        TestContext(
+                String earlySourceName,
+                Map<String, Object> application,
+                Map<String, Object> earlyValues,
+                String... bundleNames) {
+            Map<String, Object> configured = new LinkedHashMap<>();
+            configured.put("camel.vault.aws.refreshEnabled", "true");
+            configured.putAll(application);
+            environment.getPropertySources().addFirst(new MapPropertySource("application", configured));
+            environment.getPropertySources().addFirst(new MapPropertySource(earlySourceName, earlyValues));
+            camelContext.getPropertiesComponent().addPropertiesFunction(propertiesFunction);
+            for (String bundleName : bundleNames) {
+                registry.registerBundle(bundleName, SslBundle.systemDefault());
+            }
+            listener = new CamelVaultSslBundleSecretRotationAware(
+                    camelContext, environment, registry, registry, new DefaultResourceLoader(), bundleFactory);
+        }
+
+        MapPropertySource refreshSource() {
+            return (MapPropertySource) environment.getPropertySources().get("camel-vault-ssl-bundle-refresh");
+        }
+
+        @Override
+        public void close() {
+            try {
+                camelContext.stop();
+            } catch (Exception ignored) {
+                // The context is deliberately lightweight; preserve the assertion failure, if any.
+            }
+        }
+    }
+
+    @Test
+    void resolvesVaultPropertiesAndPublishesOnlyTheBundleWhoseValueChanged() throws Exception {
+        try (TestContext test = new TestContext(
+                Map.of(PARTNER_PROTOCOL, PARTNER_PLACEHOLDER, OTHER_PROTOCOL, OTHER_PLACEHOLDER),
+                Map.of(PARTNER_PROTOCOL, "TLSv1.2", OTHER_PROTOCOL, "TLSv1.2"), "partner", "other")) {
+            test.propertiesFunction.put("partner-tls-protocol", "TLSv1.3");
+            test.propertiesFunction.put("other-tls-protocol", "TLSv1.2");
+            SslBundle partnerBefore = test.registry.getBundle("partner");
+            SslBundle otherBefore = test.registry.getBundle("other");
+
+            test.listener.onSecretRotation("partner-rotation");
+
+            SslBundle partnerAfter = test.registry.getBundle("partner");
+            assertNotSame(partnerBefore, partnerAfter, "the changed partner bundle must be published");
+            assertSame(otherBefore, test.registry.getBundle("other"),
+                    "an unchanged bundle must not notify its update handlers");
+            assertEquals("TLSv1.3", test.refreshSource().getProperty(PARTNER_PROTOCOL),
+                    "the resolved Vault property must be installed in Spring's effective property sources");
+            assertEquals(2, test.propertiesFunction.resolved.size(),
+                    "both configured SSL-only secrets must be resolved so the runtime function tracks them");
+            assertEquals(List.of("TLSv1.3"), test.bundleFactory.protocols,
+                    "Spring Boot's Binder must pass the resolved value into the actual bundle factory");
+
+            test.listener.onSecretRotation("unchanged-rotation");
+            assertSame(partnerAfter, test.registry.getBundle("partner"),
+                    "an unchanged advisory rotation must not republish the bundle");
+        }
+    }
+
+    @Test
+    void skipsTheExactIbmEarlyResolutionSourceAndRefreshesTheOriginalPlaceholder() throws Exception {
+        try (TestContext test = new TestContext(
+                "overridden-ibm-secrets-manager-properties",
+                Map.of(PARTNER_PROTOCOL, PARTNER_PLACEHOLDER),
+                Map.of(PARTNER_PROTOCOL, "TLSv1.2"), "partner")) {
+            test.propertiesFunction.put("partner-tls-protocol", "TLSv1.3");
+            SslBundle original = test.registry.getBundle("partner");
+
+            test.listener.onSecretRotation("ibm-source-name");
+
+            assertNotSame(original, test.registry.getBundle("partner"),
+                    "the IBM parser's historical source name must not hide its original Vault placeholder");
+            assertEquals("TLSv1.3", test.environment.getProperty(PARTNER_PROTOCOL));
+            assertEquals(List.of("TLSv1.3"), test.bundleFactory.protocols,
+                    "the IBM-backed property must be rebound and passed to the real Spring Boot Binder");
+        }
+    }
+
+    @Test
+    void restoresThePreviousRegistryBundleWhenAnUpdateHandlerFails() throws Exception {
+        try (TestContext test = new TestContext(
+                Map.of(PARTNER_PROTOCOL, PARTNER_PLACEHOLDER),
+                Map.of(PARTNER_PROTOCOL, "TLSv1.2"), "partner")) {
+            test.propertiesFunction.put("partner-tls-protocol", "TLSv1.3");
+            SslBundle original = test.registry.getBundle("partner");
+            test.registry.addBundleUpdateHandler("partner", updated -> {
+                throw new IllegalStateException("simulated update-handler failure");
+            });
+
+            SecretRotationException exception = assertThrows(SecretRotationException.class,
+                    () -> test.listener.onSecretRotation("update-handler-failure"));
+
+            assertEquals("Cannot refresh Vault-backed Spring SSL bundles after a secret rotation",
+                    exception.getMessage());
+            assertSame(original, test.registry.getBundle("partner"),
+                    "the registry must be restored even when an update handler fails");
+            assertEquals("TLSv1.2", test.environment.getProperty(PARTNER_PROTOCOL),
+                    "the failed refresh source must be rolled back to the previous effective property value");
+        }
+    }
+
+    @Test
+    void retainsEarlierRotationsWhenADifferentBundlePropertyChanges() throws Exception {
+        try (TestContext test = new TestContext(
+                Map.of(PARTNER_PROTOCOL, PARTNER_PLACEHOLDER, OTHER_PROTOCOL, OTHER_PLACEHOLDER),
+                Map.of(PARTNER_PROTOCOL, "TLSv1.2", OTHER_PROTOCOL, "TLSv1.2"), "partner", "other")) {
+            test.propertiesFunction.put("partner-tls-protocol", "TLSv1.3");
+            test.propertiesFunction.put("other-tls-protocol", "TLSv1.2");
+            SslBundle partnerBefore = test.registry.getBundle("partner");
+            SslBundle otherBefore = test.registry.getBundle("other");
+
+            test.listener.onSecretRotation("first-rotation");
+            SslBundle partnerAfterFirstRotation = test.registry.getBundle("partner");
+            assertNotSame(partnerBefore, partnerAfterFirstRotation);
+            assertSame(otherBefore, test.registry.getBundle("other"));
+
+            // Rotate only the second bundle. The first bundle must continue to bind from
+            // the merged refresh source rather than falling back to the startup value.
+            test.propertiesFunction.put("other-tls-protocol", "TLSv1.3");
+            test.listener.onSecretRotation("second-rotation");
+
+            assertSame(partnerAfterFirstRotation, test.registry.getBundle("partner"),
+                    "a later unrelated rotation must not republish or revert the earlier bundle");
+            assertNotSame(otherBefore, test.registry.getBundle("other"));
+            assertEquals("TLSv1.3", test.refreshSource().getProperty(PARTNER_PROTOCOL));
+            assertEquals("TLSv1.3", test.refreshSource().getProperty(OTHER_PROTOCOL));
+            assertEquals(List.of("TLSv1.3", "TLSv1.3"), test.bundleFactory.protocols,
+                    "each bundle must be rebuilt from the effective resolved property value");
+        }
+    }
+
+    @Test
+    void comparesRawValuesWhenSecretMaterialContainsSpringPlaceholderSyntax() throws Exception {
+        String passwordProperty = "spring.ssl.bundle.jks.partner.keystore.password";
+        String secretValue = "Ab${unresolved-placeholder}9";
+        try (TestContext test = new TestContext(
+                Map.of(passwordProperty, "{{aws:partner-keystore-password}}"),
+                Map.of(passwordProperty, "startup-password"), "partner")) {
+            test.propertiesFunction.put("partner-keystore-password", secretValue);
+            SslBundle initial = test.registry.getBundle("partner");
+
+            assertDoesNotThrow(() -> test.listener.onSecretRotation("password-rotation"),
+                    "change detection must not ask Spring to expand placeholder syntax inside a secret");
+            SslBundle rotated = test.registry.getBundle("partner");
+            assertNotSame(initial, rotated);
+            assertEquals(secretValue, test.refreshSource().getProperty(passwordProperty),
+                    "the secret must be stored byte-for-byte as returned by the provider function");
+            assertEquals(secretValue, test.bundleFactory.passwords.get(0),
+                    "Spring Boot binding must receive the literal secret value");
+
+            assertDoesNotThrow(() -> test.listener.onSecretRotation("unchanged-password-rotation"));
+            assertSame(rotated, test.registry.getBundle("partner"),
+                    "the same literal secret must compare equal on a subsequent notification");
+        }
+    }
+
+    @Test
+    void unreadableSecretDoesNotBlockAnUnrelatedBundleAndIsRetried() throws Exception {
+        try (TestContext test = new TestContext(
+                Map.of(PARTNER_PROTOCOL, PARTNER_PLACEHOLDER, OTHER_PROTOCOL, OTHER_PLACEHOLDER),
+                Map.of(PARTNER_PROTOCOL, "TLSv1.2", OTHER_PROTOCOL, "TLSv1.2"), "partner", "other")) {
+            test.propertiesFunction.put("partner-tls-protocol", "TLSv1.3");
+            test.propertiesFunction.put("other-tls-protocol", "TLSv1.3");
+            test.propertiesFunction.failOnce("partner-tls-protocol");
+            SslBundle partnerBefore = test.registry.getBundle("partner");
+            SslBundle otherBefore = test.registry.getBundle("other");
+
+            assertDoesNotThrow(() -> test.listener.onSecretRotation("unrelated-secret-rotation"));
+            assertSame(partnerBefore, test.registry.getBundle("partner"),
+                    "a bundle with an unreadable property must remain active");
+            assertNotSame(otherBefore, test.registry.getBundle("other"),
+                    "a different readable bundle must still be refreshed");
+
+            test.listener.onSecretRotation("retry-unreadable-secret");
+            assertNotSame(partnerBefore, test.registry.getBundle("partner"),
+                    "the failed property must be attempted again on the next provider notification");
+        }
+    }
+
+    @Test
+    void retriesDeferredSameBundleUpdateWhenTheFailedPropertyReturnsItsStartupValue() throws Exception {
+        String passwordProperty = "spring.ssl.bundle.jks.partner.keystore.password";
+        String passwordPlaceholder = "{{aws:partner-keystore-password}}";
+
+        try (TestContext test = new TestContext(
+                Map.of(
+                        PARTNER_PROTOCOL, PARTNER_PLACEHOLDER,
+                        passwordProperty, passwordPlaceholder),
+                Map.of(
+                        PARTNER_PROTOCOL, "TLSv1.2",
+                        passwordProperty, "startup-password"),
+                "partner")) {
+            test.propertiesFunction.put("partner-tls-protocol", "TLSv1.3");
+            // The password lookup fails for one poll, then returns exactly the startup value.
+            // The protocol has changed, so the bundle must be deferred and rebuilt on recovery.
+            test.propertiesFunction.put("partner-keystore-password", "startup-password");
+            test.propertiesFunction.failOnce("partner-keystore-password");
+
+            SslBundle original = test.registry.getBundle("partner");
+
+            assertDoesNotThrow(() -> test.listener.onSecretRotation("defer-same-bundle-update"));
+            assertSame(original, test.registry.getBundle("partner"),
+                    "a bundle must not be published while one of its Vault-backed properties is unreadable");
+            assertEquals("TLSv1.3", test.refreshSource().getProperty(PARTNER_PROTOCOL),
+                    "the readable rotated value must be retained while publication is deferred");
+            assertEquals("startup-password", test.environment.getProperty(passwordProperty),
+                    "the unreadable property must continue using its last effective value");
+
+            // This poll resolves the password to its unchanged startup value. There is no new
+            // property-level difference, so the pending bundle marker must trigger reconstruction.
+            assertDoesNotThrow(() -> test.listener.onSecretRotation("recover-same-bundle-update"));
+
+            assertNotSame(original, test.registry.getBundle("partner"),
+                    "the deferred bundle must be published once all its Vault values are readable");
+            assertEquals(List.of("TLSv1.3"), test.bundleFactory.protocols,
+                    "the retried bundle must retain the earlier protocol rotation");
+            assertEquals(List.of("startup-password"), test.bundleFactory.passwords,
+                    "the retried bundle must bind the recovered value, even though it equals startup");
+            assertEquals("TLSv1.3", test.refreshSource().getProperty(PARTNER_PROTOCOL));
+        }
+    }
+
+    @Test
+    void startupRegistrationContinuesAfterFailureAndRetriesThatPropertyOnRefresh() throws Exception {
+        try (TestContext test = new TestContext(
+                Map.of(PARTNER_PROTOCOL, PARTNER_PLACEHOLDER, OTHER_PROTOCOL, OTHER_PLACEHOLDER),
+                Map.of(PARTNER_PROTOCOL, "TLSv1.2", OTHER_PROTOCOL, "TLSv1.2"), "partner", "other")) {
+            test.propertiesFunction.put("partner-tls-protocol", "TLSv1.3");
+            test.propertiesFunction.put("other-tls-protocol", "TLSv1.2");
+            test.propertiesFunction.failOnce("partner-tls-protocol");
+            SslBundle partnerBefore = test.registry.getBundle("partner");
+            SslBundle otherBefore = test.registry.getBundle("other");
+
+            test.camelContext.start();
+
+            assertEquals(2, test.propertiesFunction.resolved.size(),
+                    "a failed SSL lookup must not stop registration of subsequent properties");
+            assertTrue(test.propertiesFunction.resolved.containsAll(
+                    List.of("partner-tls-protocol", "other-tls-protocol")),
+                    "both SSL-only properties must be attempted during startup registration");
+            assertSame(partnerBefore, test.registry.getBundle("partner"));
+            assertSame(otherBefore, test.registry.getBundle("other"));
+
+            test.listener.onSecretRotation("retry-startup-registration");
+
+            assertNotSame(partnerBefore, test.registry.getBundle("partner"),
+                    "a property that failed during startup registration must be retried on refresh");
+            assertSame(otherBefore, test.registry.getBundle("other"),
+                    "an unchanged successfully registered property must not be republished");
+            assertEquals(List.of("TLSv1.3"), test.bundleFactory.protocols,
+                    "the retry must pass the resolved protocol value through Spring Boot binding");
+        }
+    }
+
+    @Test
+    void doesNotTreatUserPropertySourcesWithOverriddenPrefixAsInternalSources() throws Exception {
+        DefaultCamelContext context = new DefaultCamelContext();
         StandardEnvironment environment = new StandardEnvironment();
-        environment.getPropertySources().addFirst(new MapPropertySource(
-                "application", new LinkedHashMap<>(Map.of(PROPERTY, PLACEHOLDER))));
-        // Simulate the values resolved by AbstractEarlyResolutionPropertiesParser during Spring Boot startup.
-        environment.getPropertySources().addFirst(new MapPropertySource(
-                "overridden-ibm-secrets-manager-properties", Map.of(PROPERTY, "TLSv1.2")));
-        return environment;
+        environment.getPropertySources().addFirst(new MapPropertySource("overridden-user-settings", Map.of(
+                PARTNER_PROTOCOL, PARTNER_PLACEHOLDER)));
+        environment.getPropertySources().addLast(new MapPropertySource("application", Map.of(
+                "camel.vault.aws.refreshEnabled", "true")));
+        TestPropertiesFunction function = new TestPropertiesFunction();
+        function.put("partner-tls-protocol", "TLSv1.3");
+        context.getPropertiesComponent().addPropertiesFunction(function);
+        DefaultSslBundleRegistry registry = new DefaultSslBundleRegistry();
+        registry.registerBundle("partner", SslBundle.systemDefault());
+        try {
+            CamelVaultSslBundleSecretRotationAware listener = new CamelVaultSslBundleSecretRotationAware(
+                    context, environment, registry, registry, new DefaultResourceLoader(), new TestBundleFactory());
+            listener.onSecretRotation("user-source-prefix-test");
+
+            assertEquals(List.of("partner-tls-protocol"), function.resolved,
+                    "a user-owned source whose name starts with overridden- must still be inspected");
+            assertEquals("TLSv1.3", environment.getProperty(PARTNER_PROTOCOL),
+                    "the user-defined property source must be refreshed normally");
+        } finally {
+            try {
+                context.stop();
+            } catch (Exception ignored) {
+                // Keep cleanup from obscuring the test result.
+            }
+        }
+    }
+
+    @Test
+    void doesNotRegisterOrResolveSslOnlySecretsWhenProviderRefreshIsDisabled() throws Exception {
+        DefaultCamelContext context = new DefaultCamelContext();
+        StandardEnvironment environment = new StandardEnvironment();
+        environment.getPropertySources().addFirst(new MapPropertySource("application", Map.of(
+                PARTNER_PROTOCOL, PARTNER_PLACEHOLDER)));
+        TestPropertiesFunction function = new TestPropertiesFunction();
+        function.put("partner-tls-protocol", "TLSv1.3");
+        context.getPropertiesComponent().addPropertiesFunction(function);
+        DefaultSslBundleRegistry registry = new DefaultSslBundleRegistry();
+        registry.registerBundle("partner", SslBundle.systemDefault());
+        try {
+            new CamelVaultSslBundleSecretRotationAware(
+                    context, environment, registry, registry, new DefaultResourceLoader(), new TestBundleFactory());
+            context.start();
+
+            assertTrue(function.resolved.isEmpty(),
+                    "constructing the SSL listener must not contact Vault when automatic refresh is disabled");
+        } finally {
+            try {
+                context.stop();
+            } catch (Exception ignored) {
+                // Keep cleanup from obscuring the test result.
+            }
+        }
+    }
+
+    @Test
+    void recognisesSpringBootCanonicalPrivateKeyEnvironmentVariableAndHonoursItsPrecedence() throws Exception {
+        DefaultCamelContext context = new DefaultCamelContext();
+        StandardEnvironment environment = new StandardEnvironment();
+        environment.getPropertySources().addFirst(new SystemEnvironmentPropertySource(
+                "systemEnvironment", Map.of(
+                        "SPRING_SSL_BUNDLE_PEM_PARTNER_KEYSTORE_PRIVATEKEY", "environment-private-key")));
+        environment.getPropertySources().addLast(new MapPropertySource("application", Map.of(
+                "camel.vault.aws.refreshEnabled", "true",
+                "spring.ssl.bundle.pem.partner.keystore.private-key", "{{aws:partner-private-key}}")));
+        TestPropertiesFunction function = new TestPropertiesFunction();
+        context.getPropertiesComponent().addPropertiesFunction(function);
+        DefaultSslBundleRegistry registry = new DefaultSslBundleRegistry();
+        registry.registerBundle("partner", SslBundle.systemDefault());
+        SslBundle original = registry.getBundle("partner");
+        try {
+            CamelVaultSslBundleSecretRotationAware listener = new CamelVaultSslBundleSecretRotationAware(
+                    context, environment, registry, registry, new DefaultResourceLoader(), new TestBundleFactory());
+            listener.onSecretRotation("environment-override");
+
+            assertTrue(function.resolved.isEmpty(),
+                    "the lower-precedence Vault placeholder must not be invoked when PRIVATEKEY is set");
+            assertSame(original, registry.getBundle("partner"));
+            assertEquals("environment-private-key",
+                    Binder.get(environment)
+                            .bind("spring.ssl.bundle.pem.partner.keystore.private-key", String.class)
+                            .orElse(null),
+                    "Spring Boot's Binder must honour the PRIVATEKEY environment-variable spelling");
+        } finally {
+            try {
+                context.stop();
+            } catch (Exception ignored) {
+                // Keep cleanup from obscuring the test result.
+            }
+        }
+    }
+
+    @Test
+    void startupListenerRegistersSslOnlySecretsWithTheRuntimeFunction() throws Exception {
+        try (TestContext test = new TestContext(
+                Map.of(PARTNER_PROTOCOL, PARTNER_PLACEHOLDER),
+                Map.of(PARTNER_PROTOCOL, "TLSv1.2"), "partner")) {
+            test.propertiesFunction.put("partner-tls-protocol", "TLSv1.2");
+
+            // Starting the real Camel context drives ExtendedStartupListener; no explicit
+            // camel.vault.aws.secrets list is configured in this environment.
+            test.camelContext.start();
+
+            assertTrue(test.propertiesFunction.resolved.contains("partner-tls-protocol"),
+                    "the post-start callback must resolve the SSL-only secret through the runtime function");
+            assertEquals("TLSv1.2", test.environment.getProperty(PARTNER_PROTOCOL));
+        }
+    }
+
+    @Test
+    void appliesASecretChangeThatOccursBetweenEarlyResolutionAndCamelStartup() throws Exception {
+        try (TestContext test = new TestContext(
+                Map.of(PARTNER_PROTOCOL, PARTNER_PLACEHOLDER),
+                Map.of(PARTNER_PROTOCOL, "TLSv1.2"), "partner")) {
+            test.propertiesFunction.put("partner-tls-protocol", "TLSv1.3");
+            SslBundle original = test.registry.getBundle("partner");
+
+            test.camelContext.start();
+
+            assertNotSame(original, test.registry.getBundle("partner"),
+                    "startup registration must publish a value rotated after early resolution");
+            assertEquals("TLSv1.3", test.environment.getProperty(PARTNER_PROTOCOL),
+                    "the newer provider value must replace the early-resolution value");
+            assertEquals(List.of("TLSv1.3"), test.bundleFactory.protocols,
+                    "the new startup value must be parsed by Spring Boot's Binder before publication");
+        }
+    }
+
+    @Test
+    void registersSslOnlySecretsWhenTheListenerIsCreatedAfterCamelAlreadyStarted() throws Exception {
+        DefaultCamelContext context = new DefaultCamelContext();
+        StandardEnvironment environment = new StandardEnvironment();
+        environment.getPropertySources().addFirst(new MapPropertySource("application", Map.of(
+                "camel.vault.aws.refreshEnabled", "true",
+                PARTNER_PROTOCOL, PARTNER_PLACEHOLDER)));
+        TestPropertiesFunction function = new TestPropertiesFunction();
+        function.put("partner-tls-protocol", "TLSv1.3");
+        context.getPropertiesComponent().addPropertiesFunction(function);
+        DefaultSslBundleRegistry registry = new DefaultSslBundleRegistry();
+        registry.registerBundle("partner", SslBundle.systemDefault());
+        TestBundleFactory bundleFactory = new TestBundleFactory();
+        try {
+            // Models lazy bean creation: Camel starts before the SSL integration bean exists.
+            context.start();
+            new CamelVaultSslBundleSecretRotationAware(
+                    context, environment, registry, registry, new DefaultResourceLoader(), bundleFactory);
+
+            assertTrue(function.resolved.contains("partner-tls-protocol"),
+                    "adding the listener after startup must invoke the already-started callback");
+            assertEquals("TLSv1.3", environment.getProperty(PARTNER_PROTOCOL));
+            assertEquals(List.of("TLSv1.3"), bundleFactory.protocols,
+                    "the already-started callback must pass the bound property to the bundle factory");
+        } finally {
+            try {
+                context.stop();
+            } catch (Exception ignored) {
+                // Preserve the assertion failure if cleanup fails.
+            }
+        }
+    }
+
+    @Test
+    void refreshesBracketedBundleNames() throws Exception {
+        String bracketedProperty = "spring.ssl.bundle.jks.[partner.eu].protocol";
+        try (TestContext test = new TestContext(
+                Map.of(bracketedProperty, "{{aws:partner-eu-protocol}}"),
+                Map.of(bracketedProperty, "TLSv1.2"), "partner.eu")) {
+            test.propertiesFunction.put("partner-eu-protocol", "TLSv1.3");
+            SslBundle original = test.registry.getBundle("partner.eu");
+
+            test.listener.onSecretRotation("bracketed-bundle-name");
+
+            assertNotSame(original, test.registry.getBundle("partner.eu"),
+                    "a bracketed SSL bundle name must be considered affected by its Vault property");
+            assertEquals("TLSv1.3", test.refreshSource().getProperty(bracketedProperty));
+            assertEquals(List.of("TLSv1.3"), test.bundleFactory.protocols);
+        }
     }
 }

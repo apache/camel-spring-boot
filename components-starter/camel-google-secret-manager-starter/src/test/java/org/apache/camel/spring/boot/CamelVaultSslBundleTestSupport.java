@@ -16,6 +16,7 @@
  */
 package org.apache.camel.spring.boot;
 
+import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.math.BigInteger;
 import java.net.InetSocketAddress;
@@ -82,7 +83,9 @@ final class CamelVaultSslBundleTestSupport {
         String privateKeyB = readFixture("private-key-b.pem");
 
         StandardEnvironment environment = new StandardEnvironment();
+        String refreshEnabledProperty = "camel.vault." + delegate.getName() + ".refreshEnabled";
         environment.getPropertySources().addFirst(new MapPropertySource("application", Map.of(
+                refreshEnabledProperty, "true",
                 CERTIFICATE_PROPERTY, certificatePlaceholder,
                 PRIVATE_KEY_PROPERTY, privateKeyPlaceholder,
                 TRUST_CERTIFICATE_PROPERTY, certificatePlaceholder)));
@@ -238,7 +241,7 @@ final class CamelVaultSslBundleTestSupport {
     }
 
     static BigInteger serialNumber(String certificatePem) throws Exception {
-        try (var input = new java.io.ByteArrayInputStream(certificatePem.getBytes(StandardCharsets.US_ASCII))) {
+        try (var input = new ByteArrayInputStream(certificatePem.getBytes(StandardCharsets.US_ASCII))) {
             return ((X509Certificate) CertificateFactory.getInstance("X.509").generateCertificate(input))
                     .getSerialNumber();
         }

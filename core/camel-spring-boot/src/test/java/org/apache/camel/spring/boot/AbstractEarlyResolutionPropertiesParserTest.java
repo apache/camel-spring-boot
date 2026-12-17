@@ -28,6 +28,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.bootstrap.DefaultBootstrapContext;
 import org.springframework.boot.context.event.ApplicationEnvironmentPreparedEvent;
+import org.springframework.boot.context.properties.bind.Binder;
 import org.springframework.boot.origin.OriginTrackedValue;
 import org.springframework.core.env.ConfigurableEnvironment;
 import org.springframework.core.env.MapPropertySource;
@@ -423,16 +424,97 @@ public class AbstractEarlyResolutionPropertiesParserTest {
     public void stripsOnlyTheLeadingPrefixAndTrailingDelimiters() {
         RecordingEnvironment environment = environmentWith(Map.of(
                 GUARD, "true",
-                "spring.ssl.bundle.pem.client.keystore.password", "{{test:a}}b}}"));
-        StubPropertiesFunction function = new StubPropertiesFunction(Map.of("a", "resolved"), Set.of());
-        TestParser parser = new TestParser(function);
+                "my.secret", "{{test:a}}b}}"));
+        StubPropertiesFunction function = new StubPropertiesFunction(Map.of("a}}b", "resolved"), Set.of());
 
-        parser.onApplicationEvent(eventFor(environment));
+        new TestParser(function).onApplicationEvent(eventFor(environment));
 
-        assertEquals(List.of("a"), function.applied,
-                "the first closing delimiter must close the Vault expression");
-        assertEquals("resolvedb}}",
-                environment.getProperty("spring.ssl.bundle.pem.client.keystore.password"));
+        assertEquals(List.of("a}}b"), function.applied);
+        assertEquals("resolved", environment.getProperty("my.secret"));
+    }
+
+    @Test
+    public void resolvesSslVaultFallbackWithLiteralDefaultPrefix() {
+        String key = "spring.ssl.bundle.jks.partner.keystore.location";
+        RecordingEnvironment environment = environmentWith(Map.of(
+                GUARD, "true",
+                key, "${KEYSTORE_LOCATION:base64:{{test:keystore}}}"));
+        StubPropertiesFunction function = new StubPropertiesFunction(Map.of("keystore", "payload"), Set.of());
+
+        new TestParser(function).onApplicationEvent(eventFor(environment));
+
+        assertEquals("base64:payload", environment.getProperty(key));
+        assertEquals(List.of("keystore"), function.applied);
+    }
+
+    @Test
+    public void resolvesCanonicalPrivateKeyEnvironmentVariableName() {
+        String key = "spring.ssl.bundle.pem.partner.keystore.private-key";
+        StandardEnvironment environment = new StandardEnvironment();
+        environment.getPropertySources().addFirst(new MapPropertySource("guard", Map.of(GUARD, "true")));
+        environment.getPropertySources().addLast(new SystemEnvironmentPropertySource(
+                "systemEnvironment",
+                Map.of("SPRING_SSL_BUNDLE_PEM_PARTNER_KEYSTORE_PRIVATEKEY", "{{test:private-key}}")));
+
+        StubPropertiesFunction function = new StubPropertiesFunction(
+                Map.of("private-key", "resolved-private-key"), Set.of());
+        new TestParser(function).onApplicationEvent(eventFor(environment));
+
+        assertEquals("resolved-private-key", environment.getProperty(key));
+        assertEquals(List.of("private-key"), function.applied);
+    }
+
+    @Test
+    public void resolvesSslBundlePropertyDefinedAsAnEnvironmentVariable() {
+        String property = "spring.ssl.bundle.jks.partner.keystore.location";
+        StandardEnvironment environment = new StandardEnvironment();
+        environment.getPropertySources().addFirst(new MapPropertySource("guard", Map.of(GUARD, "true")));
+        environment.getPropertySources().addLast(new SystemEnvironmentPropertySource(
+                "systemEnvironment", Map.of(
+                        "SPRING_SSL_BUNDLE_JKS_PARTNER_KEYSTORE_LOCATION", "base64:{{test:keystore}}")));
+
+        StubPropertiesFunction function = new StubPropertiesFunction(Map.of("keystore", "encoded-store"), Set.of());
+        new TestParser(function).onApplicationEvent(eventFor(environment));
+
+        assertEquals("base64:encoded-store", environment.getProperty(property),
+                "environment-variable SSL bundle values must pass through early Vault resolution");
+        assertEquals(List.of("keystore"), function.applied,
+                "the runtime value must be resolved exactly once by the provider function");
+    }
+
+    @Test
+    public void resolvesOrdinaryWholeValuePlaceholderWithNestedJsonRemainder() {
+        String property = "my.password";
+        String value = "{{test:db:{\"a\":1}}}";
+        RecordingEnvironment environment = environmentWith(Map.of(GUARD, "true", property, value));
+        StubPropertiesFunction function = new StubPropertiesFunction(
+                Map.of("db:{\"a\":1}", "resolved-password"), Set.of());
+
+        new TestParser(function).onApplicationEvent(eventFor(environment));
+
+        assertEquals("resolved-password", environment.getProperty(property));
+        assertEquals(List.of("db:{\"a\":1}"), function.applied,
+                "ordinary whole-value placeholders retain their original delimiter semantics");
+    }
+
+    @Test
+    public void canonicalPrivateKeyEnvironmentVariableOverridesApplicationPlaceholder() {
+        String key = "spring.ssl.bundle.pem.partner.keystore.private-key";
+        StandardEnvironment environment = new StandardEnvironment();
+        environment.getPropertySources().addFirst(new MapPropertySource("guard", Map.of(GUARD, "true")));
+        environment.getPropertySources().addLast(new MapPropertySource(
+                "application", Map.of(key, "{{test:private-key}}")));
+        environment.getPropertySources().addFirst(new SystemEnvironmentPropertySource(
+                "systemEnvironment",
+                Map.of("SPRING_SSL_BUNDLE_PEM_PARTNER_KEYSTORE_PRIVATEKEY", "environment-private-key")));
+
+        StubPropertiesFunction function = new StubPropertiesFunction(Map.of(), Set.of());
+        new TestParser(function).onApplicationEvent(eventFor(environment));
+
+        assertEquals("environment-private-key",
+                Binder.get(environment).bind(key, String.class).orElse(null));
+        assertTrue(function.applied.isEmpty(),
+                "the canonical Spring Boot environment-variable name must override the application placeholder");
     }
 
     @Test

@@ -16,6 +16,8 @@
  */
 package org.apache.camel.spring.boot;
 
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 import java.util.Map;
 import java.util.UUID;
 
@@ -24,6 +26,7 @@ import org.apache.camel.test.infra.hashicorp.vault.services.HashicorpServiceFact
 import org.apache.camel.test.infra.hashicorp.vault.services.HashicorpVaultService;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.RegisterExtension;
+import org.springframework.core.io.ClassPathResource;
 import org.springframework.vault.authentication.TokenAuthentication;
 import org.springframework.vault.client.VaultEndpoint;
 import org.springframework.vault.core.VaultKeyValueOperations;
@@ -71,9 +74,9 @@ class CamelVaultSslBundleHashicorpTest {
     }
 
     private static String readFixture(String name) {
-        try (var input = new org.springframework.core.io.ClassPathResource("camel-vault-ssl/" + name).getInputStream()) {
-            return new String(input.readAllBytes(), java.nio.charset.StandardCharsets.US_ASCII);
-        } catch (java.io.IOException e) {
+        try (var input = new ClassPathResource("camel-vault-ssl/" + name).getInputStream()) {
+            return new String(input.readAllBytes(), StandardCharsets.US_ASCII);
+        } catch (IOException e) {
             throw new IllegalStateException("Cannot read TLS test fixture " + name, e);
         }
     }

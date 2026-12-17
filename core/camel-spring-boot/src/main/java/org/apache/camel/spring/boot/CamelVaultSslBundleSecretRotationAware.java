@@ -23,16 +23,15 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
-import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 import org.apache.camel.CamelContext;
-import org.apache.camel.spi.CamelEvent;
-import org.apache.camel.spi.CamelEvent.Type;
-import org.apache.camel.spi.ManagementStrategy;
+import org.apache.camel.ExtendedStartupListener;
+import org.apache.camel.spi.PropertiesComponent;
 import org.apache.camel.spi.SecretRotationAware;
 import org.apache.camel.spi.SecretRotationException;
-import org.apache.camel.support.EventNotifierSupport;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.boot.autoconfigure.ssl.JksSslBundleProperties;
@@ -67,10 +66,18 @@ public class CamelVaultSslBundleSecretRotationAware implements SecretRotationAwa
 
     private static final String SSL_BUNDLE_PREFIX = "spring.ssl.bundle.";
     private static final String REFRESH_PROPERTY_SOURCE = "camel-vault-ssl-bundle-refresh";
-    private static final String EARLY_RESOLUTION_PROPERTY_SOURCE_PREFIX = "overridden-";
+    // These are the exact property-source names returned by the six Camel Vault parsers.
+    // Do not skip arbitrary user property sources just because their names start with "overridden-".
+    private static final Set<String> EARLY_RESOLUTION_PROPERTY_SOURCES = Set.of(
+            "overridden-camel-aws-secrets-manager-properties",
+            "overridden-camel-azure-key-vault-properties",
+            "overridden-camel-google-secret-manager-properties",
+            "overridden-camel-hashicorp-vault-properties",
+            "overridden-ibm-secrets-manager-properties",
+            "overridden-camel-cyberark-vault-properties");
 
     private static final Pattern VAULT_PLACEHOLDER = Pattern.compile(
-            "\\{\\{(?:aws|gcp|azure|hashicorp|ibm|cyberark):[^{}]+\\}\\}");
+            "\\{\\{(aws|gcp|azure|hashicorp|ibm|cyberark):[^{}]+\\}\\}");
 
     private final CamelContext camelContext;
     private final ConfigurableEnvironment environment;
@@ -78,7 +85,12 @@ public class CamelVaultSslBundleSecretRotationAware implements SecretRotationAwa
     private final SslBundleRegistry sslBundleRegistry;
     private final ResourceLoader resourceLoader;
     private final SslBundleFactory sslBundleFactory;
-    private final AtomicBoolean vaultPropertiesRegisteredAfterStart = new AtomicBoolean();
+    // Track successful registration independently. A failed lookup must not prevent
+    // other secrets from being registered, and failed properties must remain retryable.
+    private final Set<String> registeredVaultProperties = ConcurrentHashMap.newKeySet();
+    // Bundles with a successful property change and another unreadable Vault value
+    // stay pending until every Vault-backed property for that bundle can be rebound.
+    private final Set<String> pendingBundleUpdates = new LinkedHashSet<>();
 
     public CamelVaultSslBundleSecretRotationAware(
             CamelContext camelContext,
@@ -107,139 +119,167 @@ public class CamelVaultSslBundleSecretRotationAware implements SecretRotationAwa
 
 
     private void registerCamelContextStartedCallback() {
-        ManagementStrategy managementStrategy = camelContext.getManagementStrategy();
-        if (managementStrategy == null) {
-            LOG.warn("Camel ManagementStrategy is unavailable; Vault SSL secret tracking is not registered");
-            return;
-        }
-
-        managementStrategy.addEventNotifier(new EventNotifierSupport() {
-            @Override
-            public void notify(CamelEvent eventObject) {
-                afterApplicationStart(camelContext);
-            }
-
-            @Override
-            public boolean isEnabled(CamelEvent eventObject) {
-                return eventObject.getType() == Type.CamelContextStarted;
-            }
-        });
-    }
-
-    public void afterApplicationStart(CamelContext camelContext) {
-        if (!vaultPropertiesRegisteredAfterStart.compareAndSet(false, true)) {
+        if (!isVaultRefreshEnabled() || findVaultBackedBundleProperties().isEmpty()) {
             return;
         }
 
         try {
-            // Resolve SSL-only Vault values through the runtime properties functions.
-            // This seeds provider secret tracking and CyberArk fingerprints.
-            for (String value : findVaultBackedBundleProperties().values()) {
-                camelContext.resolvePropertyPlaceholders(value);
-            }
+            camelContext.addStartupListener(new ExtendedStartupListener() {
+                @Override
+                public void onCamelContextStarted(CamelContext context, boolean alreadyStarted) {
+                    // Camel calls this immediately when the listener is added after startup.
+                    if (alreadyStarted) {
+                        afterApplicationStart(context);
+                    }
+                }
+
+                @Override
+                public void onCamelContextFullyStarted(CamelContext context, boolean alreadyStarted) {
+                    // Normal startup path.
+                    afterApplicationStart(context);
+                }
+            });
         } catch (Exception e) {
-            // Allow a later start event to retry. Do not log provider exception messages:
-            // SDK errors can contain secret material.
-            vaultPropertiesRegisteredAfterStart.set(false);
-            LOG.warn(
-                    "Unable to register Vault-backed SSL bundle properties for automatic secret refresh ({})",
+            LOG.warn("Unable to register the Vault SSL bundle startup listener ({})",
                     e.getClass().getSimpleName());
         }
     }
 
+    private boolean isVaultRefreshEnabled() {
+        return isProviderRefreshEnabled("aws")
+                || isProviderRefreshEnabled("azure")
+                || isProviderRefreshEnabled("gcp")
+                || isProviderRefreshEnabled("hashicorp")
+                || isProviderRefreshEnabled("ibm")
+                || isProviderRefreshEnabled("cyberark");
+    }
+
+    private boolean isProviderRefreshEnabled(String provider) {
+        return Binder.get(environment)
+                .bind("camel.vault." + provider + ".refresh-enabled", Boolean.class)
+                .orElse(false);
+    }
+
+    private boolean hasEnabledVaultPlaceholder(String value) {
+        Matcher matcher = VAULT_PLACEHOLDER.matcher(value);
+        boolean found = false;
+
+        while (matcher.find()) {
+            found = true;
+
+            // Do not invoke a provider function when its refresh task is disabled.
+            if (!isProviderRefreshEnabled(matcher.group(1))) {
+                return false;
+            }
+        }
+
+        return found;
+    }
+
+    public synchronized void afterApplicationStart(CamelContext context) {
+        PropertiesComponent propertiesComponent = context.getPropertiesComponent();
+
+        Map<String, Object> startupChanges = new LinkedHashMap<>();
+        Set<String> failedProperties = new LinkedHashSet<>();
+
+        for (Map.Entry<String, String> entry : findVaultBackedBundleProperties().entrySet()) {
+            String propertyName = entry.getKey();
+
+            if (registeredVaultProperties.contains(propertyName)) {
+                continue;
+            }
+
+            try {
+                // Use PropertiesComponent directly to avoid the additional unmasked
+                // DEBUG logging performed by CamelContext.resolvePropertyPlaceholders().
+                String resolvedValue = propertiesComponent.parseUri(entry.getValue());
+
+                if (resolvedValue == null) {
+                    throw new IllegalStateException("The properties function returned no value");
+                }
+
+                registeredVaultProperties.add(propertyName);
+
+                // Compare raw effective values: resolving ${...} here would corrupt legitimate
+                // secret material such as generated passwords containing placeholder syntax.
+                String currentValue = getRawEffectivePropertyValue(propertyName);
+                if (!Objects.equals(currentValue, resolvedValue)) {
+                    startupChanges.put(propertyName, resolvedValue);
+                }
+            } catch (Exception e) {
+                failedProperties.add(propertyName);
+                LOG.warn(
+                        "Unable to register Vault-backed SSL property '{}' ({})",
+                        propertyName, e.getClass().getSimpleName());
+            }
+        }
+
+        if (!startupChanges.isEmpty() || !pendingBundleUpdates.isEmpty()) {
+            try {
+                applyResolvedProperties(startupChanges, failedProperties);
+            } catch (Exception e) {
+                // Permit another startup callback or subsequent provider refresh to retry.
+                registeredVaultProperties.removeAll(startupChanges.keySet());
+                LOG.warn(
+                        "Unable to apply startup-resolved Vault SSL properties ({})",
+                        e.getClass().getSimpleName());
+            }
+        }
+    }
+
     @Override
-    public void onSecretRotation(Object source) throws Exception {
+    public synchronized void onSecretRotation(Object source) throws Exception {
         if (sslBundleRegistry == null) {
-            LOG.debug("The configured SslBundles implementation does not expose SslBundleRegistry; Vault SSL bundle refresh is unavailable");
+            LOG.debug("The configured SslBundles implementation does not expose "
+                    + "SslBundleRegistry; Vault SSL bundle refresh is unavailable");
             return;
         }
 
-        MutablePropertySources propertySources = environment.getPropertySources();
-        PropertySource<?> previousRefreshSource = propertySources.get(REFRESH_PROPERTY_SOURCE);
-        boolean refreshSourceTouched = false;
+        Set<String> failedProperties = new LinkedHashSet<>();
+        Map<String, Object> refreshedProperties =
+                resolveVaultBackedBundleProperties(failedProperties);
+
+        if (refreshedProperties.isEmpty() && pendingBundleUpdates.isEmpty()) {
+            return;
+        }
 
         try {
-            Map<String, Object> refreshedProperties = resolveVaultBackedBundleProperties();
-            if (refreshedProperties.isEmpty()) {
-                return;
-            }
-
-            refreshSourceTouched = true;
-            if (previousRefreshSource != null) {
-                propertySources.remove(REFRESH_PROPERTY_SOURCE);
-            }
-            propertySources.addFirst(new MapPropertySource(REFRESH_PROPERTY_SOURCE, refreshedProperties));
-
-            SslProperties.Bundles bundles = Binder.get(environment)
-                    .bind(SSL_BUNDLE_PREFIX.substring(0, SSL_BUNDLE_PREFIX.length() - 1),
-                            Bindable.of(SslProperties.Bundles.class))
-                    .orElseGet(SslProperties.Bundles::new);
-
-            Map<String, SslBundle> updates = createBundleUpdates(bundles, refreshedProperties.keySet());
-            if (updates.isEmpty()) {
-                restorePreviousRefreshSource(propertySources, previousRefreshSource);
-                return;
-            }
-
-            // Resolve every current bundle before changing any of them. A malformed certificate or keystore must not
-            // leave the registry with a partially rotated set of bundles.
-            Map<String, SslBundle> previousBundles = new LinkedHashMap<>();
-            for (String name : updates.keySet()) {
-                previousBundles.put(name, sslBundles.getBundle(name));
-            }
-
-            List<String> updatedNames = new ArrayList<>();
-            try {
-                for (Map.Entry<String, SslBundle> entry : updates.entrySet()) {
-                    // updateBundle replaces the registry entry before notifying update handlers. Record the
-                    // attempted update first so a handler failure also rolls this bundle back.
-                    updatedNames.add(entry.getKey());
-                    sslBundleRegistry.updateBundle(entry.getKey(), entry.getValue());
-                    LOG.debug("Updated Spring SSL bundle '{}' after a Camel secret rotation", entry.getKey());
-                }
-            } catch (Exception e) {
-                // Best-effort rollback in reverse order, including the bundle whose update handler failed.
-                for (int i = updatedNames.size() - 1; i >= 0; i--) {
-                    String name = updatedNames.get(i);
-                    try {
-                        sslBundleRegistry.updateBundle(name, previousBundles.get(name));
-                    } catch (Exception rollbackFailure) {
-                        e.addSuppressed(rollbackFailure);
-                    }
-                }
-                throw e;
-            }
+            applyResolvedProperties(refreshedProperties, failedProperties);
         } catch (Exception e) {
-            if (refreshSourceTouched) {
-                restorePreviousRefreshSource(propertySources, previousRefreshSource);
-            }
-            // Do not attach the provider/parser exception: some SDK exceptions include the secret value in their
-            // message. The marker makes the context reload fail so the provider task can retry safely.
+            // Do not expose provider exception messages, which can contain secret material.
             throw new SecretRotationException(
                     "Cannot refresh Vault-backed Spring SSL bundles after a secret rotation");
         }
     }
 
-    private Map<String, Object> resolveVaultBackedBundleProperties() throws Exception {
+    private Map<String, Object> resolveVaultBackedBundleProperties(Set<String> failedProperties) {
         Map<String, Object> resolved = new LinkedHashMap<>();
+        PropertiesComponent propertiesComponent = camelContext.getPropertiesComponent();
 
         for (Map.Entry<String, String> entry : findVaultBackedBundleProperties().entrySet()) {
+            String propertyName = entry.getKey();
+
             try {
-                String newValue = camelContext.resolvePropertyPlaceholders(entry.getValue());
+                String newValue = propertiesComponent.parseUri(entry.getValue());
+
                 if (newValue == null) {
                     throw new IllegalStateException("The properties function returned no value");
                 }
 
-                // SecretRotationAware is notified for context reloads that may not change SSL material.
-                // Only replace a bundle property when its effective value has actually changed.
-                String currentValue = environment.getProperty(entry.getKey());
+                registeredVaultProperties.add(propertyName);
+
+                String currentValue = getRawEffectivePropertyValue(propertyName);
                 if (!Objects.equals(currentValue, newValue)) {
-                    resolved.put(entry.getKey(), newValue);
+                    resolved.put(propertyName, newValue);
                 }
             } catch (Exception e) {
-                // Never include the raw value: it can contain a private key or another secret.
-                throw new IllegalStateException(
-                        "Cannot refresh Vault-backed SSL bundle property " + entry.getKey(), e);
+                // A failed secret must not fail unrelated bundle refreshes.
+                // The provider function records the secret name before retrieving its value,
+                // allowing subsequent provider refreshes to retry the lookup.
+                failedProperties.add(propertyName);
+                LOG.warn(
+                        "Unable to resolve Vault-backed SSL property '{}' ({})",
+                        propertyName, e.getClass().getSimpleName());
             }
         }
 
@@ -252,17 +292,18 @@ public class CamelVaultSslBundleSecretRotationAware implements SecretRotationAwa
         MutablePropertySources propertySources = environment.getPropertySources();
 
         for (PropertySource<?> propertySource : propertySources) {
-            String sourceName = propertySource.getName();
-            if (isResolvedPropertySource(sourceName)
-                    || "configurationProperties".equals(sourceName)) {
+            String propertySourceName = propertySource.getName();
+            if (isResolvedPropertySource(propertySourceName)
+                    || "configurationProperties".equals(propertySourceName)) {
                 continue;
             }
             if (!(propertySource instanceof EnumerablePropertySource<?> enumerable)) {
                 continue;
             }
 
-            for (String name : enumerable.getPropertyNames()) {
-                if (!name.startsWith(SSL_BUNDLE_PREFIX) || !seen.add(name)) {
+            for (String sourceName : enumerable.getPropertyNames()) {
+                String name = EarlyResolutionPropertySources.canonicalSslBundlePropertyName(sourceName);
+                if (name == null || !name.startsWith(SSL_BUNDLE_PREFIX) || !seen.add(name)) {
                     continue;
                 }
 
@@ -271,7 +312,7 @@ public class CamelVaultSslBundleSecretRotationAware implements SecretRotationAwa
                     continue;
                 }
 
-                String rawValue = EarlyResolutionPropertySources.asString(propertySource.getProperty(name));
+                String rawValue = EarlyResolutionPropertySources.asString(propertySource.getProperty(sourceName));
                 if (rawValue == null) {
                     continue;
                 }
@@ -280,7 +321,7 @@ public class CamelVaultSslBundleSecretRotationAware implements SecretRotationAwa
                 // for values such as ${DB_PASSWORD:{{aws:db-pass}}}: an explicitly configured DB_PASSWORD
                 // must take precedence over the Vault fallback.
                 String value = AbstractEarlyResolutionPropertiesParser.resolveSpringVaultFallbacks(rawValue, environment);
-                if (VAULT_PLACEHOLDER.matcher(value).find()) {
+                if (hasEnabledVaultPlaceholder(value)) {
                     properties.put(name, value);
                 }
             }
@@ -290,7 +331,7 @@ public class CamelVaultSslBundleSecretRotationAware implements SecretRotationAwa
     }
 
     private static boolean isResolvedPropertySource(String sourceName) {
-        return sourceName.startsWith(EARLY_RESOLUTION_PROPERTY_SOURCE_PREFIX)
+        return EARLY_RESOLUTION_PROPERTY_SOURCES.contains(sourceName)
                 || REFRESH_PROPERTY_SOURCE.equals(sourceName);
     }
 
@@ -306,9 +347,9 @@ public class CamelVaultSslBundleSecretRotationAware implements SecretRotationAwa
                 continue;
             }
 
-            // Use getProperty rather than containsProperty: SystemEnvironmentPropertySource performs relaxed
-            // lookup for names such as SPRING_SSL_BUNDLE_PEM_PARTNER_KEYSTORE_PRIVATE_KEY.
-            if (propertySource.getProperty(propertyName) != null) {
+            // SystemEnvironmentPropertySource already handles standard relaxed aliases. The helper also
+            // recognises Spring Boot's additional PRIVATEKEY spelling for SSL bundle properties.
+            if (EarlyResolutionPropertySources.containsCanonicalProperty(propertySource, propertyName)) {
                 return true;
             }
         }
@@ -316,45 +357,211 @@ public class CamelVaultSslBundleSecretRotationAware implements SecretRotationAwa
         return false;
     }
 
+    /**
+     * Returns the unexpanded value from the highest-precedence real property source.
+     * Spring's Environment.getProperty resolves ${...}; that is not equivalent to the value
+     * returned by Camel's PropertiesComponent and can throw for secret values containing
+     * literal placeholder syntax. The synthetic configurationProperties source is skipped
+     * because it aggregates the underlying sources and performs binding-time resolution.
+     */
+    private String getRawEffectivePropertyValue(String propertyName) {
+        for (PropertySource<?> propertySource : environment.getPropertySources()) {
+            if ("configurationProperties".equals(propertySource.getName())) {
+                continue;
+            }
+
+            if (propertySource instanceof EnumerablePropertySource<?> enumerable) {
+                for (String sourceKey : enumerable.getPropertyNames()) {
+                    String canonicalName = EarlyResolutionPropertySources.canonicalSslBundlePropertyName(sourceKey);
+                    if (propertyName.equals(canonicalName)) {
+                        String value = EarlyResolutionPropertySources.asString(propertySource.getProperty(sourceKey));
+                        if (value != null) {
+                            return value;
+                        }
+                    }
+                }
+            }
+
+            String value = EarlyResolutionPropertySources.asString(propertySource.getProperty(propertyName));
+            if (value != null) {
+                return value;
+            }
+        }
+        return null;
+    }
+
+    private void applyResolvedProperties(
+            Map<String, Object> refreshedProperties, Set<String> failedProperties) throws Exception {
+        if ((refreshedProperties.isEmpty() && pendingBundleUpdates.isEmpty()) || sslBundleRegistry == null) {
+            return;
+        }
+
+        MutablePropertySources propertySources = environment.getPropertySources();
+        PropertySource<?> previousRefreshSource = propertySources.get(REFRESH_PROPERTY_SOURCE);
+        boolean refreshSourceTouched = false;
+
+        try {
+            // Preserve all successful earlier rotations, but use this invocation's
+            // changed-property set to determine which bundles require rebuilding.
+            Map<String, Object> effectiveRefreshProperties = new LinkedHashMap<>();
+
+            if (previousRefreshSource instanceof MapPropertySource previousMapSource) {
+                effectiveRefreshProperties.putAll(previousMapSource.getSource());
+            }
+
+            effectiveRefreshProperties.putAll(refreshedProperties);
+
+            MapPropertySource nextRefreshSource = new MapPropertySource(
+                    REFRESH_PROPERTY_SOURCE, effectiveRefreshProperties);
+
+            if (previousRefreshSource != null) {
+                propertySources.replace(REFRESH_PROPERTY_SOURCE, nextRefreshSource);
+            } else {
+                propertySources.addFirst(nextRefreshSource);
+            }
+
+            refreshSourceTouched = true;
+
+            SslProperties.Bundles bundles = Binder.get(environment)
+                    .bind(SSL_BUNDLE_PREFIX.substring(0, SSL_BUNDLE_PREFIX.length() - 1),
+                            Bindable.of(SslProperties.Bundles.class))
+                    .orElseGet(SslProperties.Bundles::new);
+
+            Set<String> changedBundleNames = findAffectedBundleNames(bundles, refreshedProperties.keySet());
+            Set<String> failedBundleNames = findAffectedBundleNames(bundles, failedProperties);
+
+            // If one property changed while another property in the same bundle was unreadable,
+            // remember the bundle. The changed value is committed to the refresh source above;
+            // on a later poll the unreadable value may return to its startup value and therefore
+            // produce no property-level delta. The pending bundle marker must still cause a rebuild.
+            Set<String> nextPendingBundleUpdates = new LinkedHashSet<>(pendingBundleUpdates);
+            for (String bundleName : changedBundleNames) {
+                if (failedBundleNames.contains(bundleName)) {
+                    nextPendingBundleUpdates.add(bundleName);
+                }
+            }
+
+            Set<String> bundlesToUpdate = new LinkedHashSet<>(changedBundleNames);
+            bundlesToUpdate.addAll(pendingBundleUpdates);
+            bundlesToUpdate.removeAll(failedBundleNames);
+
+            Map<String, SslBundle> updates = createBundleUpdates(bundles, bundlesToUpdate);
+
+            // Preserve deferred work even when every changed bundle is temporarily blocked.
+            if (updates.isEmpty()) {
+                pendingBundleUpdates.clear();
+                pendingBundleUpdates.addAll(nextPendingBundleUpdates);
+                return;
+            }
+
+            Map<String, SslBundle> previousBundles = new LinkedHashMap<>();
+            for (String name : updates.keySet()) {
+                previousBundles.put(name, sslBundles.getBundle(name));
+            }
+
+            List<String> updatedNames = new ArrayList<>();
+
+            try {
+                for (Map.Entry<String, SslBundle> entry : updates.entrySet()) {
+                    updatedNames.add(entry.getKey());
+                    sslBundleRegistry.updateBundle(entry.getKey(), entry.getValue());
+                    LOG.debug(
+                            "Updated Spring SSL bundle '{}' after a Camel secret rotation",
+                            entry.getKey());
+                }
+            } catch (Exception e) {
+                for (int i = updatedNames.size() - 1; i >= 0; i--) {
+                    String name = updatedNames.get(i);
+
+                    try {
+                        sslBundleRegistry.updateBundle(name, previousBundles.get(name));
+                    } catch (Exception rollbackFailure) {
+                        e.addSuppressed(rollbackFailure);
+                    }
+                }
+
+                throw e;
+            }
+
+            // Commit the pending-state transition only after every registry update has succeeded.
+            // If bundle creation or an update handler fails, the outer catch restores the refresh
+            // source and leaves the old pending set intact for the provider's next retry.
+            nextPendingBundleUpdates.removeAll(updates.keySet());
+            pendingBundleUpdates.clear();
+            pendingBundleUpdates.addAll(nextPendingBundleUpdates);
+        } catch (Exception e) {
+            if (refreshSourceTouched) {
+                restorePreviousRefreshSource(propertySources, previousRefreshSource);
+            }
+            throw e;
+        }
+    }
+
+    private static Set<String> findAffectedBundleNames(
+            SslProperties.Bundles bundles, Set<String> propertyNames) {
+        Set<String> affected = new LinkedHashSet<>();
+
+        for (String name : bundles.getJks().keySet()) {
+            if (hasRefreshedProperty(propertyNames, "jks", name)) {
+                affected.add(name);
+            }
+        }
+
+        for (String name : bundles.getPem().keySet()) {
+            if (hasRefreshedProperty(propertyNames, "pem", name)) {
+                affected.add(name);
+            }
+        }
+
+        return affected;
+    }
+
     private Map<String, SslBundle> createBundleUpdates(
-            SslProperties.Bundles bundles, Set<String> refreshedPropertyNames) {
+            SslProperties.Bundles bundles, Set<String> bundleNamesToUpdate) {
+
         Map<String, SslBundle> updates = new LinkedHashMap<>();
 
         for (Map.Entry<String, JksSslBundleProperties> entry : bundles.getJks().entrySet()) {
-            String prefix = SSL_BUNDLE_PREFIX + "jks." + entry.getKey() + ".";
-            if (hasRefreshedProperty(refreshedPropertyNames, prefix)) {
+            String name = entry.getKey();
+
+            if (bundleNamesToUpdate.contains(name)) {
                 SslBundle bundle = sslBundleFactory.create(entry.getValue(), resourceLoader);
-                // Force keystore and key/trust manager initialization before changing the active registry.
                 bundle.createSslContext();
-                updates.put(entry.getKey(), bundle);
+                updates.put(name, bundle);
             }
         }
 
         for (Map.Entry<String, PemSslBundleProperties> entry : bundles.getPem().entrySet()) {
-            String prefix = SSL_BUNDLE_PREFIX + "pem." + entry.getKey() + ".";
-            if (hasRefreshedProperty(refreshedPropertyNames, prefix)) {
-                // A certificate and private key can be rotated independently by a provider. Always verify that
-                // the new PEM key pair matches before publishing it to the active registry.
+            String name = entry.getKey();
+
+            if (bundleNamesToUpdate.contains(name)) {
                 String certificate = entry.getValue().getKeystore().getCertificate();
                 String privateKey = entry.getValue().getKeystore().getPrivateKey();
-                if (certificate != null && !certificate.isBlank() && privateKey != null && !privateKey.isBlank()) {
+
+                if (certificate != null && !certificate.isBlank()
+                        && privateKey != null && !privateKey.isBlank()) {
                     entry.getValue().getKeystore().setVerifyKeys(true);
                 }
+
                 SslBundle bundle = sslBundleFactory.create(entry.getValue(), resourceLoader);
-                // Force PEM parsing and key/trust manager initialization before changing the active registry.
                 bundle.createSslContext();
-                updates.put(entry.getKey(), bundle);
+                updates.put(name, bundle);
             }
         }
+
         return updates;
     }
 
-    private static boolean hasRefreshedProperty(Set<String> names, String prefix) {
+    private static boolean hasRefreshedProperty(Set<String> names, String type, String bundleName) {
+        String regularPrefix = SSL_BUNDLE_PREFIX + type + "." + bundleName + ".";
+        String bracketedPrefix = SSL_BUNDLE_PREFIX + type + ".[" + bundleName + "].";
+
         for (String name : names) {
-            if (name.startsWith(prefix)) {
+            if (name.startsWith(regularPrefix) || name.startsWith(bracketedPrefix)) {
                 return true;
             }
         }
+
         return false;
     }
 

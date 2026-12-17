@@ -16,10 +16,12 @@
  */
 package org.apache.camel.spring.boot;
 
+import java.util.Locale;
 import java.util.Properties;
 
 import org.slf4j.Logger;
 import org.springframework.boot.origin.OriginTrackedValue;
+import org.springframework.core.env.EnumerablePropertySource;
 import org.springframework.core.env.PropertySource;
 
 /**
@@ -58,11 +60,43 @@ public final class EarlyResolutionPropertySources {
     }
 
     /**
+     * Converts an enumerable Spring SSL bundle environment-variable name to the canonical
+     * property name used by Spring Boot's SSL bundle binder.
+     */
+    public static String canonicalSslBundlePropertyName(String name) {
+        if (name == null || !name.regionMatches(
+                true, 0, "SPRING_SSL_BUNDLE_", 0, "SPRING_SSL_BUNDLE_".length())) {
+            return name;
+        }
+
+        String canonical = name.toLowerCase(Locale.ROOT).replace('_', '.');
+        // Spring Boot also accepts PRIVATEKEY, without the separator, for private-key.
+        canonical = canonical.replace(".keystore.privatekey", ".keystore.private-key");
+        canonical = canonical.replace(".keystore.private.key", ".keystore.private-key");
+        return canonical;
+    }
+
+    /**
+     * Checks a property source using Spring Boot's canonical SSL bundle property names.
+     */
+    public static boolean containsCanonicalProperty(PropertySource<?> propertySource, String propertyName) {
+        if (propertySource instanceof EnumerablePropertySource<?> enumerable) {
+            for (String candidate : enumerable.getPropertyNames()) {
+                if (propertyName.equals(canonicalSslBundlePropertyName(candidate))) {
+                    return true;
+                }
+            }
+        }
+        return propertySource.getProperty(propertyName) != null;
+    }
+
+    /**
      * Returns whether a property source with higher precedence defines the same key.
      * <p/>
-     * The property's own lookup implementation is used so relaxed aliases exposed by
-     * {@code SystemEnvironmentPropertySource} are detected. The synthetic {@code configurationProperties}
-     * source is skipped because it aggregates the underlying sources.
+     * Enumerable sources are also checked for Spring Boot's canonical environment-variable aliases,
+     * including {@code PRIVATEKEY}, which is not one of the standard Spring Framework underscore aliases.
+     * The synthetic {@code configurationProperties} source is skipped because it aggregates the underlying
+     * sources.
      */
     public static boolean hasHigherPrecedenceProperty(
             Iterable<PropertySource<?>> propertySources, PropertySource<?> currentPropertySource, Object key) {
@@ -71,7 +105,7 @@ public final class EarlyResolutionPropertySources {
                 return false;
             }
             if (!"configurationProperties".equals(propertySource.getName())
-                    && propertySource.getProperty(key.toString()) != null) {
+                    && containsCanonicalProperty(propertySource, key.toString())) {
                 return true;
             }
         }

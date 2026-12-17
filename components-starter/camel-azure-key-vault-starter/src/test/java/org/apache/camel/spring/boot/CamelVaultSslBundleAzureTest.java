@@ -16,6 +16,8 @@
  */
 package org.apache.camel.spring.boot;
 
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 import java.util.UUID;
 
 import com.azure.security.keyvault.secrets.SecretClient;
@@ -26,6 +28,7 @@ import org.apache.camel.test.infra.azure.key.vault.services.AzureKeyVaultService
 import org.apache.camel.test.infra.azure.key.vault.services.AzureKeyVaultServiceFactory;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.RegisterExtension;
+import org.springframework.core.io.ClassPathResource;
 
 class CamelVaultSslBundleAzureTest {
 
@@ -54,9 +57,9 @@ class CamelVaultSslBundleAzureTest {
     }
 
     private static String readFixture(String name) {
-        try (var input = new org.springframework.core.io.ClassPathResource("camel-vault-ssl/" + name).getInputStream()) {
-            return new String(input.readAllBytes(), java.nio.charset.StandardCharsets.US_ASCII);
-        } catch (java.io.IOException e) {
+        try (var input = new ClassPathResource("camel-vault-ssl/" + name).getInputStream()) {
+            return new String(input.readAllBytes(), StandardCharsets.US_ASCII);
+        } catch (IOException e) {
             throw new IllegalStateException("Cannot read TLS test fixture " + name, e);
         }
     }

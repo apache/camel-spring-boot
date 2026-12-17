@@ -16,6 +16,8 @@
  */
 package org.apache.camel.spring.boot;
 
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
@@ -36,6 +38,7 @@ import org.apache.camel.test.infra.google.secret.manager.services.GoogleSecretMa
 import org.apache.camel.test.infra.google.secret.manager.services.GoogleSecretManagerServiceFactory;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.RegisterExtension;
+import org.springframework.core.io.ClassPathResource;
 
 class CamelVaultSslBundleGoogleTest {
 
@@ -95,9 +98,9 @@ class CamelVaultSslBundleGoogleTest {
     }
 
     private static String readFixture(String name) {
-        try (var input = new org.springframework.core.io.ClassPathResource("camel-vault-ssl/" + name).getInputStream()) {
-            return new String(input.readAllBytes(), java.nio.charset.StandardCharsets.US_ASCII);
-        } catch (java.io.IOException e) {
+        try (var input = new ClassPathResource("camel-vault-ssl/" + name).getInputStream()) {
+            return new String(input.readAllBytes(), StandardCharsets.US_ASCII);
+        } catch (IOException e) {
             throw new IllegalStateException("Cannot read TLS test fixture " + name, e);
         }
     }

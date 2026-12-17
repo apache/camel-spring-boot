@@ -16,7 +16,9 @@
  */
 package org.apache.camel.spring.boot;
 
+import java.io.IOException;
 import java.net.URI;
+import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.ArrayList;
@@ -31,7 +33,10 @@ import org.apache.camel.component.aws.secretsmanager.SecretsManagerPropertiesFun
 import org.apache.camel.spi.ContextReloadStrategy;
 import org.apache.camel.support.DefaultContextReloadStrategy;
 import org.apache.camel.test.infra.aws.common.services.AWSService;
+import org.apache.camel.test.infra.aws2.services.AWSLocalContainerInfraService;
 import org.apache.camel.test.infra.aws2.services.AWSServiceFactory;
+import org.apache.camel.test.infra.aws2.services.AWSTestServices;
+import org.apache.camel.test.infra.aws2.services.Service;
 import org.awaitility.Awaitility;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.RegisterExtension;
@@ -42,6 +47,7 @@ import org.springframework.boot.builder.SpringApplicationBuilder;
 import org.springframework.boot.ssl.SslBundle;
 import org.springframework.boot.ssl.SslBundles;
 import org.springframework.context.ConfigurableApplicationContext;
+import org.springframework.core.io.ClassPathResource;
 
 import software.amazon.awssdk.auth.credentials.AwsBasicCredentials;
 import software.amazon.awssdk.auth.credentials.StaticCredentialsProvider;
@@ -65,8 +71,20 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class CamelVaultSslBundleAwsTest {
 
+    /** LocalStack exposes both APIs through one endpoint; TestService enables dynamic host-port allocation. */
+    private static final class SecretsManagerAndSqsTestService
+            extends AWSLocalContainerInfraService implements AWSService {
+        SecretsManagerAndSqsTestService() {
+            super(Service.SECRETS_MANAGER, Service.SQS);
+        }
+    }
+
     @RegisterExtension
-    static AWSService service = AWSServiceFactory.createSecretsManagerService();
+    static AWSService service = AWSServiceFactory.<AWSService>builder()
+            .addRemoteMapping(AWSTestServices.AWSRemoteTestService::new)
+            .addLocalMapping(SecretsManagerAndSqsTestService::new)
+            .withPropertyNameFormat("%s-service.instance.type")
+            .build();
 
     @Test
     void rotatesRealPemMaterialAndUsesTheNewCertificateOnTlsHandshake() throws Exception {
@@ -195,6 +213,11 @@ class CamelVaultSslBundleAwsTest {
 
                     CamelContext camelContext = applicationContext.getBean(CamelContext.class);
                     SslBundles sslBundles = applicationContext.getBean(SslBundles.class);
+                    SecretsManagerPropertiesFunction runtimeFunction
+                            = (SecretsManagerPropertiesFunction) camelContext.getPropertiesComponent()
+                                    .getPropertiesFunction("aws");
+                    assertTrue(runtimeFunction.getSecrets().containsAll(List.of(certificateSecret, privateKeySecret)),
+                            "the startup listener must register SSL-only secret names with the runtime AWS function");
                     SslBundle initialBundle = sslBundles.getBundle("partner");
 
                     DefaultContextReloadStrategy reloadStrategy = (DefaultContextReloadStrategy) camelContext
@@ -258,9 +281,9 @@ class CamelVaultSslBundleAwsTest {
     }
 
     private static String readFixture(String name) {
-        try (var input = new org.springframework.core.io.ClassPathResource("camel-vault-ssl/" + name).getInputStream()) {
-            return new String(input.readAllBytes(), java.nio.charset.StandardCharsets.US_ASCII);
-        } catch (java.io.IOException e) {
+        try (var input = new ClassPathResource("camel-vault-ssl/" + name).getInputStream()) {
+            return new String(input.readAllBytes(), StandardCharsets.US_ASCII);
+        } catch (IOException e) {
             throw new IllegalStateException("Cannot read TLS test fixture " + name, e);
         }
     }

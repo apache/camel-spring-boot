@@ -29,7 +29,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.boot.context.event.ApplicationEnvironmentPreparedEvent;
 import org.springframework.context.ApplicationListener;
 import org.springframework.core.env.ConfigurableEnvironment;
-import org.springframework.core.env.MapPropertySource;
+import org.springframework.core.env.EnumerablePropertySource;
 import org.springframework.core.env.PropertiesPropertySource;
 import org.springframework.core.env.PropertySource;
 
@@ -58,7 +58,7 @@ public abstract class AbstractEarlyResolutionPropertiesParser
 
     private static final String SUFFIX = "}}";
     private static final Pattern SPRING_VAULT_FALLBACK = Pattern.compile(
-            "\\$\\{([^}:]+):(\\{\\{[^{}]+\\}\\})\\}");
+            "\\$\\{([^}:]+):((?:[^{}]|\\{(?!\\{))*)(\\{\\{[^{}]+\\}\\})\\}");
 
     private static final Logger LOG = LoggerFactory.getLogger(AbstractEarlyResolutionPropertiesParser.class);
 
@@ -131,7 +131,8 @@ public abstract class AbstractEarlyResolutionPropertiesParser
         StringBuffer resolved = new StringBuffer();
         while (matcher.find()) {
             String configuredValue = environment.getProperty(matcher.group(1));
-            String replacement = configuredValue != null ? configuredValue : matcher.group(2);
+            String vaultFallback = matcher.group(2) + matcher.group(3);
+            String replacement = configuredValue != null ? configuredValue : vaultFallback;
             matcher.appendReplacement(resolved, Matcher.quoteReplacement(replacement));
         }
         matcher.appendTail(resolved);
@@ -151,14 +152,20 @@ public abstract class AbstractEarlyResolutionPropertiesParser
         final Map<String, RuntimeCamelException> failures = new LinkedHashMap<>();
 
         for (PropertySource<?> propertySource : environment.getPropertySources()) {
-            if (propertySource instanceof MapPropertySource mapPropertySource) {
-                mapPropertySource.getSource().forEach((key, value) -> {
-                    String stringValue = EarlyResolutionPropertySources.asString(value);
+            // This synthetic source aggregates the concrete sources below and must not be
+            // resolved independently (doing so can bypass source precedence).
+            if ("configurationProperties".equals(propertySource.getName())) {
+                continue;
+            }
+            if (propertySource instanceof EnumerablePropertySource<?> enumerable) {
+                for (String sourceKey : enumerable.getPropertyNames()) {
+                    String key = EarlyResolutionPropertySources.canonicalSslBundlePropertyName(sourceKey);
+                    String stringValue = EarlyResolutionPropertySources.asString(propertySource.getProperty(sourceKey));
                     if (stringValue == null) {
-                        return;
+                        continue;
                     }
 
-                    boolean sslBundleProperty = key.toString().startsWith("spring.ssl.bundle.");
+                    boolean sslBundleProperty = key.startsWith("spring.ssl.bundle.");
                     String candidateValue = sslBundleProperty
                             ? resolveSpringVaultFallbacks(stringValue, environment) : stringValue;
 
@@ -169,46 +176,54 @@ public abstract class AbstractEarlyResolutionPropertiesParser
                     int secondPlaceholderStart = firstPlaceholderStart < 0
                             ? -1 : candidateValue.indexOf("{{", firstPlaceholderStart + 2);
 
-                    boolean isWholeValuePlaceholder = placeholderStart == 0
-                            && placeholderEnd == candidateValue.length() - SUFFIX.length();
+                    // Ordinary properties retain the original startsWith/endsWith contract:
+                    // every character between the outer delimiters belongs to the function remainder.
+                    // SSL bundle properties instead resolve the first Vault expression so literal
+                    // prefixes/suffixes (including JSON braces) remain outside the lookup.
+                    boolean ordinaryWholeValue = !sslBundleProperty
+                            && candidateValue.startsWith(prefix)
+                            && candidateValue.endsWith(SUFFIX);
 
-                    // Preserve the historical whole-value behaviour for ordinary properties. Embedded
-                    // placeholders are resolved early only for Spring SSL bundle properties.
                     if (placeholderStart >= 0 && placeholderStart == firstPlaceholderStart
                             && secondPlaceholderStart < 0
                             && placeholderEnd > placeholderStart + prefix.length()
-                            && (sslBundleProperty || isWholeValuePlaceholder)) {
+                            && (sslBundleProperty || ordinaryWholeValue)) {
                         if (EarlyResolutionPropertySources.shouldSkipBecauseHigherPrecedenceDefines(
                                 environment.getPropertySources(), propertySource, key, LOG)) {
-                            return;
+                            continue;
                         }
+
+                        int remainderEnd = sslBundleProperty
+                                ? placeholderEnd : candidateValue.length() - SUFFIX.length();
                         String remainder = candidateValue.substring(
-                                placeholderStart + prefix.length(), placeholderEnd);
+                                placeholderStart + prefix.length(), remainderEnd);
                         LOG.debug("Resolving and overriding property {}", key);
                         try {
                             String resolved = propertiesFunction.apply(remainder);
                             if (resolved == null) {
                                 throw new RuntimeCamelException(
                                         "The " + propertiesFunction.getName()
-                                                + " properties function returned no value for " + remainder);
+                                                + " properties function returned no value for the configured property");
                             }
-                            String resolvedValue = candidateValue.substring(0, placeholderStart) + resolved
-                                    + candidateValue.substring(placeholderEnd + SUFFIX.length());
+                            String resolvedValue = sslBundleProperty
+                                    ? candidateValue.substring(0, placeholderStart) + resolved
+                                            + candidateValue.substring(placeholderEnd + SUFFIX.length())
+                                    : resolved;
                             EarlyResolutionPropertySources.putIfAbsent(props, key, resolvedValue);
                         } catch (Exception e) {
                             if (ignoreResolutionFailures) {
                                 LOG.warn("Failed to resolve property {} from {}; the placeholder is left "
                                          + "unresolved because {} is enabled",
-                                        key, getSourceDescription(), IGNORE_RESOLUTION_FAILURES, e);
+                                        key, getSourceDescription(), IGNORE_RESOLUTION_FAILURES,
+                                        e.getClass().getSimpleName());
                             } else {
                                 failures.put(key, new RuntimeCamelException(
                                         "Failed to resolve property " + key + " from " + getSourceDescription()
-                                                + ".",
-                                        e));
+                                                + " (" + e.getClass().getSimpleName() + ")."));
                             }
                         }
                     }
-                });
+                }
             }
         }
 
