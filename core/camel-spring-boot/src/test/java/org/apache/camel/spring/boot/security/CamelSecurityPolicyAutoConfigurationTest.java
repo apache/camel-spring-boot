@@ -18,6 +18,7 @@ package org.apache.camel.spring.boot.security;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import org.apache.camel.CamelContext;
 import org.apache.camel.RuntimeCamelException;
 import org.apache.camel.main.SecurityPolicyResult;
 import org.apache.camel.spring.boot.CamelAutoConfiguration;
@@ -59,6 +60,9 @@ public class CamelSecurityPolicyAutoConfigurationTest {
                 .run(context -> {
                     assertThat(context).hasNotFailed();
                     SecurityPolicyResult result = context.getBean(SecurityPolicyResult.class);
+                    CamelContext camelContext = context.getBean(CamelContext.class);
+                    assertThat(camelContext.getCamelContextExtension().getContextPlugin(SecurityPolicyResult.class))
+                            .isSameAs(result);
                     assertThat(result.hasViolations()).isTrue();
                     assertThat(result.getViolations()).anyMatch(
                             v -> v.propertyKey().contains("trustAllCertificates") && "warn".equals(v.policy()));
@@ -66,12 +70,19 @@ public class CamelSecurityPolicyAutoConfigurationTest {
     }
 
     @Test
-    public void policyFailShouldPreventStartup() {
-        runner.withPropertyValues("camel.security.policy=fail", "camel.component.aws2-s3.trustAllCertificates=true")
+    public void startupFailureShouldGroupOnlyFailingPropertiesWithoutTheirValues() {
+        runner.withPropertyValues("camel.security.policy=fail", "camel.security.insecure-serialization-policy=warn",
+                "camel.component.aws2-s3.trustAllCertificates=true", "camel.component.aws2-s3.secretKey=test-secret-value",
+                "camel.component.netty.transferExchange=true")
                 .run(context -> {
                     assertThat(context).hasFailed();
                     assertThat(context.getStartupFailure()).rootCause().isInstanceOf(RuntimeCamelException.class)
-                            .hasMessageContaining("Security policy violations detected");
+                            .hasMessageContaining("Security policy violations detected")
+                            .hasMessageContaining("camel.component.aws2-s3.trustAllCertificates")
+                            .hasMessageContaining("camel.component.aws2-s3.secretKey")
+                            .hasMessageContaining("camel.security.allowed-properties")
+                            .hasMessageNotContaining("camel.component.netty.transferExchange")
+                            .hasMessageNotContaining("test-secret-value");
                 });
     }
 

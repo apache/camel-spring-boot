@@ -16,14 +16,12 @@
  */
 package org.apache.camel.spring.boot.security;
 
-import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
 import org.apache.camel.CamelContext;
-import org.apache.camel.RuntimeCamelException;
 import org.apache.camel.main.SecurityConfigurationProperties;
+import org.apache.camel.main.SecurityPolicyEnforcer;
 import org.apache.camel.main.SecurityPolicyResult;
 import org.apache.camel.spring.boot.CamelAutoConfiguration;
 import org.apache.camel.support.CamelContextHelper;
@@ -46,6 +44,8 @@ import org.springframework.core.env.Environment;
 public class CamelSecurityPolicyAutoConfiguration {
 
     private static final Logger LOG = LoggerFactory.getLogger(CamelSecurityPolicyAutoConfiguration.class);
+    private static final SecurityPolicyEnforcer SECURITY_POLICY_ENFORCER =
+            new SecurityPolicyEnforcer(LOG, "camel.security.allowed-properties");
     private static final String CAMEL_PREFIX = "camel.";
 
     @Bean
@@ -71,12 +71,7 @@ public class CamelSecurityPolicyAutoConfiguration {
                 (k, v) -> containsSensitive(camelContext, k, v), securityConfig::resolvePolicy,
                 securityConfig.getAllowedPropertySet());
 
-        SecurityPolicyResult result = new SecurityPolicyResult(violations);
-        camelContext.getCamelContextExtension().addContextPlugin(SecurityPolicyResult.class, result);
-
-        enforceViolations(violations);
-
-        return result;
+        return SECURITY_POLICY_ENFORCER.enforce(camelContext, violations);
     }
 
     private SecurityConfigurationProperties applySecurityProperties(CamelSecurityPolicyConfigurationProperties config,
@@ -157,24 +152,6 @@ public class CamelSecurityPolicyAutoConfiguration {
             answer = v.startsWith("RAW(");
         }
         return answer;
-    }
-
-    private static void enforceViolations(List<SecurityViolation> violations) {
-        List<String> failures = new ArrayList<>();
-        for (SecurityViolation v : violations) {
-            if ("fail".equals(v.policy())) {
-                failures.add(v.toString());
-            } else {
-                LOG.warn("SECURITY WARNING: {}", v);
-            }
-        }
-
-        if (!failures.isEmpty()) {
-            throw new RuntimeCamelException(
-                    "Security policy violations detected (policy=fail):\n - " + String.join("\n - ", failures)
-                            + "\nTo allow specific properties, add them to camel.security.allowed-properties"
-                            + " or change the policy to 'warn' or 'allow'.");
-        }
     }
 
 }
