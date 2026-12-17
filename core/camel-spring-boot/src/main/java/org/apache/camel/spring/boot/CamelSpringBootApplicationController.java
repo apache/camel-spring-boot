@@ -37,7 +37,7 @@ public class CamelSpringBootApplicationController implements CamelContextAware {
     private CamelContext camelContext;
 
     public CamelSpringBootApplicationController(final ApplicationContext applicationContext) {
-        this(applicationContext, true);
+        this(applicationContext, true, true);
     }
 
     /**
@@ -46,9 +46,14 @@ public class CamelSpringBootApplicationController implements CamelContextAware {
      *                              register them, as the listeners are already notified via the controller created by
      *                              {@link CamelAutoConfiguration}, and registering them on both would notify each
      *                              listener twice.
+     * @param stopCamelContext      whether the internal {@link Main} stops the CamelContext when it completes. The
+     *                              controller used by the main run controller must not: it completes when the
+     *                              CamelContext is stopped, by whoever stopped it, and stopping it a second time would
+     *                              call the lifecycle strategies again, or stop a CamelContext that was started again.
      */
-    CamelSpringBootApplicationController(final ApplicationContext applicationContext, boolean registerMainListeners) {
-        this.main = new CamelSpringMain(applicationContext, this);
+    CamelSpringBootApplicationController(final ApplicationContext applicationContext, boolean registerMainListeners,
+                                         boolean stopCamelContext) {
+        this.main = new CamelSpringMain(applicationContext, this, stopCamelContext);
         if (registerMainListeners) {
             // inject main listeners
             final Map<String, MainListener> listeners = applicationContext.getBeansOfType(MainListener.class);
@@ -114,10 +119,13 @@ public class CamelSpringBootApplicationController implements CamelContextAware {
     private static class CamelSpringMain extends Main {
         final ApplicationContext applicationContext;
         final CamelSpringBootApplicationController controller;
+        final boolean stopCamelContext;
 
-        public CamelSpringMain(ApplicationContext applicationContext, CamelSpringBootApplicationController controller) {
+        public CamelSpringMain(ApplicationContext applicationContext, CamelSpringBootApplicationController controller,
+                               boolean stopCamelContext) {
             this.applicationContext = applicationContext;
             this.controller = controller;
+            this.stopCamelContext = stopCamelContext;
 
             // use a simple shutdown strategy that does not install any shutdown hook as spring-boot
             // as spring-boot has its own hook we use
@@ -141,6 +149,16 @@ public class CamelSpringBootApplicationController implements CamelContextAware {
         @Override
         protected void postProcessCamelContext(CamelContext camelContext) throws Exception {
             // spring boot has configured camel context and no post processing is needed
+        }
+
+        @Override
+        protected void doStop() throws Exception {
+            if (stopCamelContext) {
+                super.doStop();
+            } else {
+                // only end the wait, without stopping the CamelContext
+                completed();
+            }
         }
     }
 
