@@ -180,6 +180,11 @@ public class HashicorpVaultConfigurationProperties {
     private long refreshPeriod = 60000;
 
     /**
+     * Maximum consecutive failed full CamelContext reload attempts for automatic secret refresh.
+     */
+    private int refreshMaxReloadAttempts = 10;
+
+    /**
      * Specify the secret names (or pattern) to check for updates. Multiple secrets can be separated by comma
      */
     private String secrets;
@@ -390,6 +395,14 @@ public class HashicorpVaultConfigurationProperties {
 
     public void setRefreshPeriod(long refreshPeriod) {
         this.refreshPeriod = refreshPeriod;
+    }
+
+    public int getRefreshMaxReloadAttempts() {
+        return refreshMaxReloadAttempts;
+    }
+
+    public void setRefreshMaxReloadAttempts(int refreshMaxReloadAttempts) {
+        this.refreshMaxReloadAttempts = refreshMaxReloadAttempts;
     }
 
     public String getSecrets() {
