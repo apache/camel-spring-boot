@@ -21,6 +21,7 @@ import org.apache.camel.component.keycloak.KeycloakOperations;
 import org.apache.camel.spring.boot.ComponentConfigurationPropertiesCommon;
 import org.keycloak.admin.client.Keycloak;
 import org.springframework.boot.context.properties.ConfigurationProperties;
+import org.springframework.boot.context.properties.DeprecatedConfigurationProperty;
 
 /**
  * Manage the realms, users, roles, groups, clients and other resources of
@@ -117,13 +118,20 @@ public class KeycloakComponentConfiguration
      */
     private Integer first = 0;
     /**
-     * Not used by this endpoint: introspectToken does not cache its results.
-     * Caching of introspection results is set on KeycloakSecurityPolicy.
+     * Deprecated: not used; introspectToken does not cache its results. Caching
+     * of introspection results is set on KeycloakSecurityPolicy. Deprecation
+     * note: Not used: introspectToken does not cache. Configure caching on
+     * KeycloakSecurityPolicy.
      */
+    @Deprecated
     private Boolean introspectionCacheEnabled = true;
     /**
-     * Not used by this endpoint, see introspectionCacheEnabled.
+     * Deprecated: not used; introspectToken does not cache its results. The TTL
+     * in seconds for the introspection cache is set on KeycloakSecurityPolicy.
+     * Deprecation note: Not used: introspectToken does not cache. Configure
+     * caching on KeycloakSecurityPolicy.
      */
+    @Deprecated
     private Long introspectionCacheTtl = 60L;
     /**
      * Only the user events from this IP address. Used with eventType=events.
@@ -203,11 +211,13 @@ public class KeycloakComponentConfiguration
      */
     private String username;
     /**
-     * Not used by this endpoint: no operation of the endpoint validates tokens,
-     * and introspectToken always calls the token introspection endpoint of
-     * Keycloak. Token introspection for routes is set on
-     * KeycloakSecurityPolicy.
+     * Deprecated: not used by this endpoint. No operation of the endpoint
+     * validates tokens, and introspectToken always calls the token
+     * introspection endpoint of Keycloak. Token introspection for routes is set
+     * on KeycloakSecurityPolicy. Deprecation note: Not used by this endpoint;
+     * use KeycloakSecurityPolicy instead.
      */
+    @Deprecated
     private Boolean useTokenIntrospection = false;
     /**
      * Allows for bridging the consumer to the Camel routing Error Handler,
@@ -365,18 +375,24 @@ public class KeycloakComponentConfiguration
         this.first = first;
     }
 
+    @Deprecated
+    @DeprecatedConfigurationProperty
     public Boolean getIntrospectionCacheEnabled() {
         return introspectionCacheEnabled;
     }
 
+    @Deprecated
     public void setIntrospectionCacheEnabled(Boolean introspectionCacheEnabled) {
         this.introspectionCacheEnabled = introspectionCacheEnabled;
     }
 
+    @Deprecated
+    @DeprecatedConfigurationProperty
     public Long getIntrospectionCacheTtl() {
         return introspectionCacheTtl;
     }
 
+    @Deprecated
     public void setIntrospectionCacheTtl(Long introspectionCacheTtl) {
         this.introspectionCacheTtl = introspectionCacheTtl;
     }
@@ -485,10 +501,13 @@ public class KeycloakComponentConfiguration
         this.username = username;
     }
 
+    @Deprecated
+    @DeprecatedConfigurationProperty
     public Boolean getUseTokenIntrospection() {
         return useTokenIntrospection;
     }
 
+    @Deprecated
     public void setUseTokenIntrospection(Boolean useTokenIntrospection) {
         this.useTokenIntrospection = useTokenIntrospection;
     }

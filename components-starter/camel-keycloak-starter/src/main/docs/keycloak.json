@@ -133,20 +133,6 @@
       "defaultValue": 0
     },
     {
-      "name": "camel.component.keycloak.introspection-cache-enabled",
-      "type": "java.lang.Boolean",
-      "description": "Not used by this endpoint: introspectToken does not cache its results. Caching of introspection results is set on KeycloakSecurityPolicy.",
-      "sourceType": "org.apache.camel.component.keycloak.springboot.KeycloakComponentConfiguration",
-      "defaultValue": true
-    },
-    {
-      "name": "camel.component.keycloak.introspection-cache-ttl",
-      "type": "java.lang.Long",
-      "description": "Not used by this endpoint, see introspectionCacheEnabled.",
-      "sourceType": "org.apache.camel.component.keycloak.springboot.KeycloakComponentConfiguration",
-      "defaultValue": 60
-    },
-    {
       "name": "camel.component.keycloak.ip-address",
       "type": "java.lang.String",
       "description": "Only the user events from this IP address. Used with eventType=events.",
@@ -223,13 +209,6 @@
       "sourceType": "org.apache.camel.component.keycloak.springboot.KeycloakComponentConfiguration"
     },
     {
-      "name": "camel.component.keycloak.use-token-introspection",
-      "type": "java.lang.Boolean",
-      "description": "Not used by this endpoint: no operation of the endpoint validates tokens, and introspectToken always calls the token introspection endpoint of Keycloak. Token introspection for routes is set on KeycloakSecurityPolicy.",
-      "sourceType": "org.apache.camel.component.keycloak.springboot.KeycloakComponentConfiguration",
-      "defaultValue": false
-    },
-    {
       "name": "camel.component.keycloak.user",
       "type": "java.lang.String",
       "description": "Only the user events of the user with this user ID. Used with eventType=events.",
@@ -240,6 +219,33 @@
       "type": "java.lang.String",
       "description": "The username the admin client signs in with, together with password, through the admin-cli client (password grant), when accessToken is not set. evaluatePermission also uses username and password when the CamelKeycloakAccessToken header is not set.",
       "sourceType": "org.apache.camel.component.keycloak.springboot.KeycloakComponentConfiguration"
+    },
+    {
+      "name": "camel.component.keycloak.introspection-cache-enabled",
+      "type": "java.lang.Boolean",
+      "description": "Deprecated: not used; introspectToken does not cache its results. Caching of introspection results is set on KeycloakSecurityPolicy. Deprecation note: Not used: introspectToken does not cache. Configure caching on KeycloakSecurityPolicy.",
+      "sourceType": "org.apache.camel.component.keycloak.springboot.KeycloakComponentConfiguration",
+      "defaultValue": true,
+      "deprecated": true,
+      "deprecation": {}
+    },
+    {
+      "name": "camel.component.keycloak.introspection-cache-ttl",
+      "type": "java.lang.Long",
+      "description": "Deprecated: not used; introspectToken does not cache its results. The TTL in seconds for the introspection cache is set on KeycloakSecurityPolicy. Deprecation note: Not used: introspectToken does not cache. Configure caching on KeycloakSecurityPolicy.",
+      "sourceType": "org.apache.camel.component.keycloak.springboot.KeycloakComponentConfiguration",
+      "defaultValue": 60,
+      "deprecated": true,
+      "deprecation": {}
+    },
+    {
+      "name": "camel.component.keycloak.use-token-introspection",
+      "type": "java.lang.Boolean",
+      "description": "Deprecated: not used by this endpoint. No operation of the endpoint validates tokens, and introspectToken always calls the token introspection endpoint of Keycloak. Token introspection for routes is set on KeycloakSecurityPolicy. Deprecation note: Not used by this endpoint; use KeycloakSecurityPolicy instead.",
+      "sourceType": "org.apache.camel.component.keycloak.springboot.KeycloakComponentConfiguration",
+      "defaultValue": false,
+      "deprecated": true,
+      "deprecation": {}
     }
   ],
   "hints": [],

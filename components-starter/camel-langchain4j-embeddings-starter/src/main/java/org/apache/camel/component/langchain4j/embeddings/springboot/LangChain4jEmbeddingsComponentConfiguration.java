@@ -51,8 +51,8 @@ public class LangChain4jEmbeddingsComponentConfiguration
      * The LangChain4j EmbeddingModel that computes the embeddings, such as an
      * OpenAiEmbeddingModel or OllamaEmbeddingModel bean. Autowired when the
      * registry has exactly one EmbeddingModel. When it is not set, the model is
-     * created from provider or customProvider; with neither, every message
-     * fails. The option is a dev.langchain4j.model.embedding.EmbeddingModel
+     * created from provider or customProvider; with neither, the producer fails
+     * to start. The option is a dev.langchain4j.model.embedding.EmbeddingModel
      * type.
      */
     private EmbeddingModel embeddingModel;

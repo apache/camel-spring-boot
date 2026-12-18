@@ -52,7 +52,7 @@
     {
       "name": "camel.component.langchain4j-embeddings.embedding-model",
       "type": "dev.langchain4j.model.embedding.EmbeddingModel",
-      "description": "The LangChain4j EmbeddingModel that computes the embeddings, such as an OpenAiEmbeddingModel or OllamaEmbeddingModel bean. Autowired when the registry has exactly one EmbeddingModel. When it is not set, the model is created from provider or customProvider; with neither, every message fails. The option is a dev.langchain4j.model.embedding.EmbeddingModel type.",
+      "description": "The LangChain4j EmbeddingModel that computes the embeddings, such as an OpenAiEmbeddingModel or OllamaEmbeddingModel bean. Autowired when the registry has exactly one EmbeddingModel. When it is not set, the model is created from provider or customProvider; with neither, the producer fails to start. The option is a dev.langchain4j.model.embedding.EmbeddingModel type.",
       "sourceType": "org.apache.camel.component.langchain4j.embeddings.springboot.LangChain4jEmbeddingsComponentConfiguration"
     },
     {
