@@ -391,9 +391,13 @@ The controller thread can be activated using the `camel.main.run-controller` to 
 camel.main.run-controller = true
 ----
 
-The thread ends when the CamelContext is stopped, for example with `camel stop` of the Camel CLI, from JMX or from
-Java code, and the application then exits, as a Camel Main application does. This includes a restart of the
-CamelContext from JMX, as the thread is not started again.
+The thread ends once a stop of the CamelContext has ended, for example with `camel stop` of the Camel CLI, from JMX or
+from Java code, and the JVM then exits if no other non-daemon thread keeps it running. This includes a restart of the
+CamelContext from JMX, as the thread is not started again, and a stop of the Spring application context that stops the
+CamelContext, such as `ConfigurableApplicationContext.stop()` or a CRaC checkpoint.
+
+The CamelContext cannot be started again once the Spring application context is closing, with or without the run
+controller: Spring Boot would not stop it, and its in-flight exchanges would be killed when the JVM exits.
 
 Applications using web modules (e.g. importing the `org.springframework.boot:spring-boot-web-starter` module),
 usually don't need to use this feature because the application is kept alive by the presence of other non-daemon threads.

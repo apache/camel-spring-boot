@@ -46,14 +46,16 @@ public class CamelSpringBootApplicationController implements CamelContextAware {
      *                              register them, as the listeners are already notified via the controller created by
      *                              {@link CamelAutoConfiguration}, and registering them on both would notify each
      *                              listener twice.
-     * @param stopCamelContext      whether the internal {@link Main} stops the CamelContext when it completes. The
-     *                              controller used by the main run controller must not: it completes when the
-     *                              CamelContext is stopped, by whoever stopped it, and stopping it a second time would
-     *                              call the lifecycle strategies again, or stop a CamelContext that was started again.
+     * @param manageCamelContext    whether the internal {@link Main} starts the CamelContext when it runs, and stops it
+     *                              when it completes. The controller used by the main run controller must not: it runs
+     *                              once the CamelContext has started, and completes when a stop of the CamelContext, by
+     *                              whoever stopped it, has ended. Stopping it a second time would call the lifecycle
+     *                              strategies again, or stop a CamelContext that was started again, and starting it
+     *                              could start again a CamelContext that was just stopped.
      */
     CamelSpringBootApplicationController(final ApplicationContext applicationContext, boolean registerMainListeners,
-                                         boolean stopCamelContext) {
-        this.main = new CamelSpringMain(applicationContext, this, stopCamelContext);
+                                         boolean manageCamelContext) {
+        this.main = new CamelSpringMain(applicationContext, this, manageCamelContext);
         if (registerMainListeners) {
             // inject main listeners
             final Map<String, MainListener> listeners = applicationContext.getBeansOfType(MainListener.class);
@@ -119,13 +121,13 @@ public class CamelSpringBootApplicationController implements CamelContextAware {
     private static class CamelSpringMain extends Main {
         final ApplicationContext applicationContext;
         final CamelSpringBootApplicationController controller;
-        final boolean stopCamelContext;
+        final boolean manageCamelContext;
 
         public CamelSpringMain(ApplicationContext applicationContext, CamelSpringBootApplicationController controller,
-                               boolean stopCamelContext) {
+                               boolean manageCamelContext) {
             this.applicationContext = applicationContext;
             this.controller = controller;
-            this.stopCamelContext = stopCamelContext;
+            this.manageCamelContext = manageCamelContext;
 
             // use a simple shutdown strategy that does not install any shutdown hook as spring-boot
             // as spring-boot has its own hook we use
@@ -152,11 +154,25 @@ public class CamelSpringBootApplicationController implements CamelContextAware {
         }
 
         @Override
+        protected void doStart() throws Exception {
+            if (manageCamelContext) {
+                super.doStart();
+            }
+            // else the CamelContext is already started, and must not be started again if it was stopped meanwhile
+        }
+
+        @Override
         protected void doStop() throws Exception {
-            if (stopCamelContext) {
+            if (manageCamelContext) {
                 super.doStop();
             } else {
-                // only end the wait, without stopping the CamelContext
+                // only end the wait, without stopping the CamelContext, once its stop has ended (the wait can end while
+                // the CamelContext is still stopping, when it is not a SpringBootCamelContext, whose wait ends only
+                // once its stop has ended, also when it failed with an error that leaves it stopping)
+                CamelContext context = getCamelContext();
+                while (context != null && !(context instanceof SpringBootCamelContext) && context.isStopping()) {
+                    Thread.sleep(100);
+                }
                 completed();
             }
         }

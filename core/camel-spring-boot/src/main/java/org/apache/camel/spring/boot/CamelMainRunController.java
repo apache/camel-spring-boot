@@ -17,8 +17,8 @@
 package org.apache.camel.spring.boot;
 
 import org.apache.camel.CamelContext;
-import org.apache.camel.main.MainLifecycleStrategy;
 import org.apache.camel.main.MainShutdownStrategy;
+import org.apache.camel.support.LifecycleStrategySupport;
 import org.springframework.context.ApplicationContext;
 
 /**
@@ -31,21 +31,38 @@ public class CamelMainRunController {
 
     public CamelMainRunController(ApplicationContext applicationContext, CamelContext camelContext) {
         // this Main is only used to keep the JVM running: do not register the MainListener beans on this controller,
-        // they are already notified via the controller created by CamelAutoConfiguration, and do not stop the
-        // CamelContext when it completes, whoever ended the wait stops it (and Spring Boot on shutdown)
+        // they are already notified via the controller created by CamelAutoConfiguration, and do not start or stop the
+        // CamelContext, it is stopped by whoever stops it (and by Spring Boot on shutdown)
         controller = new CamelSpringBootApplicationController(applicationContext, false, false);
         controller.setCamelContext(camelContext);
-        // end the thread when Camel is stopped (such as by camel stop, JMX or Java code), as Camel Main does: the
-        // CamelSpringMain does not post-process the CamelContext, which would register this lifecycle strategy
-        camelContext.addLifecycleStrategy(new MainLifecycleStrategy(controller.getMainShutdownStrategy()));
+        // end the thread once a stop of Camel (such as by camel stop, JMX or Java code) has ended, and not when it
+        // starts: the thread keeps the JVM running until the graceful shutdown of Camel has completed, as nothing else
+        // waits for it (Spring Boot does not stop a CamelContext that is already stopping)
+        final MainShutdownStrategy shutdownStrategy = controller.getMainShutdownStrategy();
+        if (camelContext instanceof SpringBootCamelContext sbc) {
+            // also when the stop failed, or a lifecycle strategy or event notifier failed
+            sbc.addStopTask(shutdownStrategy::shutdown);
+        } else {
+            // another CamelContext (such as the <camelContext> of camel-spring-boot-xml): end the wait when its
+            // lifecycle strategies are told it has stopped (first, so a failing one cannot skip it), then the thread
+            // waits until the rest of the stop has ended. A stop that fails before does not end the thread, nor does
+            // one that fails with an error after it, and such a CamelContext can be started again (such as from JMX)
+            // while the application is ending
+            camelContext.getLifecycleStrategies().add(0, new LifecycleStrategySupport() {
+                @Override
+                public void onContextStopped(CamelContext context) {
+                    shutdownStrategy.shutdown();
+                }
+            });
+        }
 
         daemon = new Thread(new DaemonTask(), "CamelMainRunController");
     }
 
     public void start() {
         // avoid starting twice such as suspending and resuming a camel context, and do not restart the thread when
-        // a camel context that was stopped (which ends the thread) is started again: as with Camel Main, stopping
-        // the camel context ends the application, also when it is restarted (such as from JMX)
+        // a camel context that was stopped (which ends the thread) is started again: stopping the camel context ends
+        // the application, also when it is restarted (such as from JMX), unless something else keeps the JVM running
         if (daemon.getState() == Thread.State.NEW) {
             daemon.start();
         }
