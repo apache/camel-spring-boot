@@ -269,6 +269,9 @@ public class CamelVaultSslBundleSecretRotationAware implements SecretRotationAwa
         } catch (Exception e) {
             // Invalid material and failed registry publication are critical. The provider
             // must retain the notification and retry it.
+            LOG.warn(
+                    "Cannot refresh Vault-backed Spring SSL bundles after a secret rotation ({})",
+                    e.getClass().getSimpleName());
             throw new SecretRotationException(
                     "Cannot refresh Vault-backed Spring SSL bundles after a secret rotation");
         }

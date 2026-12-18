@@ -140,7 +140,7 @@ secret in the list. An SSL secret omitted from a non-empty CyberArk list will no
 When the Camel context starts, Camel looks up each Vault-backed SSL property again to register it with the
 provider. (A failure during early resolution aborts startup by default.) If that lookup fails, the property is retried
 on the next provider-triggered context reload. CyberArk and HashiCorp Vault use the value seen at their first poll as
-the baseline, so a rotation before that poll does not trigger a reload on its own.
+the baseline, so if that lookup failed, a rotation before that poll does not trigger a reload on its own.
 
 During a context reload, Camel applies readable bundle updates and keeps the previously active bundle for properties
 that cannot be read. An unresolved SSL property marks the context reload as failed, including reloads triggered by

@@ -185,6 +185,7 @@ class CamelVaultSslBundleAwsTest {
             try {
                 Map<String, Object> applicationProperties = new HashMap<>();
                 applicationProperties.put("spring.main.web-application-type", "none");
+                applicationProperties.put("camel.main.routes-include-pattern", "false");
                 applicationProperties.put("spring.main.lazy-initialization", "true");
                 applicationProperties.put("camel.main.context-reload-enabled", "true");
                 applicationProperties.put("camel.component.aws-secrets-manager.early-resolve-properties", "true");
@@ -334,6 +335,7 @@ class CamelVaultSslBundleAwsTest {
 
                 Map<String, Object> applicationProperties = new HashMap<>();
                 applicationProperties.put("spring.main.web-application-type", "none");
+                applicationProperties.put("camel.main.routes-include-pattern", "false");
                 applicationProperties.put("spring.main.lazy-initialization", "true");
                 applicationProperties.put("camel.main.context-reload-enabled", "true");
                 applicationProperties.put("camel.component.aws-secrets-manager.early-resolve-properties", "true");
