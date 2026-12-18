@@ -137,11 +137,15 @@ CyberArk handles the `secrets` option differently: a non-empty `camel.vault.cybe
 tracked secrets. Leave this option unset to monitor all registered SSL-only secrets, or include every SSL-backed
 secret in the list. An SSL secret omitted from a non-empty CyberArk list will not be polled.
 
-A Vault lookup failure during startup leaves that property eligible for retry on the next provider-triggered
-context reload. During a context reload, Camel applies readable bundle updates and keeps the previously active bundle
-for properties that cannot be read. An unresolved SSL property marks the context reload as failed, including reloads
-triggered by other secrets. Vault providers retry failed reloads according to their refresh settings and
-`refreshMaxReloadAttempts`. Invalid SSL material is not published, and the previously active bundle remains in service.
+When the Camel context starts, Camel looks up each Vault-backed SSL property again to register it with the
+provider. (A failure during early resolution aborts startup by default.) If that lookup fails, the property is retried
+on the next provider-triggered context reload. CyberArk and HashiCorp Vault use the value seen at their first poll as
+the baseline, so a rotation before that poll does not trigger a reload on its own.
+
+During a context reload, Camel applies readable bundle updates and keeps the previously active bundle for properties
+that cannot be read. An unresolved SSL property marks the context reload as failed, including reloads triggered by
+other secrets. Vault providers retry failed reloads according to their refresh settings and `refreshMaxReloadAttempts`.
+Invalid SSL material is not published, and the previously active bundle remains in service.
 
 The provider's existing refresh settings determine when a context reload is triggered. Components that consume the
 bundle must support Spring

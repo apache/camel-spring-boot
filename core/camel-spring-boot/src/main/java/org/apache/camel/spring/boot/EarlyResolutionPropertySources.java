@@ -99,15 +99,18 @@ public final class EarlyResolutionPropertySources {
         ConfigurationPropertySource configurationPropertySource =
                 ConfigurationPropertySource.from(propertySource);
         ConfigurationPropertyName configurationPropertyName = ConfigurationPropertyName.ofIfValid(propertyName);
+        if (configurationPropertyName == null) {
+            // Adapt relaxed names such as camelCase to Boot's canonical dashed form.
+            configurationPropertyName = ConfigurationPropertyName.adapt(propertyName, '.');
+        }
 
         if (configurationPropertySource != null && configurationPropertyName != null
                 && configurationPropertySource.getConfigurationProperty(configurationPropertyName) != null) {
             return true;
         }
 
-        // Non-canonical names (for example camelCase SSL bundle names) cannot be represented
-        // by ConfigurationPropertyName. Fall back to the property's own lookup semantics;
-        // this also preserves SystemEnvironmentPropertySource's relaxed environment aliases.
+        // Keep the raw lookup as a final fallback for custom property sources whose lookup
+        // aliases are not fully represented by Boot's configuration-property adapter.
         return propertySource.getProperty(propertyName) != null;
     }
 

@@ -59,6 +59,7 @@ class EarlyResolutionPropertySourcesTest {
         assertTrue(EarlyResolutionPropertySources.hasHigherPrecedenceProperty(sources, low, "my.secret"));
         assertFalse(EarlyResolutionPropertySources.hasHigherPrecedenceProperty(sources, high, "my.secret"));
     }
+
     @Test
     void shouldNotThrowForCamelCaseKeyInLowerPrecedenceSource() {
         StandardEnvironment environment = new StandardEnvironment();
@@ -70,6 +71,30 @@ class EarlyResolutionPropertySourcesTest {
 
         assertDoesNotThrow(() -> EarlyResolutionPropertySources.hasHigherPrecedenceProperty(
                 environment.getPropertySources(), candidate, propertyName));
+    }
+
+    @Test
+    void shouldHonourDashedHigherPrecedenceAliasesForCamelCaseKeys() {
+        StandardEnvironment environment = new StandardEnvironment();
+
+        String jaasProperty = "camel.component.kafka.saslJaasConfig";
+        String sslProperty = "spring.ssl.bundle.pem.serverBundle.keystore.certificate";
+
+        MapPropertySource higher = new MapPropertySource("testSystemProperties", Map.of(
+                "camel.component.kafka.sasl-jaas-config", "environment-jaas",
+                "spring.ssl.bundle.pem.server-bundle.keystore.certificate", "environment-certificate"));
+
+        MapPropertySource candidate = new MapPropertySource("application", Map.of(
+                jaasProperty, "{{aws:kafka-jaas}}",
+                sslProperty, "{{aws:server-certificate}}"));
+
+        environment.getPropertySources().addFirst(higher);
+        environment.getPropertySources().addLast(candidate);
+
+        assertTrue(EarlyResolutionPropertySources.hasHigherPrecedenceProperty(
+                environment.getPropertySources(), candidate, jaasProperty));
+        assertTrue(EarlyResolutionPropertySources.hasHigherPrecedenceProperty(
+                environment.getPropertySources(), candidate, sslProperty));
     }
 
     @Test
@@ -87,5 +112,4 @@ class EarlyResolutionPropertySourcesTest {
         assertTrue(EarlyResolutionPropertySources.hasHigherPrecedenceProperty(
                 environment.getPropertySources(), candidate, propertyName));
     }
-
 }

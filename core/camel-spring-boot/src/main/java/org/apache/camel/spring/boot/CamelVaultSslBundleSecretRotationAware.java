@@ -94,9 +94,6 @@ public class CamelVaultSslBundleSecretRotationAware implements SecretRotationAwa
     // when that property is successfully resolved or when the Camel context is stopped.
     private final Set<String> loggedVaultLookupFailures = ConcurrentHashMap.newKeySet();
 
-    // Track successful registration independently. A failed lookup must not prevent
-    // other secrets from being registered, and failed properties must remain retryable.
-    private final Set<String> registeredVaultProperties = ConcurrentHashMap.newKeySet();
     // Bundles with a successful property change and another unreadable Vault value
     // stay pending until every Vault-backed property for that bundle can be rebound.
     private final Set<String> pendingBundleUpdates = new LinkedHashSet<>();
@@ -139,7 +136,6 @@ public class CamelVaultSslBundleSecretRotationAware implements SecretRotationAwa
             camelContext.addLifecycleStrategy(new LifecycleStrategySupport() {
                 @Override
                 public void onContextStopped(CamelContext context) {
-                    registeredVaultProperties.clear();
                     loggedVaultLookupFailures.clear();
                     startupRegistrationAttempted.set(false);
                 }
@@ -211,10 +207,6 @@ public class CamelVaultSslBundleSecretRotationAware implements SecretRotationAwa
         for (Map.Entry<String, String> entry : findVaultBackedBundleProperties().entrySet()) {
             String propertyName = entry.getKey();
 
-            if (registeredVaultProperties.contains(propertyName) && pendingBundleUpdates.isEmpty()) {
-                continue;
-            }
-
             try {
                 // Do not use CamelContext.resolvePropertyPlaceholders here:
                 // its DEBUG logging can expose resolved secret material.
@@ -224,7 +216,6 @@ public class CamelVaultSslBundleSecretRotationAware implements SecretRotationAwa
                     throw new IllegalStateException("The properties function returned no value");
                 }
 
-                registeredVaultProperties.add(propertyName);
                 loggedVaultLookupFailures.remove(propertyName);
 
                 String currentValue = getRawEffectivePropertyValue(propertyName);
@@ -245,7 +236,6 @@ public class CamelVaultSslBundleSecretRotationAware implements SecretRotationAwa
             try {
                 applyResolvedProperties(startupChanges, failedProperties);
             } catch (Exception e) {
-                registeredVaultProperties.removeAll(startupChanges.keySet());
                 LOG.warn(
                         "Unable to apply startup-resolved Vault SSL properties ({})",
                         e.getClass().getSimpleName());
@@ -266,10 +256,11 @@ public class CamelVaultSslBundleSecretRotationAware implements SecretRotationAwa
         }
 
         Set<String> failedProperties = new LinkedHashSet<>();
-        Map<String, Object> refreshedProperties =
-                resolveVaultBackedBundleProperties(failedProperties);
 
         try {
+            Map<String, Object> refreshedProperties =
+                    resolveVaultBackedBundleProperties(failedProperties);
+
             // Apply readable bundles before reporting lookup failures. A bundle with an
             // unreadable property remains pending and keeps its previously active value.
             if (!refreshedProperties.isEmpty() || !pendingBundleUpdates.isEmpty()) {
@@ -305,7 +296,6 @@ public class CamelVaultSslBundleSecretRotationAware implements SecretRotationAwa
                     throw new IllegalStateException("The properties function returned no value");
                 }
 
-                registeredVaultProperties.add(propertyName);
                 loggedVaultLookupFailures.remove(propertyName);
 
                 String currentValue = getRawEffectivePropertyValue(propertyName);
