@@ -23,7 +23,10 @@ import org.junit.jupiter.api.Test;
 import org.springframework.boot.origin.OriginTrackedValue;
 import org.springframework.core.env.MapPropertySource;
 import org.springframework.core.env.MutablePropertySources;
+import org.springframework.core.env.StandardEnvironment;
+import org.springframework.core.env.SystemEnvironmentPropertySource;
 
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -55,5 +58,58 @@ class EarlyResolutionPropertySourcesTest {
 
         assertTrue(EarlyResolutionPropertySources.hasHigherPrecedenceProperty(sources, low, "my.secret"));
         assertFalse(EarlyResolutionPropertySources.hasHigherPrecedenceProperty(sources, high, "my.secret"));
+    }
+
+    @Test
+    void shouldNotThrowForCamelCaseKeyInLowerPrecedenceSource() {
+        StandardEnvironment environment = new StandardEnvironment();
+        String propertyName = "camel.component.kafka.saslJaasConfig";
+        MapPropertySource candidate = new MapPropertySource("application", Map.of(
+                propertyName, "{{aws:kafka-jaas}}"));
+        // Keep the candidate below StandardEnvironment's systemProperties and systemEnvironment sources.
+        environment.getPropertySources().addLast(candidate);
+
+        assertDoesNotThrow(() -> EarlyResolutionPropertySources.hasHigherPrecedenceProperty(
+                environment.getPropertySources(), candidate, propertyName));
+    }
+
+    @Test
+    void shouldHonourDashedHigherPrecedenceAliasesForCamelCaseKeys() {
+        StandardEnvironment environment = new StandardEnvironment();
+
+        String jaasProperty = "camel.component.kafka.saslJaasConfig";
+        String sslProperty = "spring.ssl.bundle.pem.serverBundle.keystore.certificate";
+
+        MapPropertySource higher = new MapPropertySource("testSystemProperties", Map.of(
+                "camel.component.kafka.sasl-jaas-config", "environment-jaas",
+                "spring.ssl.bundle.pem.server-bundle.keystore.certificate", "environment-certificate"));
+
+        MapPropertySource candidate = new MapPropertySource("application", Map.of(
+                jaasProperty, "{{aws:kafka-jaas}}",
+                sslProperty, "{{aws:server-certificate}}"));
+
+        environment.getPropertySources().addFirst(higher);
+        environment.getPropertySources().addLast(candidate);
+
+        assertTrue(EarlyResolutionPropertySources.hasHigherPrecedenceProperty(
+                environment.getPropertySources(), candidate, jaasProperty));
+        assertTrue(EarlyResolutionPropertySources.hasHigherPrecedenceProperty(
+                environment.getPropertySources(), candidate, sslProperty));
+    }
+
+    @Test
+    void shouldHonourUppercaseEnvironmentAliasForCamelCaseSslBundleKey() {
+        StandardEnvironment environment = new StandardEnvironment();
+        String propertyName = "spring.ssl.bundle.pem.serverBundle.keystore.certificate";
+        SystemEnvironmentPropertySource higher = new SystemEnvironmentPropertySource(
+                "testSystemEnvironment", Map.of(
+                        "SPRING_SSL_BUNDLE_PEM_SERVERBUNDLE_KEYSTORE_CERTIFICATE", "environment-value"));
+        MapPropertySource candidate = new MapPropertySource("application", Map.of(
+                propertyName, "{{aws:server-certificate}}"));
+        environment.getPropertySources().addFirst(higher);
+        environment.getPropertySources().addLast(candidate);
+
+        assertTrue(EarlyResolutionPropertySources.hasHigherPrecedenceProperty(
+                environment.getPropertySources(), candidate, propertyName));
     }
 }

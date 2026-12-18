@@ -16,6 +16,7 @@
 ## ---------------------------------------------------------------------------
 
 org.apache.camel.spring.boot.CamelAutoConfiguration
+org.apache.camel.spring.boot.CamelVaultSslBundleAutoConfiguration
 org.apache.camel.spring.boot.actuate.console.CamelDevConsoleAutoConfiguration
 org.apache.camel.spring.boot.actuate.endpoint.CamelRouteControllerEndpointAutoConfiguration
 org.apache.camel.spring.boot.actuate.endpoint.CamelRoutesEndpointAutoConfiguration

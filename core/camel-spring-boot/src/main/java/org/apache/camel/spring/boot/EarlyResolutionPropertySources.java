@@ -16,11 +16,13 @@
  */
 package org.apache.camel.spring.boot;
 
+import java.util.Locale;
 import java.util.Properties;
 
 import org.slf4j.Logger;
+import org.springframework.boot.context.properties.source.ConfigurationPropertyName;
+import org.springframework.boot.context.properties.source.ConfigurationPropertySource;
 import org.springframework.boot.origin.OriginTrackedValue;
-import org.springframework.core.env.MapPropertySource;
 import org.springframework.core.env.PropertySource;
 
 /**
@@ -59,11 +61,66 @@ public final class EarlyResolutionPropertySources {
     }
 
     /**
+     * Converts an enumerable Spring SSL bundle environment-variable name to the canonical
+     * property name used by Spring Boot's SSL bundle binder.
+     */
+    public static String canonicalSslBundlePropertyName(String name) {
+        if (name == null || !name.regionMatches(
+                true, 0, "SPRING_SSL_BUNDLE_", 0, "SPRING_SSL_BUNDLE_".length())) {
+            return name;
+        }
+
+        String canonical = name.toLowerCase(Locale.ROOT).replace('_', '.');
+
+        // Spring Boot accepts both its canonical environment-variable format and
+        // its legacy underscore format for dashed property elements.
+        canonical = canonical.replace(
+                ".keystore.privatekeypassword", ".keystore.private-key-password");
+        canonical = canonical.replace(
+                ".keystore.private.key.password", ".keystore.private-key-password");
+        canonical = canonical.replace(
+                ".truststore.privatekeypassword", ".truststore.private-key-password");
+        canonical = canonical.replace(
+                ".truststore.private.key.password", ".truststore.private-key-password");
+
+        canonical = canonical.replace(".keystore.privatekey", ".keystore.private-key");
+        canonical = canonical.replace(".keystore.private.key", ".keystore.private-key");
+        canonical = canonical.replace(".truststore.privatekey", ".truststore.private-key");
+        canonical = canonical.replace(".truststore.private.key", ".truststore.private-key");
+
+        return canonical;
+    }
+
+    /**
+     * Checks a property source using Spring Boot's configuration-property mapper.
+     * This includes the canonical and legacy system-environment aliases used by Binder.
+     */
+    public static boolean containsCanonicalProperty(PropertySource<?> propertySource, String propertyName) {
+        ConfigurationPropertySource configurationPropertySource =
+                ConfigurationPropertySource.from(propertySource);
+        ConfigurationPropertyName configurationPropertyName = ConfigurationPropertyName.ofIfValid(propertyName);
+        if (configurationPropertyName == null) {
+            // Adapt relaxed names such as camelCase to Boot's canonical dashed form.
+            configurationPropertyName = ConfigurationPropertyName.adapt(propertyName, '.');
+        }
+
+        if (configurationPropertySource != null && configurationPropertyName != null
+                && configurationPropertySource.getConfigurationProperty(configurationPropertyName) != null) {
+            return true;
+        }
+
+        // Keep the raw lookup as a final fallback for custom property sources whose lookup
+        // aliases are not fully represented by Boot's configuration-property adapter.
+        return propertySource.getProperty(propertyName) != null;
+    }
+
+    /**
      * Returns whether a property source with higher precedence defines the same key.
      * <p/>
-     * Only {@link MapPropertySource} instances are inspected, matching the scanning loop used by the early-resolution
-     * parsers. Higher-precedence non-map sources (for example command-line arguments via
-     * {@code SimpleCommandLinePropertySource}) are not detected by this helper.
+     * Spring Boot's configuration-property adapter is used to recognise environment-variable
+     * aliases and other property-source forms consistently with Binder. The synthetic
+     * {@code configurationProperties} source is skipped because it aggregates the underlying
+     * sources.
      */
     public static boolean hasHigherPrecedenceProperty(
             Iterable<PropertySource<?>> propertySources, PropertySource<?> currentPropertySource, Object key) {
@@ -71,7 +128,8 @@ public final class EarlyResolutionPropertySources {
             if (propertySource == currentPropertySource) {
                 return false;
             }
-            if (propertySource instanceof MapPropertySource && propertySource.containsProperty(key.toString())) {
+            if (!"configurationProperties".equals(propertySource.getName())
+                    && containsCanonicalProperty(propertySource, key.toString())) {
                 return true;
             }
         }

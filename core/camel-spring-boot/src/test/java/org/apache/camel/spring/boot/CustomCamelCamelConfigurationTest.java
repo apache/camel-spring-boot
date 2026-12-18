@@ -17,6 +17,7 @@
 package org.apache.camel.spring.boot;
 
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.apache.camel.CamelContext;
@@ -26,6 +27,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.autoconfigure.EnableAutoConfiguration;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.context.ApplicationContext;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.test.annotation.DirtiesContext;
@@ -77,9 +79,16 @@ public class CustomCamelCamelConfigurationTest {
     @Autowired
     CamelContext camelContext;
 
+    @Autowired
+    ApplicationContext applicationContext;
+
     @Test
     public void shouldCustom() throws Exception {
         assertNotNull(custom);
+
+        assertEquals(1, applicationContext.getBeanNamesForType(CamelContextConfiguration.class).length,
+                "Vault SSL integration must not add a second CamelContextConfiguration bean");
+        assertNotNull(applicationContext.getBean(CamelVaultSslBundleSecretRotationAware.class));
 
         // should be started now from the custom camel configuration
         assertTrue(camelContext.getRouteController().getRouteStatus("foo").isStarted());

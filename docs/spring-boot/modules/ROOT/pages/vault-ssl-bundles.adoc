@@ -1,0 +1,161 @@
+= Using Camel vault secrets with Spring Boot SSL Bundles
+
+Spring Boot SSL Bundles can use key and trust material supplied by Camel's vault property functions. The vault
+starter's early property resolution runs before Spring Boot creates its SSL bundles, so the resolved values are
+available to Spring Boot's normal `spring.ssl.bundle` configuration binding.
+
+This approach reuses Spring Boot's SSL Bundle model and Camel's existing vault integrations. It does not introduce a
+separate Camel SSL Bundle abstraction.
+
+== Prerequisites
+
+Add the starter for the vault provider that stores the TLS material. For example, use `camel-aws-secrets-manager-starter`
+for AWS Secrets Manager or `camel-hashicorp-vault-starter` for HashiCorp Vault.
+
+Enable early resolution for that provider. For AWS Secrets Manager:
+
+[source,properties]
+----
+camel.component.aws-secrets-manager.early-resolve-properties=true
+----
+
+For other providers, use the corresponding option:
+
+* `camel.component.google-secret-manager.early-resolve-properties=true`
+* `camel.component.azure-key-vault.early-resolve-properties=true`
+* `camel.component.hashicorp-vault.early-resolve-properties=true`
+* `camel.component.ibm-secrets-manager.early-resolve-properties=true`
+* `camel.component.cyberark-vault.early-resolve-properties=true`
+
+Configure the credentials and connection settings required by the selected provider as described in its starter
+reference.
+
+== JKS or PKCS12 bundle
+
+Spring Boot accepts Base64-encoded keystore content when the location value starts with `base64:`. Keep the Base64
+payload in the vault and put the literal `base64:` prefix around the Camel placeholder:
+
+[source,properties]
+----
+spring.ssl.bundle.jks.partner.keystore.location=base64:{{aws:partner-keystore}}
+spring.ssl.bundle.jks.partner.keystore.password={{aws:partner-keystore-password}}
+spring.ssl.bundle.jks.partner.keystore.type=PKCS12
+
+spring.ssl.bundle.jks.partner.truststore.location=base64:{{aws:partner-truststore}}
+spring.ssl.bundle.jks.partner.truststore.password={{aws:partner-truststore-password}}
+----
+
+The secret values for `partner-keystore` and `partner-truststore` should contain the Base64 payload only, without an
+additional `base64:` prefix. The early resolver preserves the configured prefix and replaces the single vault
+placeholder with its resolved value.
+
+== PEM bundle
+
+Spring Boot also accepts PEM text directly for the certificate and private-key properties. Store the PEM text in the
+vault and reference each item from its own property:
+
+[source,properties]
+----
+spring.ssl.bundle.pem.partner.keystore.certificate={{aws:partner-certificate}}
+spring.ssl.bundle.pem.partner.keystore.private-key={{aws:partner-private-key}}
+spring.ssl.bundle.pem.partner.truststore.certificate={{aws:partner-ca-certificate}}
+----
+
+The vault values should contain PEM text, including the `BEGIN` and `END` markers. Use the appropriate vault prefix
+for the provider in use (`gcp:`, `azure:`, `hashicorp:`, `ibm:` or `cyberark:`).
+
+== Use the bundle with Camel HTTP
+
+The Camel HTTP starter can consume a named Spring Boot SSL Bundle:
+
+[source,properties]
+----
+camel.component.http.ssl-bundle=partner
+----
+
+To opt in to Camel HTTP's existing Spring Boot SSL Bundle update handling, configure:
+
+[source,properties]
+----
+camel.component.http.ssl-bundle-hot-reload=true
+----
+
+The HTTP starter's bundle integration is documented in the
+xref:starters/http.adoc[HTTP starter reference].
+
+== Resolution and refresh considerations
+
+Early vault resolution is a startup-time operation. It resolves the configured property values before Spring Boot
+creates the SSL bundles, then releases the properties function and its client. It supports one vault placeholder per
+property value, optionally surrounded by literal text such as the `base64:` prefix. Multiple placeholders in one
+property value are not supported by this early-resolution mechanism.
+
+Spring Boot's file-based SSL Bundle reload watches configured files. A Vault value resolved at startup is not a file,
+so changing the secret in the Vault does not by itself trigger Spring Boot's file watcher. Likewise,
+`camel.component.http.ssl-bundle-hot-reload` reacts to Spring's SSL Bundle update notifications; it does not poll or
+subscribe to Vault changes. Configure the Camel Vault refresh integration described below to drive Vault-backed
+rotation. Do not rely on `reload-on-update` for a bundle that mixes Vault-backed values with file-watched material:
+a file-triggered rebuild can bind the original startup values again.
+
+For the full set of supported JKS and PEM bundle options, see the
+https://docs.spring.io/spring-boot/reference/features/ssl.html[Spring Boot SSL documentation].
+
+== Refreshing SSL Bundles When Vault Secrets Rotate
+
+Spring Boot SSL Bundles can be updated through `SslBundleRegistry`. Camel connects the existing Vault refresh and
+context-reload mechanism to this registry for bundles whose material is configured with Camel Vault placeholders.
+When a tracked secret changes, Camel re-resolves the Vault placeholders in `spring.ssl.bundle.jks.*` and
+`spring.ssl.bundle.pem.*`, rebuilds only the affected bundles, and publishes the updates through Spring Boot.
+
+Enable the relevant Vault provider refresh and Camel context reload. For example, with AWS Secrets Manager:
+
+[source,properties]
+----
+camel.main.context-reload-enabled=true
+camel.vault.aws.refreshEnabled=true
+camel.vault.aws.refreshPeriod=60000
+----
+
+The SSL bundle can then use the Vault-backed material:
+
+[source,properties]
+----
+camel.component.aws-secrets-manager.early-resolve-properties=true
+spring.ssl.bundle.jks.partner.keystore.location=base64:{{aws:partner-keystore}}
+spring.ssl.bundle.jks.partner.keystore.password={{aws:partner-keystore-password}}
+spring.ssl.bundle.jks.partner.keystore.type=PKCS12
+
+camel.component.http.ssl-bundle=partner
+camel.component.http.ssl-bundle-hot-reload=true
+----
+
+The same approach applies to PEM bundles and the other Camel Vault property functions. SSL-only secret names are
+registered with the runtime properties function after Camel starts, so an explicit `camel.vault.<provider>.secrets`
+list is not required for secrets referenced only by SSL bundle properties for AWS, Azure, Google, HashiCorp and IBM.
+
+CyberArk handles the `secrets` option differently: a non-empty `camel.vault.cyberark.secrets` list filters the
+tracked secrets. Leave this option unset to monitor all registered SSL-only secrets, or include every SSL-backed
+secret in the list. An SSL secret omitted from a non-empty CyberArk list will not be polled.
+
+When the Camel context starts, Camel looks up each Vault-backed SSL property again to register it with the
+provider. (A failure during early resolution aborts startup by default.) If that lookup fails, the property is retried
+on the next provider-triggered context reload. CyberArk and HashiCorp Vault use the value seen at their first poll as
+the baseline, so if that lookup failed, a rotation before that poll does not trigger a reload on its own.
+
+During a context reload, Camel applies readable bundle updates and keeps the previously active bundle for properties
+that cannot be read. An unresolved SSL property marks the context reload as failed, including reloads triggered by
+other secrets. Vault providers retry failed reloads according to their refresh settings and `refreshMaxReloadAttempts`.
+Invalid SSL material is not published, and the previously active bundle remains in service.
+
+The provider's existing refresh settings determine when a context reload is triggered. Components that consume the
+bundle must support Spring
+SSL bundle update notifications to replace their own TLS resources. For Camel HTTP, enable
+`camel.component.http.ssl-bundle-hot-reload` so its connection managers are recreated after the bundle update.
+
+Only properties under `spring.ssl.bundle.jks.*` or `spring.ssl.bundle.pem.*` that contain one of the supported Camel
+Vault placeholders are re-resolved. The integration avoids logging resolved secret values and sanitizes provider
+failures before logging them; logging performed by provider SDKs or application code is outside this guarantee.
+
+Early resolution follows Spring Boot property-source precedence. Command-line arguments, environment variables, and
+config-tree sources can therefore override values from application configuration files. This precedence behaviour
+applies to the early-resolution parsers used by Camel Vault and other Camel secret integrations, not only SSL bundles.
