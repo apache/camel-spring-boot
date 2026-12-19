@@ -22,7 +22,10 @@ import org.apache.camel.util.StopWatch;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.context.ApplicationContext;
+import org.springframework.context.ConfigurableApplicationContext;
 
+import java.util.List;
+import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.locks.ReentrantLock;
 
 /**
@@ -36,6 +39,7 @@ public class SpringBootCamelContext extends SpringCamelContext {
     private final boolean warnOnEarlyShutdown;
     private final CamelSpringBootApplicationController controller;
     private final ReentrantLock reentrantLock = new ReentrantLock();
+    private final List<Runnable> stopTasks = new CopyOnWriteArrayList<>();
 
     public SpringBootCamelContext(ApplicationContext applicationContext, boolean warnOnEarlyShutdown,
                                   CamelSpringBootApplicationController controller) {
@@ -46,6 +50,14 @@ public class SpringBootCamelContext extends SpringCamelContext {
 
     @Override
     protected void doStart() throws Exception {
+        if (getApplicationContext() instanceof ConfigurableApplicationContext ac && ac.isClosed()) {
+            // such as a restart from JMX while the application is ending: Spring stops its lifecycle beans after it is
+            // marked closed, and does not stop this CamelContext if it is not running then, so once started it would
+            // keep running until the JVM halts, killing its in-flight exchanges. Checked once this CamelContext is
+            // starting, so that Spring either sees it running and stops it, or it sees Spring closing
+            throw new IllegalStateException(
+                    "Cannot start CamelContext: the Spring application context is closing");
+        }
         var listeners = controller.getMain().getMainListeners();
         if (!listeners.isEmpty()) {
             for (MainListener listener : listeners) {
@@ -61,6 +73,31 @@ public class SpringBootCamelContext extends SpringCamelContext {
                 listener.afterStart(controller.getMain());
             }
         }
+    }
+
+    @Override
+    public void stop() {
+        // not when called again while this CamelContext is stopping (such as from a callback of the stop, on the
+        // stopping thread, which returns without waiting): only once the stop has ended, also when it failed
+        boolean stopping = isStopping();
+        try {
+            super.stop();
+        } finally {
+            if (!stopping) {
+                for (Runnable task : stopTasks) {
+                    task.run();
+                }
+            }
+        }
+    }
+
+    /**
+     * Adds a task to run each time a stop of this CamelContext has ended, whether the CamelContext stopped (its
+     * graceful shutdown, lifecycle strategies, event notifiers and {@link MainListener#afterStop} have completed),
+     * failed to stop, or was already stopped.
+     */
+    void addStopTask(Runnable task) {
+        stopTasks.add(task);
     }
 
     @Override

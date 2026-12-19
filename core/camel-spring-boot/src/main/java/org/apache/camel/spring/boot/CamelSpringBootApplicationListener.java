@@ -28,6 +28,7 @@ import org.apache.camel.CamelContext;
 import org.apache.camel.StartupListener;
 import org.apache.camel.impl.debugger.DefaultBacklogDebugger;
 import org.apache.camel.main.MainDurationEventNotifier;
+import org.apache.camel.main.MainLifecycleStrategy;
 import org.apache.camel.main.MainShutdownStrategy;
 import org.apache.camel.main.RoutesCollector;
 import org.apache.camel.main.RoutesConfigurer;
@@ -166,12 +167,17 @@ public class CamelSpringBootApplicationListener implements ApplicationListener<C
                             LOG.info("CamelSpringBoot will terminate after being idle for more {} seconds",
                                     configurationProperties.getMain().getDurationMaxIdleSeconds());
                         }
+                        // the notifier stops the CamelContext, which ends the run controller once the stop has ended.
+                        // It has its own strategy, ended as soon as the CamelContext starts stopping, so it does not
+                        // stop it a second time while it is stopping (the run controller ends only after the stop)
+                        final MainShutdownStrategy notifierStrategy = new SimpleMainShutdownStrategy();
+                        camelContext.addLifecycleStrategy(new MainLifecycleStrategy(notifierStrategy));
                         // register lifecycle so we can trigger to shutdown the JVM when maximum number of messages has
                         // been processed
                         EventNotifier notifier = new MainDurationEventNotifier(camelContext,
                                 configurationProperties.getMain().getDurationMaxMessages(),
                                 configurationProperties.getMain().getDurationMaxIdleSeconds(),
-                                controller.getMainShutdownStrategy(), true,
+                                notifierStrategy, true,
                                 configurationProperties.getMain().isRoutesReloadRestartDuration(),
                                 configurationProperties.getMain().getDurationMaxAction());
                         // register our event notifier
@@ -327,9 +333,7 @@ public class CamelSpringBootApplicationListener implements ApplicationListener<C
                 // we are stopping then cancel the task so we can shutdown quicker
                 if (!running.get()) {
                     future.cancel(true);
-                    // trigger shutdown
-                    shutdownStrategy.shutdown();
-                    mainCompletedTask.run();
+                    // the run controller ends its wait once the stop of the CamelContext has ended
                 }
             }
         });
