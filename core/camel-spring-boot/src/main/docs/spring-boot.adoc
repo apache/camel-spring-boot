@@ -602,6 +602,14 @@ camel.security.insecure-dev-policy=allow
 camel.security.secret-policy=fail
 ----
 
+With these settings, Camel logs warnings for insecure SSL and serialization options.
+It reports all plain-text secret violations together in one startup exception. The messages
+identify the property keys and omit their values.
+
+After startup, you can inject the `SecurityPolicyResult` bean to inspect warnings. It is the
+same result that Camel registers on the `CamelContext`. Allowed and exempt properties do
+not appear in the result.
+
 To exclude specific properties from all checks, use `allowed-properties`:
 
 [source,properties]
