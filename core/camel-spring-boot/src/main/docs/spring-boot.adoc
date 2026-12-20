@@ -512,6 +512,9 @@ The XML files should be Camel XML routes (*not* `<CamelContext>`) such as
 </routes>
 ----
 
+Spring Boot does not load Spring XML files with a `<camelContext>`, such as the `META-INF/spring/*.xml` files of an
+application that ran with the Spring `Main` of Camel. To use such a file, see xref:spring-boot-xml.adoc[Spring Boot XML].
+
 == Testing the JUnit 6 way
 
 For testing, Maven users will need to add the following dependencies to their `pom.xml`:
