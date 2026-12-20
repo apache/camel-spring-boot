@@ -26,6 +26,9 @@ Spring Boot maps its own `DispatcherServlet` to `/`. A mapping of `/*` takes pre
 container. So with `camel.servlet.mapping.context-path=/*`, the Camel servlet receives every request, and the Spring
 MVC controllers and the actuator endpoints on the same port no longer answer.
 
+To keep the actuator endpoints with a `/*` mapping, serve them on their own port, for example
+`management.server.port=8081`. The Camel servlet is not registered on the management port.
+
 To serve the routes at the root next to Spring MVC, use the xref:starters/platform-http.adoc[Platform HTTP starter]
 instead. It serves the routes through the `DispatcherServlet` of Spring Boot, with no servlet of its own.
 
