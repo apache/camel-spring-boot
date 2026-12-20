@@ -230,13 +230,6 @@
       "defaultValue": "org.apache.kafka.common.serialization.StringDeserializer"
     },
     {
-      "name": "camel.component.kafka-share.max-partition-fetch-bytes",
-      "type": "java.lang.Integer",
-      "description": "The maximum amount of data per partition that the broker returns (max.partition.fetch.bytes). The share consumer of the Kafka client in use (4.4) reads this setting but does not send it in its fetch requests, so a fetch is limited by fetchMaxBytes and maxPollRecords only.",
-      "sourceType": "org.apache.camel.component.kafka.share.springboot.KafkaShareComponentConfiguration",
-      "defaultValue": 1048576
-    },
-    {
       "name": "camel.component.kafka-share.max-poll-records",
       "type": "java.lang.Integer",
       "description": "The maximum number of records returned in a single call to poll(). With the batch_optimized acquire mode, a poll can return more records, to align with the batches of the topic.",
@@ -599,6 +592,15 @@
       "description": "Deserializer class for value that implements the Deserializer interface.",
       "sourceType": "org.apache.camel.component.kafka.share.springboot.KafkaShareComponentConfiguration",
       "defaultValue": "org.apache.kafka.common.serialization.StringDeserializer"
+    },
+    {
+      "name": "camel.component.kafka-share.max-partition-fetch-bytes",
+      "type": "java.lang.Integer",
+      "description": "Deprecated: this option has no effect on the share consumer. The maximum amount of data per partition that the broker returns (max.partition.fetch.bytes). The share consumer of the Kafka client in use (4.4) reads this setting but does not send it in its fetch requests, so a fetch is limited by fetchMaxBytes and maxPollRecords only. Deprecation note: The share consumer of the Kafka client does not use max.partition.fetch.bytes: it is not sent in the fetch requests. Use fetchMaxBytes and maxPollRecords instead.",
+      "sourceType": "org.apache.camel.component.kafka.share.springboot.KafkaShareComponentConfiguration",
+      "defaultValue": 1048576,
+      "deprecated": true,
+      "deprecation": {}
     }
   ],
   "hints": [],

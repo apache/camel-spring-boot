@@ -30,6 +30,7 @@ import org.apache.camel.spi.HeaderFilterStrategy;
 import org.apache.camel.spring.boot.ComponentConfigurationPropertiesCommon;
 import org.apache.camel.support.jsse.SSLContextParameters;
 import org.springframework.boot.context.properties.ConfigurationProperties;
+import org.springframework.boot.context.properties.DeprecatedConfigurationProperty;
 
 /**
  * Consume messages from Apache Kafka topics as a queue, using a share group.
@@ -244,11 +245,16 @@ public class KafkaShareComponentConfiguration
      */
     private String keyDeserializer = "org.apache.kafka.common.serialization.StringDeserializer";
     /**
-     * The maximum amount of data per partition that the broker returns
+     * Deprecated: this option has no effect on the share consumer. The maximum
+     * amount of data per partition that the broker returns
      * (max.partition.fetch.bytes). The share consumer of the Kafka client in
      * use (4.4) reads this setting but does not send it in its fetch requests,
      * so a fetch is limited by fetchMaxBytes and maxPollRecords only.
+     * Deprecation note: The share consumer of the Kafka client does not use
+     * max.partition.fetch.bytes: it is not sent in the fetch requests. Use
+     * fetchMaxBytes and maxPollRecords instead.
      */
+    @Deprecated
     private Integer maxPartitionFetchBytes = 1048576;
     /**
      * The maximum number of records returned in a single call to poll(). With
@@ -874,10 +880,13 @@ public class KafkaShareComponentConfiguration
         this.keyDeserializer = keyDeserializer;
     }
 
+    @Deprecated
+    @DeprecatedConfigurationProperty
     public Integer getMaxPartitionFetchBytes() {
         return maxPartitionFetchBytes;
     }
 
+    @Deprecated
     public void setMaxPartitionFetchBytes(Integer maxPartitionFetchBytes) {
         this.maxPartitionFetchBytes = maxPartitionFetchBytes;
     }
