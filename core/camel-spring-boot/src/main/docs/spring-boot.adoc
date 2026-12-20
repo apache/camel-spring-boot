@@ -73,7 +73,14 @@ or `application.yml` file.
 
 == Spring Boot Auto-Configuration
 
-The Spring Boot auto-configuration options are documented in the xref:starters/core.adoc[Core starter] page.
+The `camel.main.*` options have the same names as the options of Camel Main. They are listed in
+xref:components:others:main.adoc#_configuration_options[Camel Main configuration options], together with the other
+groups such as `camel.routecontroller.*` and `camel.health.*`. That page marks the groups that are only for Camel Main
+standalone. Some `camel.main.*` options are not used on Spring Boot either, see
+<<_removed_configuration_prefixes,Removed configuration prefixes>>.
+
+The options of the components, data formats and languages, such as `camel.component.file.*`, are listed on the page
+of their starter. See the xref:list.adoc[List of starters].
 
 == Auto-configured Camel context
 
@@ -180,6 +187,17 @@ public class MyRouter extends RouteBuilder {
 }
 ----
 
+Camel looks up these placeholders in the Spring environment, and Spring resolves `${...}` in the value it returns. A
+value with a Simple expression such as `Hello ${header.name}` then fails with `Could not resolve placeholder
+'header.name'`. Use the `$simple{...}` syntax of the Simple language in such a value, as Spring leaves it alone:
+
+[source,properties]
+----
+greeting = Hello $simple{header.name}
+----
+
+Then `simple("{{greeting}}")` in a route gives `Hello` followed by the `name` header.
+
 === Removed configuration prefixes
 
 The `+camel.springboot.*+` options were removed in Camel 4.13. Use the `+camel.main.*+` option of the same name instead,
@@ -269,8 +287,13 @@ public class MyAppConfig {
   CamelContextConfiguration contextConfiguration() {
     return new CamelContextConfiguration() {
       @Override
-      void beforeApplicationStart(CamelContext context) {
+      public void beforeApplicationStart(CamelContext context) {
         // your custom configuration goes here
+      }
+
+      @Override
+      public void afterApplicationStart(CamelContext context) {
+        // called once the CamelContext and its routes have started
       }
     };
   }
@@ -278,12 +301,56 @@ public class MyAppConfig {
 }
 ----
 
-Method `beforeApplicationStart` will
-be called just before the Spring context is started, so the
-`CamelContext` instance passed to this callback is
-fully auto-configured. You can add many instances of
-`CamelContextConfiguration` into your Spring context - all of them will
-be executed.
+Method `beforeApplicationStart` is called once the Spring application context is refreshed and the routes are added,
+just before the `CamelContext` is started. The `CamelContext` instance passed to this callback is fully
+auto-configured. Method `afterApplicationStart` is called once the `CamelContext` has started, so the routes may
+already process messages. You can add many instances of `CamelContextConfiguration` into your Spring context - all of
+them will be executed.
+
+== Running code once Camel has started
+
+The routes start when the Spring application context has been refreshed. A `@PostConstruct` method of a bean and the
+`configure()` method of a `RouteBuilder` run before that, so the routes are not started yet. To run code once Camel and
+its routes have started, use one of the following.
+
+The `afterApplicationStart` method of a `CamelContextConfiguration` bean, as shown above.
+
+An `EventNotifier` bean that listens for the `CamelContextStartedEvent`. Camel adds `EventNotifier` beans of the
+Spring context to the `CamelContext`:
+
+[source,java]
+----
+@Component
+public class MyStartedNotifier extends EventNotifierSupport {
+
+  @Override
+  public boolean isEnabled(CamelEvent event) {
+    return event instanceof CamelEvent.CamelContextStartedEvent;
+  }
+
+  @Override
+  public void notify(CamelEvent event) throws Exception {
+    // called once the CamelContext and its routes have started
+  }
+
+}
+----
+
+A route with a timer that fires only once:
+
+[source,java]
+----
+@Component
+public class MyStartupRoute extends RouteBuilder {
+
+  @Override
+  public void configure() throws Exception {
+    from("timer:startup?repeatCount=1")
+      .to("bean:myService?method=init");
+  }
+
+}
+----
 
 
 == Auto-configured consumer and producer templates
@@ -404,6 +471,19 @@ usually don't need to use this feature because the application is kept alive by 
 
 == Adding XML routes
 
+XML routes need the `camel-xml-io-dsl-starter`, which `camel-spring-boot-starter` does not include. For YAML routes,
+add the `camel-yaml-dsl-starter`. Without it, Camel fails at startup with
+`Cannot find RoutesBuilderLoader in classpath supporting file extension: xml`.
+
+[source,xml]
+----
+<dependency>
+    <groupId>org.apache.camel.springboot</groupId>
+    <artifactId>camel-xml-io-dsl-starter</artifactId>
+    <version>${camel.version}</version> <!-- use the same version as your Camel core version -->
+</dependency>
+----
+
 By default, you can put Camel XML routes in the classpath under the
 directory camel, which camel-spring-boot will auto-detect and include.
 You can configure the directory name or turn
@@ -486,7 +566,7 @@ public class MyApplicationTest {
 
 == Camel Spring Boot Native
 
-One of the most interesting features added to Spring Boot 3 is the support of GraalVM Native Image which allows you to reduce
+One of the most interesting features of Spring Boot is the support of GraalVM Native Image which allows you to reduce
 significantly the memory footprint and the startup time of your application. Those improvements are only possible thanks
 to the Ahead-Of-Time (AOT) compilation that relies on a closed-world assumption which means that everything needs to be
 known at build type, all dynamic aspects included such as reflection, JNI, Proxy, and resources loading from a ClassLoader.
@@ -518,7 +598,7 @@ camel.health.healthCheckThreadNamePrefix=CamelHealthTaskScheduler
 
 == Camel Readiness and Liveness State Indicators
 
-Camel specific Readiness and Liveness checks can be added to a Spring Boot 3 application including respectively in the
+Camel specific Readiness and Liveness checks can be added to a Spring Boot application including respectively in the
 readiness and livenss groups camelLivenessStateHealthIndicator and camelReadinessStateHealthIndicator. In particular:
 
 [source,properties]
@@ -536,6 +616,38 @@ management.endpoint.health.probes.enabled=true
 ----
 
 Finally, http://localhost:8080/actuator/health/liveness will show the updated probe.
+
+== Actuator endpoints
+
+With `spring-boot-starter-actuator` on the classpath, Camel adds the following actuator endpoints:
+
+[width="100%",cols="1m,3",options="header"]
+|===
+| Endpoint id | Description
+| camelroutes | The routes with their status and uptime. `/actuator/camelroutes/\{routeId}/info` shows one route, and
+`/actuator/camelroutes/\{routeId}/detail` adds its statistics when JMX is enabled. A `POST` to
+`/actuator/camelroutes/\{routeId}/\{action}` runs the action `start`, `stop`, `suspend`, `resume` or `reset` on the
+route.
+| camelroutecontroller | The ids of the routes that the supervising route controller manages
+(`camel.routecontroller.enabled=true`). The list is empty with the default route controller.
+| camel | The developer consoles. `/actuator/camel/\{id}` calls the consoles with the given ids, and `all` calls every
+console. It needs the `camel-console-starter` and `camel.main.dev-console-enabled=true`.
+|===
+
+Spring Boot exposes only the `health` endpoint over HTTP by default. Add the Camel endpoints with
+`management.endpoints.web.exposure.include`:
+
+[source,properties]
+----
+management.endpoints.web.exposure.include=health,camelroutes,camelroutecontroller
+----
+
+The `camelroutes` endpoint is read-only by default and refuses the actions. To allow them, turn off the read-only mode:
+
+[source,properties]
+----
+management.endpoint.camelroutes.read-only=false
+----
 
 == Management Access Log Control
 
