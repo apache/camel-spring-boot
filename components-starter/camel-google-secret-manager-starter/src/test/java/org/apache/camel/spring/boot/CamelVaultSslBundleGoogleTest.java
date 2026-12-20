@@ -37,9 +37,13 @@ import org.apache.camel.component.google.secret.manager.GoogleSecretManagerPrope
 import org.apache.camel.test.infra.google.secret.manager.services.GoogleSecretManagerService;
 import org.apache.camel.test.infra.google.secret.manager.services.GoogleSecretManagerServiceFactory;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.condition.DisabledIfSystemProperty;
 import org.junit.jupiter.api.extension.RegisterExtension;
 import org.springframework.core.io.ClassPathResource;
 
+// Remove once camel-test-infra uses a floci-gcp image whose amd64 binary runs on x86-64-v2 (CAMEL-28617)
+@DisabledIfSystemProperty(named = "ci.env.name", matches = "apache\\.org",
+                          disabledReason = "The floci-gcp image needs x86-64-v3 (AVX2), which the ASF Jenkins agents lack: https://github.com/floci-io/floci-gcp/issues/1009")
 class CamelVaultSslBundleGoogleTest {
 
     @RegisterExtension
