@@ -27,9 +27,13 @@ import org.apache.camel.test.infra.azure.key.vault.clients.AzureKeyVaultClientUt
 import org.apache.camel.test.infra.azure.key.vault.services.AzureKeyVaultService;
 import org.apache.camel.test.infra.azure.key.vault.services.AzureKeyVaultServiceFactory;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.condition.DisabledIfSystemProperty;
 import org.junit.jupiter.api.extension.RegisterExtension;
 import org.springframework.core.io.ClassPathResource;
 
+// Remove once camel-test-infra uses a floci-az image whose amd64 binary runs on x86-64-v2 (CAMEL-28617)
+@DisabledIfSystemProperty(named = "ci.env.name", matches = "apache\\.org",
+                          disabledReason = "The floci-az image needs x86-64-v3 (AVX2), which the ASF Jenkins agents lack: https://github.com/floci-io/floci-az/issues/1036")
 class CamelVaultSslBundleAzureTest {
 
     @RegisterExtension
