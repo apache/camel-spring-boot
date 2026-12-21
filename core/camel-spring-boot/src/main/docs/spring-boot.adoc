@@ -619,6 +619,26 @@ GraalVM native-image hints, as the experimental Ahead-Of-Time (AOT) support was 
 
 To build a native executable of a Camel application, use Camel Quarkus, which supports native mode.
 
+== Camel Health Check Details
+
+The `health` endpoint of Spring Boot shows only the overall status, unless
+`management.endpoint.health.show-details` is `always`, or `when-authorized` for an authenticated caller.
+Then `camel.health.exposure-level` decides how much of each Camel health check is shown:
+
+* `default`: the state and details of each check, with the message of an error, but without the metadata of the check
+(such as endpoint URIs) and without the stack trace of the error.
+* `full`: all the details, including the metadata and the stack trace.
+* `oneline`: only the state of each check.
+
+[source,properties]
+----
+management.endpoint.health.show-details=always
+camel.health.exposure-level=full
+----
+
+The Camel Observability Services starter sets `show-details` to `when-authorized`, see
+xref:starters/observability-services.adoc#_health_detail_exposure[Health detail exposure].
+
 == Camel Asynchronous Health Checks
 
 Camel health checks can be executed asynchronously via a Task Scheduler so that the result can be cached and the actual health check is executed in background every few seconds. Asynchronous Camel health checks are disabled by default but can be enabled with the following property:
