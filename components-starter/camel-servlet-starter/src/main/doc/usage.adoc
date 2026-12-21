@@ -1,0 +1,35 @@
+The starter registers the Camel servlet (`CamelHttpTransportServlet`) in the embedded servlet container of Spring
+Boot. By default, it is mapped to `+/camel/*+`. So a route `from("servlet:/hello")` is served at `/camel/hello`. The
+REST DSL services that use the servlet component are served below `/camel/` as well.
+
+=== Changing the mapping
+
+Set the mapping with the `camel.servlet.mapping.context-path` property:
+
+[source,properties]
+----
+camel.servlet.mapping.context-path=/api/*
+----
+
+Before Camel 3.10, the properties were named `+camel.component.servlet.mapping.*+`. Spring Boot ignores the old names.
+The starter logs a WARN for each old name that is set, with the name to use instead.
+
+The `server.servlet.context-path` property of Spring Boot comes in front of the mapping. With
+`server.servlet.context-path=/app`, the route above is served at `/app/camel/hello`.
+
+The `camel.rest.context-path` property does not change where the servlet component serves the REST DSL services.
+The servlet mapping decides that.
+
+=== Mapping to the root
+
+Spring Boot maps its own `DispatcherServlet` to `/`. A mapping of `+/*+` takes precedence over `/` in a servlet
+container. So with `+camel.servlet.mapping.context-path=/*+`, the Camel servlet receives every request, and the Spring
+MVC controllers and the actuator endpoints on the same port no longer answer.
+
+To keep the actuator endpoints with a `+/*+` mapping, serve them on their own port, for example
+`management.server.port=8081`. The Camel servlet is not registered on the management port.
+
+To serve the routes at the root next to Spring MVC, use the xref:starters/platform-http.adoc[Platform HTTP starter]
+instead. It serves the routes through the `DispatcherServlet` of Spring Boot, with no servlet of its own.
+
+To turn off the servlet mapping, set `camel.servlet.mapping.enabled=false`.
