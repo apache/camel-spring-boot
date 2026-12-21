@@ -7,7 +7,7 @@ Read, create, update and delete the posts and users of a WordPress site with the
 
 == What's inside
 
-* xref:{csb-camel-components}::wordpress-component.adoc[WordPress component], URI syntax: `wordpress:operation`
+* xref:{csb-camel-components}::wordpress-component.adoc[WordPress component], URI syntax: `wordpress:operation:operationDetail`
 
 Please refer to the above links for usage and configuration details.
 

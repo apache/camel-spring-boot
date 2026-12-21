@@ -766,7 +766,7 @@
     {
       "name": "camel.main.load-type-converters",
       "type": "java.lang.Boolean",
-      "description": "Whether to load custom type converters by scanning classpath. This is used for backwards compatibility with Camel 2.x. It's recommended to migrate to use fast type converter loading by setting Converter(loader = true) on your custom type converter classes.",
+      "description": "Whether to load custom type converters by scanning classpath. This is used for backwards compatibility with Camel 2.x. It's recommended to migrate to use fast type converter loading by setting Converter(generateLoader = true) on your custom type converter classes.",
       "sourceType": "org.apache.camel.spring.boot.CamelConfigurationProperties$Main",
       "defaultValue": false
     },

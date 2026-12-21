@@ -365,7 +365,7 @@
     {
       "name": "camel.component.kafka-share.sasl-jaas-config",
       "type": "java.lang.String",
-      "description": "Expose the kafka sasl.jaas.config parameter Example: org.apache.kafka.common.security.plain.PlainLoginModule required username=USERNAME password=PASSWORD;",
+      "description": "Expose the kafka sasl.jaas.config parameter Example: org.apache.kafka.common.security.plain.PlainLoginModule required username=\"USERNAME\" password=\"PASSWORD\";",
       "sourceType": "org.apache.camel.component.kafka.share.springboot.KafkaShareComponentConfiguration"
     },
     {

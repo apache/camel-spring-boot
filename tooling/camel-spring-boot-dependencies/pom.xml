@@ -63,7 +63,7 @@
       <dependency>
         <groupId>com.aliyun</groupId>
         <artifactId>sls20201230</artifactId>
-        <version>5.18.1</version>
+        <version>5.19.1</version>
       </dependency>
       <dependency>
         <groupId>com.aliyun</groupId>
@@ -73,7 +73,7 @@
       <dependency>
         <groupId>com.aliyun</groupId>
         <artifactId>tea-openapi</artifactId>
-        <version>0.3.21</version>
+        <version>0.3.22</version>
       </dependency>
       <dependency>
         <groupId>com.aliyun</groupId>
@@ -119,17 +119,17 @@
       <dependency>
         <groupId>eu.maveniverse.maven.mima.runtime</groupId>
         <artifactId>embedded-maven</artifactId>
-        <version>3.0.2</version>
+        <version>3.0.4</version>
       </dependency>
       <dependency>
         <groupId>eu.maveniverse.maven.mima.runtime</groupId>
         <artifactId>standalone-static</artifactId>
-        <version>3.0.2</version>
+        <version>3.0.4</version>
       </dependency>
       <dependency>
         <groupId>eu.maveniverse.maven.mima</groupId>
         <artifactId>context</artifactId>
-        <version>3.0.2</version>
+        <version>3.0.4</version>
       </dependency>
       <dependency>
         <groupId>io.apicurio</groupId>
@@ -290,37 +290,37 @@
       <dependency>
         <groupId>io.micrometer</groupId>
         <artifactId>micrometer-commons</artifactId>
-        <version>1.18.0</version>
+        <version>1.18.1</version>
       </dependency>
       <dependency>
         <groupId>io.micrometer</groupId>
         <artifactId>micrometer-observation</artifactId>
-        <version>1.18.0</version>
+        <version>1.18.1</version>
       </dependency>
       <dependency>
         <groupId>io.micrometer</groupId>
         <artifactId>micrometer-registry-jmx</artifactId>
-        <version>1.18.0</version>
+        <version>1.18.1</version>
       </dependency>
       <dependency>
         <groupId>io.micrometer</groupId>
         <artifactId>micrometer-registry-prometheus</artifactId>
-        <version>1.18.0</version>
+        <version>1.18.1</version>
       </dependency>
       <dependency>
         <groupId>io.micrometer</groupId>
         <artifactId>micrometer-tracing</artifactId>
-        <version>1.8.0</version>
+        <version>1.8.1</version>
       </dependency>
       <dependency>
         <groupId>io.micrometer</groupId>
         <artifactId>micrometer-tracing-bridge-otel</artifactId>
-        <version>1.8.0</version>
+        <version>1.8.1</version>
       </dependency>
       <dependency>
         <groupId>io.micrometer</groupId>
         <artifactId>micrometer-tracing-test</artifactId>
-        <version>1.8.0</version>
+        <version>1.8.1</version>
       </dependency>
       <dependency>
         <groupId>io.opentelemetry.proto</groupId>
