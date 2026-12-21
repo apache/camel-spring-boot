@@ -59,10 +59,10 @@ names and their state.
 === Camel health exposure level
 
 `camel.health.exposure-level` is left at its Camel default of `default`, which filters health check metadata —
-endpoint URIs, route and consumer identifiers — out of the health response while keeping the check names,
-error messages and stack traces that tell you what failed.
+endpoint URIs, route and consumer identifiers — out of the health response while keeping the check names and
+error messages that tell you what failed. The stack trace of an error is only added at `full`.
 
-If you want the metadata as well, opt in:
+If you want the metadata and the stack traces as well, opt in:
 
 [source,properties]
 ----

@@ -455,6 +455,9 @@ for example in a `CamelTestSupport` test:
 | `"a,b"` to `List` | a list with the elements `a` and `b` | no conversion (`null`)
 |===
 
+A test of such a route with `@CamelSpringBootTest` (see <<Testing the JUnit 6 way>>) runs with the bridge, like the
+application. To get the same result in both, convert explicitly, such as with `String.join(",", list)` in a processor.
+
 To turn the bridge off, set `camel.main.type-conversion=false` (the default is `true`). Then Camel
 Spring Boot registers neither the bridge nor the `typeConverter` bean, and only Camel's own type
 converters are used.
