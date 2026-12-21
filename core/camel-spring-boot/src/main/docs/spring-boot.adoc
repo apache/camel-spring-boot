@@ -151,6 +151,16 @@ public class MyRouterConfiguration {
 }
 ----
 
+The routes are the `RouteBuilder` beans of the Spring context, so a `RouteBuilder` is only found when Spring creates it
+as a bean. Spring Boot scans for `@Component` classes only in the package of the `@SpringBootApplication` class and
+below. For a `RouteBuilder` in another package, or in a library JAR, do one of the following:
+
+* add its package with `@SpringBootApplication(scanBasePackages = ...)` or `@ComponentScan`
+* import the class with `@Import(MyRouter.class)`
+* declare it as a `@Bean`, as above
+* in a library, register it from an auto-configuration that the library lists in
+`META-INF/spring/org.springframework.boot.autoconfigure.AutoConfiguration.imports`
+
 == Camel properties
 
 Spring Boot auto-configuration automatically connects
