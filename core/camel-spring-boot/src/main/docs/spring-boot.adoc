@@ -485,6 +485,35 @@ controller: Spring Boot would not stop it, and its in-flight exchanges would be 
 Applications using web modules (e.g. importing the `org.springframework.boot:spring-boot-web-starter` module),
 usually don't need to use this feature because the application is kept alive by the presence of other non-daemon threads.
 
+== Stopping when the work is done
+
+A batch application can stop by itself when its work is done, with the duration options of
+xref:components:others:main.adoc[Camel Main]:
+
+[width="100%",cols="1,3",options="header"]
+|===
+| Option | Description
+| `camel.main.duration-max-seconds` | Stop after this many seconds.
+| `camel.main.duration-max-idle-seconds` | Stop when Camel has been idle for this many seconds: no new message, and no
+message inflight.
+| `camel.main.duration-max-messages` | Stop after this many messages are done (completed or failed).
+| `camel.main.duration-max-action` | `shutdown` (the default) stops the application. `stop` only stops the routes, and
+the application keeps running. It applies to the idle and messages limits, not to `duration-max-seconds`.
+|===
+
+Without the run controller, Camel closes the Spring application context when a limit is hit. An application without a
+web server needs the run controller to keep running until then (see <<_keeping_the_application_alive,Keeping the
+application alive>>). With the run controller, Camel stops the CamelContext, and the JVM exits once no other non-daemon
+thread keeps it running.
+
+For example, to import the files of a directory and stop when no new file came for 10 seconds:
+
+[source,properties]
+----
+camel.main.run-controller = true
+camel.main.duration-max-idle-seconds = 10
+----
+
 == Adding XML routes
 
 XML routes need the `camel-xml-io-dsl-starter`, which `camel-spring-boot-starter` does not include. For YAML routes,
