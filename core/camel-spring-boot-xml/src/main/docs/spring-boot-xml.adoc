@@ -63,3 +63,7 @@ The file `src/main/resources/camel-context.xml` declares the routes in a `<camel
 This `<camelContext>` is the `CamelContext` of the application: Spring Boot does not create a second one. The
 starter configures it with the `camel.*` properties of Spring Boot, such as `camel.main.name`. The `RouteBuilder`
 beans of the application are added to it too, so Java and XML routes run in the same `CamelContext`.
+
+The timer does not keep the JVM running. In an application without a web server, also set
+`camel.main.run-controller=true`, or the application exits before the timer fires. See
+xref:spring-boot.adoc#_keeping_the_application_alive[Keeping the application alive].

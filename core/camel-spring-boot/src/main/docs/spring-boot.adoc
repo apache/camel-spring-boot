@@ -73,10 +73,10 @@ or `application.yml` file.
 
 == Spring Boot Auto-Configuration
 
-The `camel.main.*` options have the same names as the options of Camel Main. They are listed in
+The `+camel.main.*+` options have the same names as the options of Camel Main. They are listed in
 xref:components:others:main.adoc#_configuration_options[Camel Main configuration options], together with the other
-groups such as `camel.routecontroller.*` and `camel.health.*`. That page marks the groups that are only for Camel Main
-standalone. Some `camel.main.*` options are not used on Spring Boot either, see
+groups such as `+camel.routecontroller.*+` and `+camel.health.*+`. That page marks the groups that are only for Camel Main
+standalone. Some `+camel.main.*+` options are not used on Spring Boot either, see
 <<_removed_configuration_prefixes,Removed configuration prefixes>>.
 
 The options of the components, data formats and languages, such as `camel.component.file.*`, are listed on the page
@@ -206,7 +206,7 @@ value with a Simple expression such as `Hello ${header.name}` then fails with `C
 greeting = Hello $simple{header.name}
 ----
 
-Then `simple("{{greeting}}")` in a route gives `Hello` followed by the `name` header.
+Then `+simple("{{greeting}}")+` in a route gives `Hello` followed by the `name` header.
 
 === Removed configuration prefixes
 
@@ -314,14 +314,19 @@ public class MyAppConfig {
 Method `beforeApplicationStart` is called once the Spring application context is refreshed and the routes are added,
 just before the `CamelContext` is started. The `CamelContext` instance passed to this callback is fully
 auto-configured. Method `afterApplicationStart` is called once the `CamelContext` has started, so the routes may
-already process messages. You can add many instances of `CamelContextConfiguration` into your Spring context - all of
-them will be executed.
+already process messages (not with the supervising route controller, see
+<<_running_code_once_camel_has_started,Running code once Camel has started>>). You can add many instances of
+`CamelContextConfiguration` into your Spring context - all of them will be executed.
 
 == Running code once Camel has started
 
 The routes start when the Spring application context has been refreshed. A `@PostConstruct` method of a bean and the
 `configure()` method of a `RouteBuilder` run before that, so the routes are not started yet. To run code once Camel and
 its routes have started, use one of the following.
+
+NOTE: With the supervising route controller (`camel.routecontroller.enabled=true`), the routes start after
+`afterApplicationStart` and the `CamelContextStartedEvent`, and the supervised routes only after
+`camel.routecontroller.initial-delay` when it is set. So the routes may still be stopped when this code runs.
 
 The `afterApplicationStart` method of a `CamelContextConfiguration` bean, as shown above.
 
@@ -361,6 +366,10 @@ public class MyStartupRoute extends RouteBuilder {
 
 }
 ----
+
+The timer does not keep the JVM running. In an application without a web server, also set
+`camel.main.run-controller=true`, or the application exits before the timer fires (see
+<<_keeping_the_application_alive,Keeping the application alive>>).
 
 
 == Auto-configured consumer and producer templates
@@ -529,9 +538,9 @@ camel.main.duration-max-idle-seconds = 10
 
 == Adding XML routes
 
-XML routes need the `camel-xml-io-dsl-starter`, which `camel-spring-boot-starter` does not include. For YAML routes,
-add the `camel-yaml-dsl-starter`. Without it, Camel fails at startup with
-`Cannot find RoutesBuilderLoader in classpath supporting file extension: xml`.
+XML routes need the `camel-xml-io-dsl-starter`, which `camel-spring-boot-starter` does not include. Without it, Camel
+fails at startup with `Cannot find RoutesBuilderLoader in classpath supporting file extension: xml`. For YAML routes,
+add the `camel-yaml-dsl-starter`.
 
 [source,xml]
 ----
@@ -636,12 +645,13 @@ To build a native executable of a Camel application, use Camel Quarkus, which su
 
 The `health` endpoint of Spring Boot shows only the overall status, unless
 `management.endpoint.health.show-details` is `always`, or `when-authorized` for an authenticated caller.
-Then `camel.health.exposure-level` decides how much of each Camel health check is shown:
+Then `camel.health.exposure-level` decides which Camel health checks are shown, and how much of each:
 
-* `default`: the state and details of each check, with the message of an error, but without the metadata of the check
-(such as endpoint URIs) and without the stack trace of the error.
-* `full`: all the details, including the metadata and the stack trace.
-* `oneline`: only the state of each check.
+* `default`: the checks that are DOWN (if none, those that are not UP; if all are UP, a single check), with their
+details, such as the endpoint URI, and the message of an error, but without the metadata of the check (its invocation
+and failure counters and times) and without the stack trace of the error.
+* `full`: all the checks, with all the details, including the metadata and the stack trace.
+* `oneline`: a single check, chosen the same way as for `default`, with only its state.
 
 [source,properties]
 ----
@@ -722,6 +732,10 @@ The `camelroutes` endpoint is read-only by default and refuses the actions. To a
 ----
 management.endpoint.camelroutes.read-only=false
 ----
+
+WARNING: Be careful with exposing the `camel` endpoint. A `GET` of `/actuator/camel/all` also calls the consoles that
+change state, even when the access to the endpoints is limited to read-only. For example, the `heap-dump` console writes
+a heap dump file to the working directory on every call. Call the consoles you need by their id instead of `all`.
 
 == Management Access Log Control
 
