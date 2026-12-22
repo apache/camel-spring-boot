@@ -124,9 +124,9 @@ public class MiloBrowseComponentConfiguration
     private String keyStorePassword;
     /**
      * The type of the key store of keyStoreUrl, as a java.security.KeyStore
-     * type. The default is PKCS12.
+     * type.
      */
-    private String keyStoreType;
+    private String keyStoreType = "PKCS12";
     /**
      * The URL of the key store with the certificate and the private key of the
      * client, for example file:/etc/opcua/client.p12. A security policy other

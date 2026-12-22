@@ -41,6 +41,7 @@ public class WeaviateVectorDbComponentConverter implements GenericConverter {
     public Set<ConvertiblePair> getConvertibleTypes() {
         Set<ConvertiblePair> answer = new LinkedHashSet<>();
         answer.add(new ConvertiblePair(String.class, org.apache.camel.component.weaviate.WeaviateVectorDbConfiguration.class));
+        answer.add(new ConvertiblePair(String.class, io.weaviate.client6.v1.api.WeaviateClient.class));
         return answer;
     }
 

@@ -341,7 +341,8 @@
       "name": "camel.component.amqp.host",
       "type": "java.lang.String",
       "description": "The host name or IP address of the AMQP broker, default localhost. The component connects to amqp:\/\/host:port (amqps:\/\/ with useSsl) when neither brokerUrl nor connectionFactory is set.",
-      "sourceType": "org.apache.camel.component.amqp.springboot.AMQPComponentConfiguration"
+      "sourceType": "org.apache.camel.component.amqp.springboot.AMQPComponentConfiguration",
+      "defaultValue": "localhost"
     },
     {
       "name": "camel.component.amqp.idle-consumer-limit",
@@ -498,14 +499,15 @@
     {
       "name": "camel.component.amqp.password",
       "type": "java.lang.String",
-      "description": "Password to use with the ConnectionFactory. You can also configure username\/password directly on the ConnectionFactory.",
+      "description": "Password to use with the ConnectionFactory. You can also configure username\/password directly on the ConnectionFactory. See username for the connection factories that do not support it.",
       "sourceType": "org.apache.camel.component.amqp.springboot.AMQPComponentConfiguration"
     },
     {
       "name": "camel.component.amqp.port",
       "type": "java.lang.Integer",
       "description": "The port of the AMQP broker, default 5672, also with useSsl. It is used with host when neither brokerUrl nor connectionFactory is set.",
-      "sourceType": "org.apache.camel.component.amqp.springboot.AMQPComponentConfiguration"
+      "sourceType": "org.apache.camel.component.amqp.springboot.AMQPComponentConfiguration",
+      "defaultValue": 5672
     },
     {
       "name": "camel.component.amqp.preserve-message-qos",
@@ -795,12 +797,13 @@
       "name": "camel.component.amqp.use-topic-prefix",
       "type": "java.lang.Boolean",
       "description": "Whether the connection factory that the component creates, from brokerUrl or from host and port, adds the topic:\/\/ prefix to the address of each topic (the topicPrefix option of Qpid JMS). The prefix is added unless this is false. A connectionFactory that you set yourself is not changed.",
-      "sourceType": "org.apache.camel.component.amqp.springboot.AMQPComponentConfiguration"
+      "sourceType": "org.apache.camel.component.amqp.springboot.AMQPComponentConfiguration",
+      "defaultValue": true
     },
     {
       "name": "camel.component.amqp.username",
       "type": "java.lang.String",
-      "description": "Username to use with the ConnectionFactory. You can also configure username\/password directly on the ConnectionFactory.",
+      "description": "Username to use with the ConnectionFactory. You can also configure username\/password directly on the ConnectionFactory. Cannot be used when the connectionFactory that you set, or that is autowired, is a Spring SingleConnectionFactory or CachingConnectionFactory: set the credentials on its target connection factory instead.",
       "sourceType": "org.apache.camel.component.amqp.springboot.AMQPComponentConfiguration"
     },
     {

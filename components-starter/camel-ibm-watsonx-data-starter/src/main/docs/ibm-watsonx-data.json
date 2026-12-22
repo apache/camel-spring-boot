@@ -83,7 +83,7 @@
     {
       "name": "camel.component.ibm-watsonx-data.schema-name",
       "type": "java.lang.String",
-      "description": "The name of the schema for deleteSchema and the table operations, except registerTable; getAllColumns returns only the columns of this schema. The CamelIBMWatsonxDataSchemaName header overrides it. createSchema ignores this option and takes the name of the new schema from the header only.",
+      "description": "The name of the schema for createSchema, deleteSchema and the table operations, except registerTable; getAllColumns returns only the columns of this schema. The CamelIBMWatsonxDataSchemaName header overrides it.",
       "sourceType": "org.apache.camel.component.ibm.watsonx.data.springboot.WatsonxDataComponentConfiguration"
     },
     {

@@ -153,7 +153,7 @@
     {
       "name": "camel.component.azure-storage-blob.credential-type",
       "type": "org.apache.camel.component.azure.common.CredentialType",
-      "description": "How the client authenticates when serviceClient is not set. SHARED_ACCOUNT_KEY uses accountName and accessKey, or the credentials option if it is set. SHARED_KEY_CREDENTIAL uses the credentials option. AZURE_SAS uses sasToken. AZURE_IDENTITY uses azureClientId, azureClientSecret and azureTenantId when all three are set, and otherwise the DefaultAzureCredential of azure-identity, which takes the identity from environment variables, a managed identity or a developer tool login. If not set, SHARED_KEY_CREDENTIAL is used when credentials is set, and otherwise AZURE_IDENTITY.",
+      "description": "How the client authenticates when serviceClient is not set. SHARED_ACCOUNT_KEY uses accountName and accessKey, or the credentials option if it is set. SHARED_KEY_CREDENTIAL uses the credentials option. AZURE_SAS uses sasToken. AZURE_IDENTITY uses azureClientId, azureClientSecret and azureTenantId when all three are set, and otherwise the DefaultAzureCredential of azure-identity, which takes the identity from environment variables, a managed identity or a developer tool login. If not set, SHARED_KEY_CREDENTIAL is used when credentials is set, and otherwise AZURE_IDENTITY. The endpoint fails to start with any other value.",
       "sourceType": "org.apache.camel.component.azure.storage.blob.springboot.BlobComponentConfiguration",
       "defaultValue": "azure-identity"
     },

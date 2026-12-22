@@ -49,7 +49,7 @@
     {
       "name": "camel.component.azure-storage-queue.credential-type",
       "type": "org.apache.camel.component.azure.common.CredentialType",
-      "description": "How the client authenticates when serviceClient is not set. SHARED_ACCOUNT_KEY and SHARED_KEY_CREDENTIAL both use the credentials option if it is set, and otherwise accountName and accessKey. AZURE_IDENTITY uses the DefaultAzureCredential of azure-identity, which takes the identity from environment variables, a managed identity or a developer tool login. If not set, SHARED_KEY_CREDENTIAL is used when credentials is set, and otherwise SHARED_ACCOUNT_KEY.",
+      "description": "How the client authenticates when serviceClient is not set. SHARED_ACCOUNT_KEY and SHARED_KEY_CREDENTIAL both use the credentials option if it is set, and otherwise accountName and accessKey. AZURE_IDENTITY uses the DefaultAzureCredential of azure-identity, which takes the identity from environment variables, a managed identity or a developer tool login. If not set, SHARED_KEY_CREDENTIAL is used when credentials is set, and otherwise SHARED_ACCOUNT_KEY. The endpoint fails to start with any other value.",
       "sourceType": "org.apache.camel.component.azure.storage.queue.springboot.QueueComponentConfiguration",
       "defaultValue": "shared-account-key"
     },
@@ -108,7 +108,8 @@
       "name": "camel.component.azure-storage-queue.operation",
       "type": "org.apache.camel.component.azure.storage.queue.QueueOperationDefinition",
       "description": "The operation that the producer performs. The CamelAzureStorageQueueOperation header replaces this option. If neither is set, the producer performs sendMessage.",
-      "sourceType": "org.apache.camel.component.azure.storage.queue.springboot.QueueComponentConfiguration"
+      "sourceType": "org.apache.camel.component.azure.storage.queue.springboot.QueueComponentConfiguration",
+      "defaultValue": "sendmessage"
     },
     {
       "name": "camel.component.azure-storage-queue.pop-receipt",

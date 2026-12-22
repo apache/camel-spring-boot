@@ -88,7 +88,10 @@ public class SqlComponentConfiguration
      * time when more rows are needed (Statement.setFetchSize), for the
      * endpoints that do not set their own. It is a hint that the driver may
      * ignore: a higher value reads a large result faster at the cost of memory.
-     * 0 (the default) does not set it, so the driver default applies.
+     * 0 (the default) does not set it, so the driver default applies. A
+     * negative value is passed to the driver as well: the MySQL driver reads
+     * the rows one at a time with -2147483648 (Integer.MIN_VALUE). Most drivers
+     * reject any other negative value.
      */
     private Integer fetchSize;
     /**

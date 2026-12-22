@@ -137,7 +137,7 @@ public class BedrockComponentConfiguration
      * uses its default profile, which the AWS_PROFILE environment variable can
      * change.
      */
-    private String profileCredentialsName = "false";
+    private String profileCredentialsName;
     /**
      * The AWS region of Amazon Bedrock, as a region ID such as us-east-1, which
      * is the value of Region.US_EAST_1.id(). If not set, the AWS SDK takes the
@@ -188,8 +188,10 @@ public class BedrockComponentConfiguration
      * for the streaming operations: invokeTextModelStreaming, its deprecated
      * variants and converseStream. When it is not set, the endpoint builds one
      * from the credentials, region, proxy and endpoint override options, also
-     * when bedrockRuntimeClient is set. The Camel endpoint does not close a
-     * client that is set or autowired. The option is a
+     * when bedrockRuntimeClient is set: without credentials options, that
+     * client uses the default credentials provider chain of the AWS SDK. The
+     * Camel endpoint does not close a client that is set or autowired. The
+     * option is a
      * software.amazon.awssdk.services.bedrockruntime.BedrockRuntimeAsyncClient
      * type.
      */
@@ -200,10 +202,13 @@ public class BedrockComponentConfiguration
      * the operations that do not stream: invokeTextModel, invokeImageModel,
      * invokeEmbeddingsModel, converse and applyGuardrail. When this option is
      * set or autowired, the credentials, region, proxy, endpoint override and
-     * trustAllCertificates options are not used for this client. The Camel
-     * endpoint does not close a client that is set or autowired. The option is
-     * a software.amazon.awssdk.services.bedrockruntime.BedrockRuntimeClient
-     * type.
+     * trustAllCertificates options are not used for this client. When it is not
+     * set, the endpoint builds one from these options, also when
+     * bedrockRuntimeAsyncClient is set: without credentials options, that
+     * client uses the default credentials provider chain of the AWS SDK. The
+     * Camel endpoint does not close a client that is set or autowired. The
+     * option is a
+     * software.amazon.awssdk.services.bedrockruntime.BedrockRuntimeClient type.
      */
     private BedrockRuntimeClient bedrockRuntimeClient;
     /**
@@ -237,16 +242,18 @@ public class BedrockComponentConfiguration
     private Protocol proxyProtocol = Protocol.HTTPS;
     /**
      * The access key ID of the AWS credentials, used together with the
-     * secretKey option. It is required, unless bedrockRuntimeClient is set or
-     * useDefaultCredentialsProvider or useProfileCredentialsProvider is true.
-     * It is also required when useSessionCredentials is true.
+     * secretKey option. It is required, unless bedrockRuntimeClient or
+     * bedrockRuntimeAsyncClient is set or useDefaultCredentialsProvider or
+     * useProfileCredentialsProvider is true. It is also required when
+     * useSessionCredentials is true.
      */
     private String accessKey;
     /**
      * The secret access key of the AWS credentials, used together with the
-     * accessKey option. It is required, unless bedrockRuntimeClient is set or
-     * useDefaultCredentialsProvider or useProfileCredentialsProvider is true.
-     * It is also required when useSessionCredentials is true.
+     * accessKey option. It is required, unless bedrockRuntimeClient or
+     * bedrockRuntimeAsyncClient is set or useDefaultCredentialsProvider or
+     * useProfileCredentialsProvider is true. It is also required when
+     * useSessionCredentials is true.
      */
     private String secretKey;
     /**

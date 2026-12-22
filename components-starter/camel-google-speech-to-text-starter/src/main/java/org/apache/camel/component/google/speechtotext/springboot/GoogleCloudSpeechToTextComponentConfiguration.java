@@ -16,6 +16,8 @@
  */
 package org.apache.camel.component.google.speechtotext.springboot;
 
+import com.google.cloud.speech.v1.SpeechClient;
+import org.apache.camel.component.google.speechtotext.GoogleCloudSpeechToTextConfiguration;
 import org.apache.camel.spring.boot.ComponentConfigurationPropertiesCommon;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 
@@ -35,6 +37,34 @@ public class GoogleCloudSpeechToTextComponentConfiguration
      */
     private Boolean enabled;
     /**
+     * The component configuration. The option is a
+     * org.apache.camel.component.google.speechtotext.GoogleCloudSpeechToTextConfiguration type.
+     */
+    private GoogleCloudSpeechToTextConfiguration configuration;
+    /**
+     * The service account key file (JSON) used to create the SpeechClient. It
+     * is loaded as a resource with the classpath:, file:, http: or https:
+     * prefix, and a value without a prefix is read from the classpath. When not
+     * set, the Application Default Credentials are used, for example from the
+     * GOOGLE_APPLICATION_CREDENTIALS environment variable. Not used when the
+     * client option is set.
+     */
+    private String serviceAccountKey;
+    /**
+     * The encoding of the audio in the message body, as a name of the
+     * RecognitionConfig.AudioEncoding enum: ENCODING_UNSPECIFIED, LINEAR16,
+     * FLAC, MULAW, AMR, AMR_WB, OGG_OPUS, SPEEX_WITH_HEADER_BYTE, MP3 or
+     * WEBM_OPUS. Use ENCODING_UNSPECIFIED to let the service read the encoding
+     * from the header of a FLAC or WAV file. Google documents MP3 as available
+     * only in the v1p1beta1 API, while this component calls the v1 API.
+     */
+    private String encoding = "LINEAR16";
+    /**
+     * The language of the speech in the audio, as a BCP-47 language tag such as
+     * en-US or fr-FR.
+     */
+    private String languageCode = "en-US";
+    /**
      * Whether the producer should be started lazy (on the first message). By
      * starting lazy you can use this to allow CamelContext and routes to
      * startup in situations where a producer may otherwise fail during starting
@@ -46,6 +76,20 @@ public class GoogleCloudSpeechToTextComponentConfiguration
      */
     private Boolean lazyStartProducer = false;
     /**
+     * Whether the message body is a RecognizeRequest of the Google Cloud SDK,
+     * which is sent as it is. The request then carries the audio and its
+     * RecognitionConfig, so the operation, encoding, sampleRateHertz and
+     * languageCode options and the operation header are not used.
+     */
+    private Boolean pojoRequest = false;
+    /**
+     * The sample rate in Hertz of the audio in the message body, from 8000 to
+     * 48000. When not set, no rate is sent, which works for FLAC and WAV files
+     * that carry it in their header. The service requires it for the other
+     * encodings.
+     */
+    private Integer sampleRateHertz;
+    /**
      * Whether autowiring is enabled. This is used for automatic autowiring
      * options (the option must be marked as autowired) by looking up in the
      * registry to find if there is a single instance of matching type, which
@@ -54,6 +98,48 @@ public class GoogleCloudSpeechToTextComponentConfiguration
      * etc.
      */
     private Boolean autowiredEnabled = true;
+    /**
+     * The SpeechClient to use for the calls. When not set, a single
+     * SpeechClient in the registry is used, otherwise the endpoint creates one
+     * with the serviceAccountKey or the Application Default Credentials and
+     * closes it when it stops. A client that is set or autowired is not closed
+     * by the endpoint. The option is a com.google.cloud.speech.v1.SpeechClient
+     * type.
+     */
+    private SpeechClient client;
+
+    public GoogleCloudSpeechToTextConfiguration getConfiguration() {
+        return configuration;
+    }
+
+    public void setConfiguration(
+            GoogleCloudSpeechToTextConfiguration configuration) {
+        this.configuration = configuration;
+    }
+
+    public String getServiceAccountKey() {
+        return serviceAccountKey;
+    }
+
+    public void setServiceAccountKey(String serviceAccountKey) {
+        this.serviceAccountKey = serviceAccountKey;
+    }
+
+    public String getEncoding() {
+        return encoding;
+    }
+
+    public void setEncoding(String encoding) {
+        this.encoding = encoding;
+    }
+
+    public String getLanguageCode() {
+        return languageCode;
+    }
+
+    public void setLanguageCode(String languageCode) {
+        this.languageCode = languageCode;
+    }
 
     public Boolean getLazyStartProducer() {
         return lazyStartProducer;
@@ -63,11 +149,35 @@ public class GoogleCloudSpeechToTextComponentConfiguration
         this.lazyStartProducer = lazyStartProducer;
     }
 
+    public Boolean getPojoRequest() {
+        return pojoRequest;
+    }
+
+    public void setPojoRequest(Boolean pojoRequest) {
+        this.pojoRequest = pojoRequest;
+    }
+
+    public Integer getSampleRateHertz() {
+        return sampleRateHertz;
+    }
+
+    public void setSampleRateHertz(Integer sampleRateHertz) {
+        this.sampleRateHertz = sampleRateHertz;
+    }
+
     public Boolean getAutowiredEnabled() {
         return autowiredEnabled;
     }
 
     public void setAutowiredEnabled(Boolean autowiredEnabled) {
         this.autowiredEnabled = autowiredEnabled;
+    }
+
+    public SpeechClient getClient() {
+        return client;
+    }
+
+    public void setClient(SpeechClient client) {
+        this.client = client;
     }
 }

@@ -15,3 +15,4 @@
 ## limitations under the License.
 ## ---------------------------------------------------------------------------
 org.apache.camel.component.google.speechtotext.springboot.GoogleCloudSpeechToTextComponentAutoConfiguration
+org.apache.camel.component.google.speechtotext.springboot.GoogleCloudSpeechToTextComponentConverter

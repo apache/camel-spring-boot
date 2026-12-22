@@ -17,6 +17,7 @@
 package org.apache.camel.component.qdrant.springboot;
 
 import java.time.Duration;
+import io.qdrant.client.QdrantClient;
 import io.qdrant.client.grpc.Common.Filter;
 import org.apache.camel.component.qdrant.QdrantAction;
 import org.apache.camel.component.qdrant.QdrantConfiguration;
@@ -51,8 +52,8 @@ public class QdrantComponentConfiguration
      */
     private QdrantConfiguration configuration;
     /**
-     * The host name or IP address of the Qdrant server. Not used when a
-     * QdrantClient is set with QdrantConfiguration.setClient().
+     * The host name or IP address of the Qdrant server. Not used when the
+     * client option is set.
      */
     private String host = "localhost";
     /**
@@ -74,15 +75,14 @@ public class QdrantComponentConfiguration
     private Integer maxResults = 3;
     /**
      * The gRPC port of the Qdrant server (the REST port 6333 does not work).
-     * Not used when a QdrantClient is set with QdrantConfiguration.setClient().
+     * Not used when the client option is set.
      */
     private Integer port = 6334;
     /**
      * The deadline of each gRPC request, such as 5s or PT5S (a plain number is
      * milliseconds). A request that takes longer fails with DEADLINE_EXCEEDED.
-     * If not set, the requests have no deadline. When a QdrantClient is set
-     * with QdrantConfiguration.setClient(), it applies only to
-     * SIMILARITY_SEARCH.
+     * If not set, the requests have no deadline. When the client option is set,
+     * it applies only to SIMILARITY_SEARCH.
      */
     private Duration timeout;
     /**
@@ -95,6 +95,14 @@ public class QdrantComponentConfiguration
      */
     private Boolean autowiredEnabled = true;
     /**
+     * The Qdrant client to use, for example a QdrantClient that the application
+     * creates and configures. When set, the connection options (host, port, tls
+     * and apiKey) are not used, the timeout option applies only to
+     * SIMILARITY_SEARCH, and Camel does not close the client when the endpoint
+     * stops. The option is a io.qdrant.client.QdrantClient type.
+     */
+    private QdrantClient client;
+    /**
      * The Filter that the points must match in SIMILARITY_SEARCH, such as
      * conditions on payload fields. The other actions do not use it. If the
      * registry has a single Filter bean, it is used automatically (autowired).
@@ -104,15 +112,14 @@ public class QdrantComponentConfiguration
     /**
      * The API key that the client sends in the api-key metadata of each gRPC
      * request to authenticate with Qdrant. If not set, the client sends no
-     * credentials. Not used when a QdrantClient is set with
-     * QdrantConfiguration.setClient().
+     * credentials. Not used when the client option is set.
      */
     private String apiKey;
     /**
      * Whether to connect to the Qdrant server with TLS. The client trusts the
      * certificate authorities of the JVM. If false, the connection is
-     * plaintext, and the API key is sent in clear text. Not used when a
-     * QdrantClient is set with QdrantConfiguration.setClient().
+     * plaintext, and the API key is sent in clear text. Not used when the
+     * client option is set.
      */
     private Boolean tls = false;
 
@@ -178,6 +185,14 @@ public class QdrantComponentConfiguration
 
     public void setAutowiredEnabled(Boolean autowiredEnabled) {
         this.autowiredEnabled = autowiredEnabled;
+    }
+
+    public QdrantClient getClient() {
+        return client;
+    }
+
+    public void setClient(QdrantClient client) {
+        this.client = client;
     }
 
     public Filter getFilter() {

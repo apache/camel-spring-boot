@@ -23,7 +23,7 @@
     {
       "name": "camel.component.rocketmq.access-key",
       "type": "java.lang.String",
-      "description": "The access key of the RocketMQ ACL credentials. The producer and the consumer sign their requests only when both accessKey and secretKey are set. The consumer of replyToTopic does not use it.",
+      "description": "The access key of the RocketMQ ACL credentials. The producer and the consumer sign their requests only when both accessKey and secretKey are set.",
       "sourceType": "org.apache.camel.component.rocketmq.springboot.RocketMQComponentConfiguration"
     },
     {
@@ -54,7 +54,7 @@
     {
       "name": "camel.component.rocketmq.enable-trace",
       "type": "java.lang.Boolean",
-      "description": "Whether the producer and the consumer record message traces, which the RocketMQ client sends to the trace topic RMQ_SYS_TRACE_TOPIC. The consumer of replyToTopic does not record traces.",
+      "description": "Whether the producer and the consumer record message traces, which the RocketMQ client sends to the trace topic RMQ_SYS_TRACE_TOPIC.",
       "sourceType": "org.apache.camel.component.rocketmq.springboot.RocketMQComponentConfiguration",
       "defaultValue": false
     },
@@ -81,7 +81,7 @@
     {
       "name": "camel.component.rocketmq.namespace",
       "type": "java.lang.String",
-      "description": "The namespace of the topics and groups, which the RocketMQ client sends with each request. Set it for a RocketMQ instance that uses namespaces, such as a serverless instance. The consumer of replyToTopic does not use it.",
+      "description": "The namespace of the topics and groups, which the RocketMQ client sends with each request. Set it for a RocketMQ instance that uses namespaces, such as a serverless instance.",
       "sourceType": "org.apache.camel.component.rocketmq.springboot.RocketMQComponentConfiguration"
     },
     {
@@ -126,7 +126,7 @@
     {
       "name": "camel.component.rocketmq.secret-key",
       "type": "java.lang.String",
-      "description": "The secret key of the RocketMQ ACL credentials. The producer and the consumer sign their requests only when both accessKey and secretKey are set. The consumer of replyToTopic does not use it.",
+      "description": "The secret key of the RocketMQ ACL credentials. The producer and the consumer sign their requests only when both accessKey and secretKey are set.",
       "sourceType": "org.apache.camel.component.rocketmq.springboot.RocketMQComponentConfiguration"
     },
     {

@@ -48,14 +48,6 @@ public class IAM2ComponentConfiguration
      */
     private IAM2Configuration configuration;
     /**
-     * To use a custom software.amazon.awssdk.services.iam.IamClient. When this
-     * option is set or autowired, the credentials, region, proxy, endpoint
-     * override and trustAllCertificates options are not used to build a client.
-     * The Camel endpoint does not close a client that is set or autowired. The
-     * option is a software.amazon.awssdk.services.iam.IamClient type.
-     */
-    private IamClient iamClient;
-    /**
      * Whether the producer should be started lazy (on the first message). By
      * starting lazy you can use this to allow CamelContext and routes to
      * startup in situations where a producer may otherwise fail during starting
@@ -107,6 +99,14 @@ public class IAM2ComponentConfiguration
      * etc.
      */
     private Boolean autowiredEnabled = true;
+    /**
+     * To use a custom software.amazon.awssdk.services.iam.IamClient. When this
+     * option is set or autowired, the credentials, region, proxy, endpoint
+     * override and trustAllCertificates options are not used to build a client.
+     * The Camel endpoint does not close a client that is set or autowired. The
+     * option is a software.amazon.awssdk.services.iam.IamClient type.
+     */
+    private IamClient iamClient;
     /**
      * Used for enabling or disabling all consumer based health checks from this
      * component
@@ -195,14 +195,6 @@ public class IAM2ComponentConfiguration
         this.configuration = configuration;
     }
 
-    public IamClient getIamClient() {
-        return iamClient;
-    }
-
-    public void setIamClient(IamClient iamClient) {
-        this.iamClient = iamClient;
-    }
-
     public Boolean getLazyStartProducer() {
         return lazyStartProducer;
     }
@@ -257,6 +249,14 @@ public class IAM2ComponentConfiguration
 
     public void setAutowiredEnabled(Boolean autowiredEnabled) {
         this.autowiredEnabled = autowiredEnabled;
+    }
+
+    public IamClient getIamClient() {
+        return iamClient;
+    }
+
+    public void setIamClient(IamClient iamClient) {
+        this.iamClient = iamClient;
     }
 
     public Boolean getHealthCheckConsumerEnabled() {

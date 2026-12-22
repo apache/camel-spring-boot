@@ -89,10 +89,9 @@ public class WatsonxDataComponentConfiguration
      */
     private WatsonxDataOperations operation;
     /**
-     * The name of the schema for deleteSchema and the table operations, except
-     * registerTable; getAllColumns returns only the columns of this schema. The
-     * CamelIBMWatsonxDataSchemaName header overrides it. createSchema ignores
-     * this option and takes the name of the new schema from the header only.
+     * The name of the schema for createSchema, deleteSchema and the table
+     * operations, except registerTable; getAllColumns returns only the columns
+     * of this schema. The CamelIBMWatsonxDataSchemaName header overrides it.
      */
     private String schemaName;
     /**

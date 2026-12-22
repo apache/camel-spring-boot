@@ -315,20 +315,6 @@
       "defaultValue": "INSERT_INSERT"
     },
     {
-      "name": "camel.component.debezium-oracle.internal-key-converter",
-      "type": "java.lang.String",
-      "description": "The converter class that Camel passes to Debezium as internal.key.converter. Debezium does not read this property: it always stores the keys of the offsets as JSON, so this option has no effect.",
-      "sourceType": "org.apache.camel.component.debezium.oracle.springboot.DebeziumOracleComponentConfiguration",
-      "defaultValue": "org.apache.kafka.connect.json.JsonConverter"
-    },
-    {
-      "name": "camel.component.debezium-oracle.internal-value-converter",
-      "type": "java.lang.String",
-      "description": "The converter class that Camel passes to Debezium as internal.value.converter. Debezium does not read this property: it always stores the values of the offsets as JSON, so this option has no effect.",
-      "sourceType": "org.apache.camel.component.debezium.oracle.springboot.DebeziumOracleComponentConfiguration",
-      "defaultValue": "org.apache.kafka.connect.json.JsonConverter"
-    },
-    {
       "name": "camel.component.debezium-oracle.interval-handling-mode",
       "type": "java.lang.String",
       "description": "Specify how INTERVAL columns should be represented in change events, including: 'string' represents values as an exact ISO formatted string; 'numeric' (default) represents values using the inexact conversion into microseconds",
@@ -704,7 +690,8 @@
       "name": "camel.component.debezium-oracle.offset-commit-policy",
       "type": "java.lang.String",
       "description": "The Java class that decides when the offsets are committed. It must implement io.debezium.engine.spi.OffsetCommitPolicy. The default PeriodicCommitOffsetPolicy commits every offsetFlushIntervalMs, and AlwaysCommitOffsetPolicy commits after each batch of events.",
-      "sourceType": "org.apache.camel.component.debezium.oracle.springboot.DebeziumOracleComponentConfiguration"
+      "sourceType": "org.apache.camel.component.debezium.oracle.springboot.DebeziumOracleComponentConfiguration",
+      "defaultValue": "io.debezium.engine.spi.OffsetCommitPolicy$PeriodicCommitOffsetPolicy"
     },
     {
       "name": "camel.component.debezium-oracle.offset-commit-timeout-ms",
@@ -846,6 +833,20 @@
       "type": "java.lang.String",
       "description": "A comma-separated list of RAC node hostnames or ip addresses",
       "sourceType": "org.apache.camel.component.debezium.oracle.springboot.DebeziumOracleComponentConfiguration"
+    },
+    {
+      "name": "camel.component.debezium-oracle.restart-delay",
+      "type": "java.lang.Long",
+      "description": "How long to wait before a failed engine is restarted, when restartOnFailure is true. The default is 10 seconds. The option is a long type.",
+      "sourceType": "org.apache.camel.component.debezium.oracle.springboot.DebeziumOracleComponentConfiguration",
+      "defaultValue": 10000
+    },
+    {
+      "name": "camel.component.debezium-oracle.restart-on-failure",
+      "type": "java.lang.Boolean",
+      "description": "Whether to start a new Debezium engine, after restartDelay, when the engine fails after the consumer has started. It continues from the stored offsets, and is tried again until it runs or the consumer is stopped. Each failure is reported to the exception handler, and the health check is DOWN until the new engine polls. When false, the consumer receives no more events after such a failure until the route is restarted.",
+      "sourceType": "org.apache.camel.component.debezium.oracle.springboot.DebeziumOracleComponentConfiguration",
+      "defaultValue": false
     },
     {
       "name": "camel.component.debezium-oracle.retriable-restart-connector-wait-ms",
@@ -1162,6 +1163,24 @@
       "type": "java.lang.String",
       "description": "Name of the XStream Outbound server to connect to.",
       "sourceType": "org.apache.camel.component.debezium.oracle.springboot.DebeziumOracleComponentConfiguration"
+    },
+    {
+      "name": "camel.component.debezium-oracle.internal-key-converter",
+      "type": "java.lang.String",
+      "description": "The converter class that Camel passes to Debezium as internal.key.converter. Debezium does not read this property: it always stores the keys of the offsets as JSON, so this option has no effect. Deprecation note: Debezium 3.x does not read internal.key.converter. Remove this option; there is no replacement.",
+      "sourceType": "org.apache.camel.component.debezium.oracle.springboot.DebeziumOracleComponentConfiguration",
+      "defaultValue": "org.apache.kafka.connect.json.JsonConverter",
+      "deprecated": true,
+      "deprecation": {}
+    },
+    {
+      "name": "camel.component.debezium-oracle.internal-value-converter",
+      "type": "java.lang.String",
+      "description": "The converter class that Camel passes to Debezium as internal.value.converter. Debezium does not read this property: it always stores the values of the offsets as JSON, so this option has no effect. Deprecation note: Debezium 3.x does not read internal.value.converter. Remove this option; there is no replacement.",
+      "sourceType": "org.apache.camel.component.debezium.oracle.springboot.DebeziumOracleComponentConfiguration",
+      "defaultValue": "org.apache.kafka.connect.json.JsonConverter",
+      "deprecated": true,
+      "deprecation": {}
     }
   ],
   "hints": [],

@@ -41,7 +41,8 @@ public class Sns2ComponentConfiguration
     /**
      * Whether the endpoint creates the topic when it starts, if no topic with
      * this name exists in the region. A name that ends with .fifo creates a
-     * FIFO topic. If false and the topic does not exist, the publish fails.
+     * FIFO topic. If false and the topic does not exist, the endpoint fails to
+     * start.
      */
     private Boolean autoCreateTopic = false;
     /**
@@ -91,8 +92,8 @@ public class Sns2ComponentConfiguration
      * puts all messages in one group, useExchangeId uses the ID of the
      * exchange, and usePropertyValue the exchange property
      * CamelAwsSnsMessageGroupId. Amazon SNS requires a message group ID for a
-     * FIFO topic, so set this option for one. It is not used for a standard
-     * topic.
+     * FIFO topic, so the producer of a FIFO topic fails to start without this
+     * option, unless batchEnabled is true. It is not used for a standard topic.
      */
     private String messageGroupIdStrategy;
     /**

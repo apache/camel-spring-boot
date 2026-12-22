@@ -18,6 +18,7 @@ package org.apache.camel.component.milo.server.springboot;
 
 import java.security.cert.X509Certificate;
 import java.util.Set;
+import org.apache.camel.component.milo.server.MiloServerComponent;
 import org.apache.camel.spring.boot.ComponentConfigurationPropertiesCommon;
 import org.eclipse.milo.opcua.stack.core.security.CertificateManager;
 import org.eclipse.milo.opcua.stack.core.security.CertificateValidator;
@@ -42,22 +43,20 @@ public class MiloServerComponentConfiguration
      */
     private Boolean enabled;
     /**
-     * The application name of the server. If not set, Apache Camel Milo Server
-     * is used.
+     * The application name of the server.
      */
-    private String applicationName;
+    private String applicationName = "Apache Camel Milo Server";
     /**
-     * The application URI of the server. If not set,
-     * urn:org:apache:camel:milo:server is used.
+     * The application URI of the server.
      */
-    private String applicationUri;
+    private String applicationUri = "urn:org:apache:camel:milo:server";
     /**
      * A comma-separated list of the local addresses that the server binds to.
      * If not set, it binds to localhost. For each address, the server has
      * endpoints for the host name of the machine and for the host names of that
      * address.
      */
-    private String bindAddresses;
+    private String bindAddresses = "localhost";
     /**
      * The build information of the server, as an
      * org.eclipse.milo.opcua.stack.core.types.structured.BuildInfo, which
@@ -82,10 +81,9 @@ public class MiloServerComponentConfiguration
      */
     private Integer port;
     /**
-     * The product URI of the server. If not set, urn:org:apache:camel:milo is
-     * used.
+     * The product URI of the server.
      */
-    private String productUri;
+    private String productUri = "urn:org:apache:camel:milo";
     /**
      * Allows for bridging the consumer to the Camel routing Error Handler,
      * which means any exceptions (if possible) occurred while the Camel
@@ -161,18 +159,17 @@ public class MiloServerComponentConfiguration
     private Boolean enableAnonymousAuthentication = false;
     /**
      * The security policies of the endpoints of the server, as a Set of
-     * org.eclipse.milo.opcua.stack.core.security.SecurityPolicy. Only None and
-     * Basic256Sha256 create endpoints, Basic256Sha256 with the security mode
-     * SignAndEncrypt. If neither this option nor securityPoliciesById is set,
-     * the endpoints use None.
+     * org.eclipse.milo.opcua.stack.core.security.SecurityPolicy. Each policy
+     * other than None gets a TCP endpoint with the security mode SignAndEncrypt
+     * and an HTTPS endpoint with the security mode Sign. If neither this option
+     * nor securityPoliciesById is set, the endpoints use None.
      */
     private Set<SecurityPolicy> securityPolicies;
     /**
      * A comma-separated list of the security policies of the endpoints of the
      * server, as URIs or as names of
      * org.eclipse.milo.opcua.stack.core.security.SecurityPolicy. They are added
-     * to the securityPolicies option. Only None and Basic256Sha256 create
-     * endpoints.
+     * to the securityPolicies option.
      */
     private String securityPoliciesById;
     /**
@@ -189,7 +186,7 @@ public class MiloServerComponentConfiguration
      * Basic256Sha256 is used. Only used when userAuthenticationCredentials is
      * set.
      */
-    private SecurityPolicy usernameSecurityPolicyUri;
+    private SecurityPolicy usernameSecurityPolicyUri = SecurityPolicy.Basic256Sha256;
 
     public String getApplicationName() {
         return applicationName;

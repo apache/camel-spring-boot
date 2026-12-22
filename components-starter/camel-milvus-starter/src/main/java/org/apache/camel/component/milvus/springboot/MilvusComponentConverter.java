@@ -41,6 +41,7 @@ public class MilvusComponentConverter implements GenericConverter {
     public Set<ConvertiblePair> getConvertibleTypes() {
         Set<ConvertiblePair> answer = new LinkedHashSet<>();
         answer.add(new ConvertiblePair(String.class, org.apache.camel.component.milvus.MilvusConfiguration.class));
+        answer.add(new ConvertiblePair(String.class, io.milvus.client.MilvusClient.class));
         return answer;
     }
 

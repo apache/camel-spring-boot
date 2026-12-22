@@ -16,6 +16,7 @@
  */
 package org.apache.camel.component.milvus.springboot;
 
+import io.milvus.client.MilvusClient;
 import org.apache.camel.component.milvus.MilvusAction;
 import org.apache.camel.component.milvus.MilvusConfiguration;
 import org.apache.camel.spring.boot.ComponentConfigurationPropertiesCommon;
@@ -51,8 +52,8 @@ public class MilvusComponentConfiguration
      */
     private MilvusConfiguration configuration;
     /**
-     * The host name or IP address of the Milvus server. Not used when a
-     * MilvusClient is set with MilvusConfiguration.setClient().
+     * The host name or IP address of the Milvus server. Not used when the
+     * client option is set.
      */
     private String host = "localhost";
     /**
@@ -67,17 +68,16 @@ public class MilvusComponentConfiguration
      */
     private Boolean lazyStartProducer = false;
     /**
-     * The gRPC port of the Milvus server. Not used when a MilvusClient is set
-     * with MilvusConfiguration.setClient().
+     * The gRPC port of the Milvus server. Not used when the client option is
+     * set.
      */
     private Integer port = 19530;
     /**
-     * The timeout in milliseconds for connecting to the Milvus server, 10000 if
-     * not set. The value must be greater than 0. It is not a timeout of each
-     * request: the requests have no deadline. Not used when a MilvusClient is
-     * set with MilvusConfiguration.setClient().
+     * The timeout in milliseconds for connecting to the Milvus server. The
+     * value must be greater than 0. It is not a timeout of each request: the
+     * requests have no deadline. Not used when the client option is set.
      */
-    private Long timeout;
+    private Long timeout = 10000L;
     /**
      * Whether autowiring is enabled. This is used for automatic autowiring
      * options (the option must be marked as autowired) by looking up in the
@@ -88,22 +88,30 @@ public class MilvusComponentConfiguration
      */
     private Boolean autowiredEnabled = true;
     /**
+     * The Milvus client to use, for example a MilvusServiceClient that the
+     * application creates and configures. When set, the connection options
+     * (host, port, token, timeout and the TLS options) are not used, and Camel
+     * does not close the client when the endpoint stops. The option is a
+     * io.milvus.client.MilvusClient type.
+     */
+    private MilvusClient client;
+    /**
      * The path of a PEM file with the certificate authority that the client
      * trusts for mutual TLS. Set it together with clientPemPath and
-     * clientKeyPath; for one-way TLS use serverPemPath instead. Not used when a
-     * MilvusClient is set with MilvusConfiguration.setClient().
+     * clientKeyPath; for one-way TLS use serverPemPath instead. Not used when
+     * the client option is set.
      */
     private String caPemPath;
     /**
      * The path of a PEM file with the private key (PKCS#8) of the client for
      * mutual TLS. Set it together with caPemPath and clientPemPath. Not used
-     * when a MilvusClient is set with MilvusConfiguration.setClient().
+     * when the client option is set.
      */
     private String clientKeyPath;
     /**
      * The path of a PEM file with the certificate of the client for mutual TLS.
-     * Set it together with caPemPath and clientKeyPath. Not used when a
-     * MilvusClient is set with MilvusConfiguration.setClient().
+     * Set it together with caPemPath and clientKeyPath. Not used when the
+     * client option is set.
      */
     private String clientPemPath;
     /**
@@ -111,30 +119,28 @@ public class MilvusComponentConfiguration
      * connection is plaintext, and the token is sent in clear text, unless
      * serverPemPath, or caPemPath with clientPemPath and clientKeyPath, is set.
      * Without these options, the client trusts the certificate authorities of
-     * the JVM. Not used when a MilvusClient is set with
-     * MilvusConfiguration.setClient().
+     * the JVM. Not used when the client option is set.
      */
     private Boolean secure = false;
     /**
      * The name that the client expects in the certificate of the Milvus server
      * (the authority of the gRPC channel), when it differs from the host. Only
      * used with serverPemPath, where the host is used if not set, or with
-     * mutual TLS. Not used when a MilvusClient is set with
-     * MilvusConfiguration.setClient().
+     * mutual TLS. Not used when the client option is set.
      */
     private String serverName;
     /**
      * The path of a PEM file with the certificate of the Milvus server, or of
      * the certificate authority that signed it, that the client trusts for
-     * one-way TLS. Setting it connects with TLS. Not used when a MilvusClient
-     * is set with MilvusConfiguration.setClient().
+     * one-way TLS. Setting it connects with TLS. Not used when the client
+     * option is set.
      */
     private String serverPemPath;
     /**
      * The token that the client sends to authenticate with Milvus: a user name
      * and password joined by a colon, or an API key of Zilliz Cloud. If not
-     * set, the client sends no credentials. Not used when a MilvusClient is set
-     * with MilvusConfiguration.setClient().
+     * set, the client sends no credentials. Not used when the client option is
+     * set.
      */
     private String token;
 
@@ -192,6 +198,14 @@ public class MilvusComponentConfiguration
 
     public void setAutowiredEnabled(Boolean autowiredEnabled) {
         this.autowiredEnabled = autowiredEnabled;
+    }
+
+    public MilvusClient getClient() {
+        return client;
+    }
+
+    public void setClient(MilvusClient client) {
+        this.client = client;
     }
 
     public String getCaPemPath() {

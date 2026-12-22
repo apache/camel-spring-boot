@@ -69,12 +69,6 @@ public class VertxWebsocketComponentConfiguration
      */
     private Boolean lazyStartProducer = false;
     /**
-     * Whether the producer and a consumer with consumeAsClient=true add an
-     * Origin header to the WebSocket handshake request, as the default for the
-     * endpoints of this component. See the allowOriginHeader endpoint option.
-     */
-    private Boolean allowOriginHeader = true;
-    /**
      * Whether autowiring is enabled. This is used for automatic autowiring
      * options (the option must be marked as autowired) by looking up in the
      * registry to find if there is a single instance of matching type, which
@@ -97,12 +91,6 @@ public class VertxWebsocketComponentConfiguration
      */
     private Integer defaultPort = 0;
     /**
-     * The value of the Origin header of the WebSocket handshake request, as the
-     * default for the endpoints of this component. See the originHeaderUrl
-     * endpoint option.
-     */
-    private String originHeaderUrl;
-    /**
      * The Vert.x Router that the HTTP servers of the server consumers use,
      * unless the router option of the endpoint is set. The one router serves
      * the HTTP servers of all hosts and ports. If not set, the Router bean of
@@ -124,6 +112,18 @@ public class VertxWebsocketComponentConfiguration
      * io.vertx.core.VertxOptions type.
      */
     private VertxOptions vertxOptions;
+    /**
+     * Whether the producer and a consumer with consumeAsClient=true add an
+     * Origin header to the WebSocket handshake request, as the default for the
+     * endpoints of this component. See the allowOriginHeader endpoint option.
+     */
+    private Boolean allowOriginHeader = true;
+    /**
+     * The value of the Origin header of the WebSocket handshake request, as the
+     * default for the endpoints of this component. See the originHeaderUrl
+     * endpoint option.
+     */
+    private String originHeaderUrl;
     /**
      * Whether to use the global SSL context parameters of the CamelContext for
      * each endpoint that the component creates and that has no
@@ -155,14 +155,6 @@ public class VertxWebsocketComponentConfiguration
         this.lazyStartProducer = lazyStartProducer;
     }
 
-    public Boolean getAllowOriginHeader() {
-        return allowOriginHeader;
-    }
-
-    public void setAllowOriginHeader(Boolean allowOriginHeader) {
-        this.allowOriginHeader = allowOriginHeader;
-    }
-
     public Boolean getAutowiredEnabled() {
         return autowiredEnabled;
     }
@@ -187,14 +179,6 @@ public class VertxWebsocketComponentConfiguration
         this.defaultPort = defaultPort;
     }
 
-    public String getOriginHeaderUrl() {
-        return originHeaderUrl;
-    }
-
-    public void setOriginHeaderUrl(String originHeaderUrl) {
-        this.originHeaderUrl = originHeaderUrl;
-    }
-
     public Router getRouter() {
         return router;
     }
@@ -217,6 +201,22 @@ public class VertxWebsocketComponentConfiguration
 
     public void setVertxOptions(VertxOptions vertxOptions) {
         this.vertxOptions = vertxOptions;
+    }
+
+    public Boolean getAllowOriginHeader() {
+        return allowOriginHeader;
+    }
+
+    public void setAllowOriginHeader(Boolean allowOriginHeader) {
+        this.allowOriginHeader = allowOriginHeader;
+    }
+
+    public String getOriginHeaderUrl() {
+        return originHeaderUrl;
+    }
+
+    public void setOriginHeaderUrl(String originHeaderUrl) {
+        this.originHeaderUrl = originHeaderUrl;
     }
 
     public Boolean getUseGlobalSslContextParameters() {

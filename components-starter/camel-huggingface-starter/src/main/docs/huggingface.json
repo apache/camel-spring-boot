@@ -47,8 +47,9 @@
     {
       "name": "camel.component.huggingface.device",
       "type": "java.lang.String",
-      "description": "The device to run the model on, such as auto, cpu, cuda or mps. Most tasks give it to the Transformers pipeline as device_map, where auto spreads the model over the available devices. sentence-embeddings uses cuda for auto when it is available, else cpu, and text-to-image moves the pipeline to this device.",
-      "sourceType": "org.apache.camel.component.huggingface.springboot.HuggingFaceComponentConfiguration"
+      "description": "The device to run the model on, such as auto, cpu, cuda or mps. Most tasks give it to the Transformers pipeline as device_map, where auto spreads the model over the available devices. sentence-embeddings and text-to-image use cuda for auto when it is available, else cpu.",
+      "sourceType": "org.apache.camel.component.huggingface.springboot.HuggingFaceComponentConfiguration",
+      "defaultValue": "auto"
     },
     {
       "name": "camel.component.huggingface.enabled",
@@ -95,7 +96,8 @@
       "name": "camel.component.huggingface.max-tokens",
       "type": "java.lang.Integer",
       "description": "The maximum number of new tokens that the model generates, as max_new_tokens, for the text-generation, summarization and chat tasks.",
-      "sourceType": "org.apache.camel.component.huggingface.springboot.HuggingFaceComponentConfiguration"
+      "sourceType": "org.apache.camel.component.huggingface.springboot.HuggingFaceComponentConfiguration",
+      "defaultValue": 512
     },
     {
       "name": "camel.component.huggingface.memory-id-header",
@@ -108,7 +110,8 @@
       "name": "camel.component.huggingface.min-length",
       "type": "java.lang.Integer",
       "description": "The minimum length, in tokens, of the summary that the summarization task generates.",
-      "sourceType": "org.apache.camel.component.huggingface.springboot.HuggingFaceComponentConfiguration"
+      "sourceType": "org.apache.camel.component.huggingface.springboot.HuggingFaceComponentConfiguration",
+      "defaultValue": 30
     },
     {
       "name": "camel.component.huggingface.model-id",
@@ -120,7 +123,8 @@
       "name": "camel.component.huggingface.model-loading-timeout",
       "type": "java.lang.Integer",
       "description": "The time in seconds that DJL waits for the Python process to start and load the model. With 0 or a negative value, DJL uses the MODEL_LOADING_TIMEOUT environment variable, or else 240 seconds.",
-      "sourceType": "org.apache.camel.component.huggingface.springboot.HuggingFaceComponentConfiguration"
+      "sourceType": "org.apache.camel.component.huggingface.springboot.HuggingFaceComponentConfiguration",
+      "defaultValue": -1
     },
     {
       "name": "camel.component.huggingface.multi-label",
@@ -146,19 +150,21 @@
       "name": "camel.component.huggingface.predict-timeout",
       "type": "java.lang.Integer",
       "description": "The time in seconds that DJL waits for the Python process to answer one request. With 0 or a negative value, DJL uses the PREDICT_TIMEOUT environment variable, or else 120 seconds.",
-      "sourceType": "org.apache.camel.component.huggingface.springboot.HuggingFaceComponentConfiguration"
+      "sourceType": "org.apache.camel.component.huggingface.springboot.HuggingFaceComponentConfiguration",
+      "defaultValue": -1
     },
     {
       "name": "camel.component.huggingface.predictor-bean",
       "type": "java.lang.String",
-      "description": "The name of a bean of type org.apache.camel.component.huggingface.tasks.TaskPredictor that runs the task instead of a built-in predictor. It is required for a task that is not built in. The producer fails to start if the registry has no such bean.",
+      "description": "The name of a bean of type org.apache.camel.component.huggingface.tasks.TaskPredictor that runs the task instead of a built-in predictor. It is required for a task that is not built in. The producer fails to start if the registry has no such bean. A predictor bean belongs to one endpoint: to use one bean definition for several endpoints, register it with prototype scope, so each endpoint gets its own instance.",
       "sourceType": "org.apache.camel.component.huggingface.springboot.HuggingFaceComponentConfiguration"
     },
     {
       "name": "camel.component.huggingface.revision",
       "type": "java.lang.String",
       "description": "The revision of the model on the Hugging Face Hub: a branch name, a tag name or a commit ID.",
-      "sourceType": "org.apache.camel.component.huggingface.springboot.HuggingFaceComponentConfiguration"
+      "sourceType": "org.apache.camel.component.huggingface.springboot.HuggingFaceComponentConfiguration",
+      "defaultValue": "main"
     },
     {
       "name": "camel.component.huggingface.system-prompt",

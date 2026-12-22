@@ -444,20 +444,6 @@
       "defaultValue": "INSERT_INSERT"
     },
     {
-      "name": "camel.component.debezium-mysql.internal-key-converter",
-      "type": "java.lang.String",
-      "description": "The converter class that Camel passes to Debezium as internal.key.converter. Debezium does not read this property: it always stores the keys of the offsets as JSON, so this option has no effect.",
-      "sourceType": "org.apache.camel.component.debezium.mysql.springboot.DebeziumMySqlComponentConfiguration",
-      "defaultValue": "org.apache.kafka.connect.json.JsonConverter"
-    },
-    {
-      "name": "camel.component.debezium-mysql.internal-value-converter",
-      "type": "java.lang.String",
-      "description": "The converter class that Camel passes to Debezium as internal.value.converter. Debezium does not read this property: it always stores the values of the offsets as JSON, so this option has no effect.",
-      "sourceType": "org.apache.camel.component.debezium.mysql.springboot.DebeziumMySqlComponentConfiguration",
-      "defaultValue": "org.apache.kafka.connect.json.JsonConverter"
-    },
-    {
       "name": "camel.component.debezium-mysql.legacy-snapshot-max-threads",
       "type": "java.lang.Boolean",
       "description": "When enabled, uses the legacy table-per-thread parallel snapshot algorithm. When set to false (the default), tables are split into chunks and processed across all snapshot threads, allowing for higher concurrency for snapshots.",
@@ -555,7 +541,8 @@
       "name": "camel.component.debezium-mysql.offset-commit-policy",
       "type": "java.lang.String",
       "description": "The Java class that decides when the offsets are committed. It must implement io.debezium.engine.spi.OffsetCommitPolicy. The default PeriodicCommitOffsetPolicy commits every offsetFlushIntervalMs, and AlwaysCommitOffsetPolicy commits after each batch of events.",
-      "sourceType": "org.apache.camel.component.debezium.mysql.springboot.DebeziumMySqlComponentConfiguration"
+      "sourceType": "org.apache.camel.component.debezium.mysql.springboot.DebeziumMySqlComponentConfiguration",
+      "defaultValue": "io.debezium.engine.spi.OffsetCommitPolicy$PeriodicCommitOffsetPolicy"
     },
     {
       "name": "camel.component.debezium-mysql.offset-commit-timeout-ms",
@@ -678,6 +665,20 @@
       "name": "camel.component.debezium-mysql.resolve-create-table-like-schema",
       "type": "java.lang.Boolean",
       "description": "When a CREATE TABLE ... LIKE statement reference a table whose schema is not in the internal cache(e.g., excluded by table filters), automatically fetch the reference table's schema via SHOW CREATE TABLE and retry DDL parsing. Default: false.",
+      "sourceType": "org.apache.camel.component.debezium.mysql.springboot.DebeziumMySqlComponentConfiguration",
+      "defaultValue": false
+    },
+    {
+      "name": "camel.component.debezium-mysql.restart-delay",
+      "type": "java.lang.Long",
+      "description": "How long to wait before a failed engine is restarted, when restartOnFailure is true. The default is 10 seconds. The option is a long type.",
+      "sourceType": "org.apache.camel.component.debezium.mysql.springboot.DebeziumMySqlComponentConfiguration",
+      "defaultValue": 10000
+    },
+    {
+      "name": "camel.component.debezium-mysql.restart-on-failure",
+      "type": "java.lang.Boolean",
+      "description": "Whether to start a new Debezium engine, after restartDelay, when the engine fails after the consumer has started. It continues from the stored offsets, and is tried again until it runs or the consumer is stopped. Each failure is reported to the exception handler, and the health check is DOWN until the new engine polls. When false, the consumer receives no more events after such a failure until the route is restarted.",
       "sourceType": "org.apache.camel.component.debezium.mysql.springboot.DebeziumMySqlComponentConfiguration",
       "defaultValue": false
     },
@@ -992,6 +993,24 @@
       "description": "Whether to use socket.setSoLinger(true, 0) when BinaryLogClient keepalive thread triggers a disconnect for a stale connection.",
       "sourceType": "org.apache.camel.component.debezium.mysql.springboot.DebeziumMySqlComponentConfiguration",
       "defaultValue": false
+    },
+    {
+      "name": "camel.component.debezium-mysql.internal-key-converter",
+      "type": "java.lang.String",
+      "description": "The converter class that Camel passes to Debezium as internal.key.converter. Debezium does not read this property: it always stores the keys of the offsets as JSON, so this option has no effect. Deprecation note: Debezium 3.x does not read internal.key.converter. Remove this option; there is no replacement.",
+      "sourceType": "org.apache.camel.component.debezium.mysql.springboot.DebeziumMySqlComponentConfiguration",
+      "defaultValue": "org.apache.kafka.connect.json.JsonConverter",
+      "deprecated": true,
+      "deprecation": {}
+    },
+    {
+      "name": "camel.component.debezium-mysql.internal-value-converter",
+      "type": "java.lang.String",
+      "description": "The converter class that Camel passes to Debezium as internal.value.converter. Debezium does not read this property: it always stores the values of the offsets as JSON, so this option has no effect. Deprecation note: Debezium 3.x does not read internal.value.converter. Remove this option; there is no replacement.",
+      "sourceType": "org.apache.camel.component.debezium.mysql.springboot.DebeziumMySqlComponentConfiguration",
+      "defaultValue": "org.apache.kafka.connect.json.JsonConverter",
+      "deprecated": true,
+      "deprecation": {}
     }
   ],
   "hints": [],

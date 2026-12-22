@@ -100,14 +100,7 @@ public class AMQPComponentConfiguration
      * component connects to amqp://host:port (amqps:// with useSsl) when
      * neither brokerUrl nor connectionFactory is set.
      */
-    private String host;
-    /**
-     * Whether the message annotations of a received AMQP message become message
-     * headers, named JMS_AMQP_MA_ followed by the annotation name. The delivery
-     * annotations are not mapped, as the Qpid JMS client gives no access to
-     * them.
-     */
-    private Boolean includeAmqpAnnotations = false;
+    private String host = "localhost";
     /**
      * The JMS message type (Bytes, Map, Object, Stream or Text) of the messages
      * that the producer sends (also the requests of request/reply) and of the
@@ -118,22 +111,10 @@ public class AMQPComponentConfiguration
      */
     private JmsMessageType jmsMessageType;
     /**
-     * The path of the keystore file with the client certificate and key that
-     * the client presents to the broker over TLS (the
-     * transport.keyStoreLocation option of Qpid JMS). Used only with useSsl.
-     * When not set, Qpid JMS uses the javax.net.ssl.keyStore system property.
-     */
-    private String keyStoreLocation;
-    /**
-     * The type of the keystore file, such as JKS or PKCS12. Used only with
-     * useSsl and keyStoreLocation.
-     */
-    private String keyStoreType = "JKS";
-    /**
      * The port of the AMQP broker, default 5672, also with useSsl. It is used
      * with host when neither brokerUrl nor connectionFactory is set.
      */
-    private Integer port;
+    private Integer port = 5672;
     /**
      * The reply destination. A producer doing request/reply over JMS sets it as
      * JMSReplyTo of the request and receives the replies from it (see
@@ -149,31 +130,12 @@ public class AMQPComponentConfiguration
      */
     private Boolean testConnectionOnStartup = false;
     /**
-     * The path of the truststore file with the certificates that the client
-     * trusts to verify the broker over TLS (the transport.trustStoreLocation
-     * option of Qpid JMS). Used only with useSsl. When not set, Qpid JMS uses
-     * the javax.net.ssl.trustStore system property.
-     */
-    private String trustStoreLocation;
-    /**
-     * The type of the truststore file, such as JKS or PKCS12. Used only with
-     * useSsl and trustStoreLocation.
-     */
-    private String trustStoreType = "JKS";
-    /**
-     * Whether the component connects to the broker over TLS, with an amqps://
-     * connection URI built from host and port. Only then are the keystore and
-     * truststore options used. Not used when brokerUrl or connectionFactory is
-     * set.
-     */
-    private Boolean useSsl;
-    /**
      * Whether the connection factory that the component creates, from brokerUrl
      * or from host and port, adds the topic:// prefix to the address of each
      * topic (the topicPrefix option of Qpid JMS). The prefix is added unless
      * this is false. A connectionFactory that you set yourself is not changed.
      */
-    private Boolean useTopicPrefix;
+    private Boolean useTopicPrefix = true;
     /**
      * The JMS acknowledgement mode of the sessions of the consumer:
      * AUTO_ACKNOWLEDGE, CLIENT_ACKNOWLEDGE, DUPS_OK_ACKNOWLEDGE or
@@ -360,6 +322,13 @@ public class AMQPComponentConfiguration
      * transaction manager is always exposed.
      */
     private Boolean exposeListenerSession = true;
+    /**
+     * Whether the message annotations of a received AMQP message become message
+     * headers, named JMS_AMQP_MA_ followed by the annotation name. The delivery
+     * annotations are not mapped, as the Qpid JMS client gives no access to
+     * them.
+     */
+    private Boolean includeAmqpAnnotations = false;
     /**
      * The consumer type of the reply consumer (when doing request/reply), which
      * can be one of: Simple, Default, or Custom. The consumer type determines
@@ -945,25 +914,60 @@ public class AMQPComponentConfiguration
      */
     private String deserializationFilter;
     /**
+     * The path of the keystore file with the client certificate and key that
+     * the client presents to the broker over TLS (the
+     * transport.keyStoreLocation option of Qpid JMS). Used only with useSsl.
+     * When not set, Qpid JMS uses the javax.net.ssl.keyStore system property.
+     */
+    private String keyStoreLocation;
+    /**
      * The password of the keystore file. Used only with useSsl and
      * keyStoreLocation.
      */
     private String keyStorePassword;
     /**
+     * The type of the keystore file, such as JKS or PKCS12. Used only with
+     * useSsl and keyStoreLocation.
+     */
+    private String keyStoreType = "JKS";
+    /**
      * Password to use with the ConnectionFactory. You can also configure
-     * username/password directly on the ConnectionFactory.
+     * username/password directly on the ConnectionFactory. See username for the
+     * connection factories that do not support it.
      */
     private String password;
+    /**
+     * The path of the truststore file with the certificates that the client
+     * trusts to verify the broker over TLS (the transport.trustStoreLocation
+     * option of Qpid JMS). Used only with useSsl. When not set, Qpid JMS uses
+     * the javax.net.ssl.trustStore system property.
+     */
+    private String trustStoreLocation;
     /**
      * The password of the truststore file. Used only with useSsl and
      * trustStoreLocation.
      */
     private String trustStorePassword;
     /**
+     * The type of the truststore file, such as JKS or PKCS12. Used only with
+     * useSsl and trustStoreLocation.
+     */
+    private String trustStoreType = "JKS";
+    /**
      * Username to use with the ConnectionFactory. You can also configure
-     * username/password directly on the ConnectionFactory.
+     * username/password directly on the ConnectionFactory. Cannot be used when
+     * the connectionFactory that you set, or that is autowired, is a Spring
+     * SingleConnectionFactory or CachingConnectionFactory: set the credentials
+     * on its target connection factory instead.
      */
     private String username;
+    /**
+     * Whether the component connects to the broker over TLS, with an amqps://
+     * connection URI built from host and port. Only then are the keystore and
+     * truststore options used. Not used when brokerUrl or connectionFactory is
+     * set.
+     */
+    private Boolean useSsl;
     /**
      * Whether to use transacted JMS sessions: the consumer receives and
      * processes each message in a transaction, which is rolled back when the
@@ -1067,36 +1071,12 @@ public class AMQPComponentConfiguration
         this.host = host;
     }
 
-    public Boolean getIncludeAmqpAnnotations() {
-        return includeAmqpAnnotations;
-    }
-
-    public void setIncludeAmqpAnnotations(Boolean includeAmqpAnnotations) {
-        this.includeAmqpAnnotations = includeAmqpAnnotations;
-    }
-
     public JmsMessageType getJmsMessageType() {
         return jmsMessageType;
     }
 
     public void setJmsMessageType(JmsMessageType jmsMessageType) {
         this.jmsMessageType = jmsMessageType;
-    }
-
-    public String getKeyStoreLocation() {
-        return keyStoreLocation;
-    }
-
-    public void setKeyStoreLocation(String keyStoreLocation) {
-        this.keyStoreLocation = keyStoreLocation;
-    }
-
-    public String getKeyStoreType() {
-        return keyStoreType;
-    }
-
-    public void setKeyStoreType(String keyStoreType) {
-        this.keyStoreType = keyStoreType;
     }
 
     public Integer getPort() {
@@ -1121,30 +1101,6 @@ public class AMQPComponentConfiguration
 
     public void setTestConnectionOnStartup(Boolean testConnectionOnStartup) {
         this.testConnectionOnStartup = testConnectionOnStartup;
-    }
-
-    public String getTrustStoreLocation() {
-        return trustStoreLocation;
-    }
-
-    public void setTrustStoreLocation(String trustStoreLocation) {
-        this.trustStoreLocation = trustStoreLocation;
-    }
-
-    public String getTrustStoreType() {
-        return trustStoreType;
-    }
-
-    public void setTrustStoreType(String trustStoreType) {
-        this.trustStoreType = trustStoreType;
-    }
-
-    public Boolean getUseSsl() {
-        return useSsl;
-    }
-
-    public void setUseSsl(Boolean useSsl) {
-        this.useSsl = useSsl;
     }
 
     public Boolean getUseTopicPrefix() {
@@ -1315,6 +1271,14 @@ public class AMQPComponentConfiguration
 
     public void setExposeListenerSession(Boolean exposeListenerSession) {
         this.exposeListenerSession = exposeListenerSession;
+    }
+
+    public Boolean getIncludeAmqpAnnotations() {
+        return includeAmqpAnnotations;
+    }
+
+    public void setIncludeAmqpAnnotations(Boolean includeAmqpAnnotations) {
+        this.includeAmqpAnnotations = includeAmqpAnnotations;
     }
 
     public ConsumerType getReplyToConsumerType() {
@@ -1928,12 +1892,28 @@ public class AMQPComponentConfiguration
         this.deserializationFilter = deserializationFilter;
     }
 
+    public String getKeyStoreLocation() {
+        return keyStoreLocation;
+    }
+
+    public void setKeyStoreLocation(String keyStoreLocation) {
+        this.keyStoreLocation = keyStoreLocation;
+    }
+
     public String getKeyStorePassword() {
         return keyStorePassword;
     }
 
     public void setKeyStorePassword(String keyStorePassword) {
         this.keyStorePassword = keyStorePassword;
+    }
+
+    public String getKeyStoreType() {
+        return keyStoreType;
+    }
+
+    public void setKeyStoreType(String keyStoreType) {
+        this.keyStoreType = keyStoreType;
     }
 
     public String getPassword() {
@@ -1944,6 +1924,14 @@ public class AMQPComponentConfiguration
         this.password = password;
     }
 
+    public String getTrustStoreLocation() {
+        return trustStoreLocation;
+    }
+
+    public void setTrustStoreLocation(String trustStoreLocation) {
+        this.trustStoreLocation = trustStoreLocation;
+    }
+
     public String getTrustStorePassword() {
         return trustStorePassword;
     }
@@ -1952,12 +1940,28 @@ public class AMQPComponentConfiguration
         this.trustStorePassword = trustStorePassword;
     }
 
+    public String getTrustStoreType() {
+        return trustStoreType;
+    }
+
+    public void setTrustStoreType(String trustStoreType) {
+        this.trustStoreType = trustStoreType;
+    }
+
     public String getUsername() {
         return username;
     }
 
     public void setUsername(String username) {
         this.username = username;
+    }
+
+    public Boolean getUseSsl() {
+        return useSsl;
+    }
+
+    public void setUseSsl(Boolean useSsl) {
+        this.useSsl = useSsl;
     }
 
     public Boolean getTransacted() {

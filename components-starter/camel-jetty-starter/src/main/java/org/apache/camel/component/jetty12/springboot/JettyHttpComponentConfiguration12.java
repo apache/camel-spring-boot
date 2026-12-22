@@ -301,8 +301,9 @@ public class JettyHttpComponentConfiguration12
      */
     private String sslPassword;
     /**
-     * Properties to set on the Jetty SslContextFactory.Server of the https
-     * connectors that the component creates, for example needClientAuth or
+     * Properties to set on the Jetty SslContextFactory.Server of the TLS
+     * connectors that the component creates (for https endpoints, and for http
+     * endpoints with sslContextParameters), for example needClientAuth or
      * excludeProtocols. A property that does not exist fails the creation of
      * the connector.
      */

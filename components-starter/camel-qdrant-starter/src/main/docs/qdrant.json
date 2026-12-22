@@ -22,7 +22,7 @@
     {
       "name": "camel.component.qdrant.api-key",
       "type": "java.lang.String",
-      "description": "The API key that the client sends in the api-key metadata of each gRPC request to authenticate with Qdrant. If not set, the client sends no credentials. Not used when a QdrantClient is set with QdrantConfiguration.setClient().",
+      "description": "The API key that the client sends in the api-key metadata of each gRPC request to authenticate with Qdrant. If not set, the client sends no credentials. Not used when the client option is set.",
       "sourceType": "org.apache.camel.component.qdrant.springboot.QdrantComponentConfiguration"
     },
     {
@@ -31,6 +31,12 @@
       "description": "Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc.",
       "sourceType": "org.apache.camel.component.qdrant.springboot.QdrantComponentConfiguration",
       "defaultValue": true
+    },
+    {
+      "name": "camel.component.qdrant.client",
+      "type": "io.qdrant.client.QdrantClient",
+      "description": "The Qdrant client to use, for example a QdrantClient that the application creates and configures. When set, the connection options (host, port, tls and apiKey) are not used, the timeout option applies only to SIMILARITY_SEARCH, and Camel does not close the client when the endpoint stops. The option is a io.qdrant.client.QdrantClient type.",
+      "sourceType": "org.apache.camel.component.qdrant.springboot.QdrantComponentConfiguration"
     },
     {
       "name": "camel.component.qdrant.configuration",
@@ -58,7 +64,7 @@
     {
       "name": "camel.component.qdrant.host",
       "type": "java.lang.String",
-      "description": "The host name or IP address of the Qdrant server. Not used when a QdrantClient is set with QdrantConfiguration.setClient().",
+      "description": "The host name or IP address of the Qdrant server. Not used when the client option is set.",
       "sourceType": "org.apache.camel.component.qdrant.springboot.QdrantComponentConfiguration",
       "defaultValue": "localhost"
     },
@@ -79,20 +85,20 @@
     {
       "name": "camel.component.qdrant.port",
       "type": "java.lang.Integer",
-      "description": "The gRPC port of the Qdrant server (the REST port 6333 does not work). Not used when a QdrantClient is set with QdrantConfiguration.setClient().",
+      "description": "The gRPC port of the Qdrant server (the REST port 6333 does not work). Not used when the client option is set.",
       "sourceType": "org.apache.camel.component.qdrant.springboot.QdrantComponentConfiguration",
       "defaultValue": 6334
     },
     {
       "name": "camel.component.qdrant.timeout",
       "type": "java.time.Duration",
-      "description": "The deadline of each gRPC request, such as 5s or PT5S (a plain number is milliseconds). A request that takes longer fails with DEADLINE_EXCEEDED. If not set, the requests have no deadline. When a QdrantClient is set with QdrantConfiguration.setClient(), it applies only to SIMILARITY_SEARCH.",
+      "description": "The deadline of each gRPC request, such as 5s or PT5S (a plain number is milliseconds). A request that takes longer fails with DEADLINE_EXCEEDED. If not set, the requests have no deadline. When the client option is set, it applies only to SIMILARITY_SEARCH.",
       "sourceType": "org.apache.camel.component.qdrant.springboot.QdrantComponentConfiguration"
     },
     {
       "name": "camel.component.qdrant.tls",
       "type": "java.lang.Boolean",
-      "description": "Whether to connect to the Qdrant server with TLS. The client trusts the certificate authorities of the JVM. If false, the connection is plaintext, and the API key is sent in clear text. Not used when a QdrantClient is set with QdrantConfiguration.setClient().",
+      "description": "Whether to connect to the Qdrant server with TLS. The client trusts the certificate authorities of the JVM. If false, the connection is plaintext, and the API key is sent in clear text. Not used when the client option is set.",
       "sourceType": "org.apache.camel.component.qdrant.springboot.QdrantComponentConfiguration",
       "defaultValue": false
     }

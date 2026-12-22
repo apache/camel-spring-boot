@@ -20,6 +20,7 @@ import org.apache.camel.component.ibm.watson.language.WatsonLanguageConfiguratio
 import org.apache.camel.component.ibm.watson.language.WatsonLanguageOperations;
 import org.apache.camel.spring.boot.ComponentConfigurationPropertiesCommon;
 import org.springframework.boot.context.properties.ConfigurationProperties;
+import org.springframework.boot.context.properties.DeprecatedConfigurationProperty;
 
 /**
  * Analyze text and web pages with IBM Watson Natural Language Understanding.
@@ -36,13 +37,6 @@ public class WatsonLanguageComponentConfiguration
      * component. This is enabled by default.
      */
     private Boolean enabled;
-    /**
-     * The URL of the Natural Language Understanding service instance, as given
-     * in its service credentials. If not set, the SDK uses
-     * https://api.us-south.natural-language-understanding.watson.cloud.ibm.com
-     * (Dallas).
-     */
-    private String serviceUrl;
     /**
      * Whether to request the categories of the content in a hierarchical
      * taxonomy, by default the top three. The
@@ -106,6 +100,13 @@ public class WatsonLanguageComponentConfiguration
      */
     private WatsonLanguageOperations operation;
     /**
+     * The URL of the Natural Language Understanding service instance, as given
+     * in its service credentials. If not set, the SDK uses
+     * https://api.us-south.natural-language-understanding.watson.cloud.ibm.com
+     * (Dallas).
+     */
+    private String serviceUrl;
+    /**
      * Whether autowiring is enabled. This is used for automatic autowiring
      * options (the option must be marked as autowired) by looking up in the
      * registry to find if there is a single instance of matching type, which
@@ -116,15 +117,19 @@ public class WatsonLanguageComponentConfiguration
     private Boolean autowiredEnabled = true;
     /**
      * Used for enabling or disabling all consumer based health checks from this
-     * component
+     * component. Deprecation note: Has no effect: this component has no
+     * consumer and no health checks.
      */
+    @Deprecated
     private Boolean healthCheckConsumerEnabled = true;
     /**
      * Used for enabling or disabling all producer based health checks from this
      * component. Notice: Camel has by default disabled all producer based
      * health-checks. You can turn on producer checks globally by setting
-     * camel.health.producersEnabled=true.
+     * camel.health.producersEnabled=true. Deprecation note: Has no effect: the
+     * producer of this component has no health check.
      */
+    @Deprecated
     private Boolean healthCheckProducerEnabled = true;
     /**
      * The IBM Cloud API key of the Natural Language Understanding service
@@ -132,14 +137,6 @@ public class WatsonLanguageComponentConfiguration
      * access token. The endpoint fails to start if it is not set.
      */
     private String apiKey;
-
-    public String getServiceUrl() {
-        return serviceUrl;
-    }
-
-    public void setServiceUrl(String serviceUrl) {
-        this.serviceUrl = serviceUrl;
-    }
 
     public Boolean getAnalyzeCategories() {
         return analyzeCategories;
@@ -213,6 +210,14 @@ public class WatsonLanguageComponentConfiguration
         this.operation = operation;
     }
 
+    public String getServiceUrl() {
+        return serviceUrl;
+    }
+
+    public void setServiceUrl(String serviceUrl) {
+        this.serviceUrl = serviceUrl;
+    }
+
     public Boolean getAutowiredEnabled() {
         return autowiredEnabled;
     }
@@ -221,18 +226,24 @@ public class WatsonLanguageComponentConfiguration
         this.autowiredEnabled = autowiredEnabled;
     }
 
+    @Deprecated
+    @DeprecatedConfigurationProperty
     public Boolean getHealthCheckConsumerEnabled() {
         return healthCheckConsumerEnabled;
     }
 
+    @Deprecated
     public void setHealthCheckConsumerEnabled(Boolean healthCheckConsumerEnabled) {
         this.healthCheckConsumerEnabled = healthCheckConsumerEnabled;
     }
 
+    @Deprecated
+    @DeprecatedConfigurationProperty
     public Boolean getHealthCheckProducerEnabled() {
         return healthCheckProducerEnabled;
     }
 
+    @Deprecated
     public void setHealthCheckProducerEnabled(Boolean healthCheckProducerEnabled) {
         this.healthCheckProducerEnabled = healthCheckProducerEnabled;
     }

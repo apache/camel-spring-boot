@@ -20,6 +20,7 @@ import java.util.Map;
 import org.apache.camel.component.debezium.oracle.configuration.OracleConnectorEmbeddedDebeziumConfiguration;
 import org.apache.camel.spring.boot.ComponentConfigurationPropertiesCommon;
 import org.springframework.boot.context.properties.ConfigurationProperties;
+import org.springframework.boot.context.properties.DeprecatedConfigurationProperty;
 
 /**
  * Capture the row changes of tables in an Oracle database with the Debezium
@@ -70,13 +71,19 @@ public class DebeziumOracleComponentConfiguration
      * The converter class that Camel passes to Debezium as
      * internal.key.converter. Debezium does not read this property: it always
      * stores the keys of the offsets as JSON, so this option has no effect.
+     * Deprecation note: Debezium 3.x does not read internal.key.converter.
+     * Remove this option; there is no replacement.
      */
+    @Deprecated
     private String internalKeyConverter = "org.apache.kafka.connect.json.JsonConverter";
     /**
      * The converter class that Camel passes to Debezium as
      * internal.value.converter. Debezium does not read this property: it always
      * stores the values of the offsets as JSON, so this option has no effect.
+     * Deprecation note: Debezium 3.x does not read internal.value.converter.
+     * Remove this option; there is no replacement.
      */
+    @Deprecated
     private String internalValueConverter = "org.apache.kafka.connect.json.JsonConverter";
     /**
      * The Java class that decides when the offsets are committed. It must
@@ -84,7 +91,7 @@ public class DebeziumOracleComponentConfiguration
      * PeriodicCommitOffsetPolicy commits every offsetFlushIntervalMs, and
      * AlwaysCommitOffsetPolicy commits after each batch of events.
      */
-    private String offsetCommitPolicy;
+    private String offsetCommitPolicy = "io.debezium.engine.spi.OffsetCommitPolicy$PeriodicCommitOffsetPolicy";
     /**
      * How long to wait for the offsets to be written to the offset store before
      * the commit is cancelled; the offsets are then committed in a later
@@ -132,6 +139,21 @@ public class DebeziumOracleComponentConfiguration
      * additionalProperties.bootstrap.servers.
      */
     private String offsetStorageTopic;
+    /**
+     * How long to wait before a failed engine is restarted, when
+     * restartOnFailure is true. The default is 10 seconds. The option is a long
+     * type.
+     */
+    private Long restartDelay = 10000L;
+    /**
+     * Whether to start a new Debezium engine, after restartDelay, when the
+     * engine fails after the consumer has started. It continues from the stored
+     * offsets, and is tried again until it runs or the consumer is stopped.
+     * Each failure is reported to the exception handler, and the health check
+     * is DOWN until the new engine polls. When false, the consumer receives no
+     * more events after such a failure until the route is restarted.
+     */
+    private Boolean restartOnFailure = false;
     /**
      * Whether autowiring is enabled. This is used for automatic autowiring
      * options (the option must be marked as autowired) by looking up in the
@@ -1164,18 +1186,24 @@ public class DebeziumOracleComponentConfiguration
         this.configuration = configuration;
     }
 
+    @Deprecated
+    @DeprecatedConfigurationProperty
     public String getInternalKeyConverter() {
         return internalKeyConverter;
     }
 
+    @Deprecated
     public void setInternalKeyConverter(String internalKeyConverter) {
         this.internalKeyConverter = internalKeyConverter;
     }
 
+    @Deprecated
+    @DeprecatedConfigurationProperty
     public String getInternalValueConverter() {
         return internalValueConverter;
     }
 
+    @Deprecated
     public void setInternalValueConverter(String internalValueConverter) {
         this.internalValueConverter = internalValueConverter;
     }
@@ -1243,6 +1271,22 @@ public class DebeziumOracleComponentConfiguration
 
     public void setOffsetStorageTopic(String offsetStorageTopic) {
         this.offsetStorageTopic = offsetStorageTopic;
+    }
+
+    public Long getRestartDelay() {
+        return restartDelay;
+    }
+
+    public void setRestartDelay(Long restartDelay) {
+        this.restartDelay = restartDelay;
+    }
+
+    public Boolean getRestartOnFailure() {
+        return restartOnFailure;
+    }
+
+    public void setRestartOnFailure(Boolean restartOnFailure) {
+        this.restartOnFailure = restartOnFailure;
     }
 
     public Boolean getAutowiredEnabled() {

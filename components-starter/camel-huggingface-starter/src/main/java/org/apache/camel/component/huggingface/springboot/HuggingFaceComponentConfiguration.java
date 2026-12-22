@@ -52,11 +52,10 @@ public class HuggingFaceComponentConfiguration
     /**
      * The device to run the model on, such as auto, cpu, cuda or mps. Most
      * tasks give it to the Transformers pipeline as device_map, where auto
-     * spreads the model over the available devices. sentence-embeddings uses
-     * cuda for auto when it is available, else cpu, and text-to-image moves the
-     * pipeline to this device.
+     * spreads the model over the available devices. sentence-embeddings and
+     * text-to-image use cuda for auto when it is available, else cpu.
      */
-    private String device;
+    private String device = "auto";
     /**
      * Whether the producer should be started lazy (on the first message). By
      * starting lazy you can use this to allow CamelContext and routes to
@@ -86,7 +85,7 @@ public class HuggingFaceComponentConfiguration
      * The maximum number of new tokens that the model generates, as
      * max_new_tokens, for the text-generation, summarization and chat tasks.
      */
-    private Integer maxTokens;
+    private Integer maxTokens = 512;
     /**
      * The name of the header that holds the memory ID for the chat task. Each
      * memory ID has its own chat history, so that several users can chat at the
@@ -97,7 +96,7 @@ public class HuggingFaceComponentConfiguration
      * The minimum length, in tokens, of the summary that the summarization task
      * generates.
      */
-    private Integer minLength;
+    private Integer minLength = 30;
     /**
      * The ID of the model on the Hugging Face Hub, for example
      * distilbert-base-uncased-finetuned-sst-2-english or
@@ -109,7 +108,7 @@ public class HuggingFaceComponentConfiguration
      * load the model. With 0 or a negative value, DJL uses the
      * MODEL_LOADING_TIMEOUT environment variable, or else 240 seconds.
      */
-    private Integer modelLoadingTimeout;
+    private Integer modelLoadingTimeout = -1;
     /**
      * Whether the zero-shot-classification task scores each candidate label on
      * its own, so that several labels can be true. If false, the scores of all
@@ -127,7 +126,9 @@ public class HuggingFaceComponentConfiguration
      * org.apache.camel.component.huggingface.tasks.TaskPredictor that runs the
      * task instead of a built-in predictor. It is required for a task that is
      * not built in. The producer fails to start if the registry has no such
-     * bean.
+     * bean. A predictor bean belongs to one endpoint: to use one bean
+     * definition for several endpoints, register it with prototype scope, so
+     * each endpoint gets its own instance.
      */
     private String predictorBean;
     /**
@@ -135,12 +136,12 @@ public class HuggingFaceComponentConfiguration
      * request. With 0 or a negative value, DJL uses the PREDICT_TIMEOUT
      * environment variable, or else 120 seconds.
      */
-    private Integer predictTimeout;
+    private Integer predictTimeout = -1;
     /**
      * The revision of the model on the Hugging Face Hub: a branch name, a tag
      * name or a commit ID.
      */
-    private String revision;
+    private String revision = "main";
     /**
      * The system message that the chat task puts first in a new chat history,
      * for example You are a helpful assistant named Alan.

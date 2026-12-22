@@ -296,20 +296,6 @@
       "defaultValue": "INSERT_INSERT"
     },
     {
-      "name": "camel.component.debezium-sqlserver.internal-key-converter",
-      "type": "java.lang.String",
-      "description": "The converter class that Camel passes to Debezium as internal.key.converter. Debezium does not read this property: it always stores the keys of the offsets as JSON, so this option has no effect.",
-      "sourceType": "org.apache.camel.component.debezium.sqlserver.springboot.DebeziumSqlserverComponentConfiguration",
-      "defaultValue": "org.apache.kafka.connect.json.JsonConverter"
-    },
-    {
-      "name": "camel.component.debezium-sqlserver.internal-value-converter",
-      "type": "java.lang.String",
-      "description": "The converter class that Camel passes to Debezium as internal.value.converter. Debezium does not read this property: it always stores the values of the offsets as JSON, so this option has no effect.",
-      "sourceType": "org.apache.camel.component.debezium.sqlserver.springboot.DebeziumSqlserverComponentConfiguration",
-      "defaultValue": "org.apache.kafka.connect.json.JsonConverter"
-    },
-    {
       "name": "camel.component.debezium-sqlserver.legacy-snapshot-max-threads",
       "type": "java.lang.Boolean",
       "description": "When enabled, uses the legacy table-per-thread parallel snapshot algorithm. When set to false (the default), tables are split into chunks and processed across all snapshot threads, allowing for higher concurrency for snapshots.",
@@ -407,7 +393,8 @@
       "name": "camel.component.debezium-sqlserver.offset-commit-policy",
       "type": "java.lang.String",
       "description": "The Java class that decides when the offsets are committed. It must implement io.debezium.engine.spi.OffsetCommitPolicy. The default PeriodicCommitOffsetPolicy commits every offsetFlushIntervalMs, and AlwaysCommitOffsetPolicy commits after each batch of events.",
-      "sourceType": "org.apache.camel.component.debezium.sqlserver.springboot.DebeziumSqlserverComponentConfiguration"
+      "sourceType": "org.apache.camel.component.debezium.sqlserver.springboot.DebeziumSqlserverComponentConfiguration",
+      "defaultValue": "io.debezium.engine.spi.OffsetCommitPolicy$PeriodicCommitOffsetPolicy"
     },
     {
       "name": "camel.component.debezium-sqlserver.offset-commit-timeout-ms",
@@ -525,6 +512,20 @@
       "description": "The maximum number of records that should be loaded into memory while streaming. A value of '0' uses the default JDBC fetch size. The default value is '10000'.",
       "sourceType": "org.apache.camel.component.debezium.sqlserver.springboot.DebeziumSqlserverComponentConfiguration",
       "defaultValue": 10000
+    },
+    {
+      "name": "camel.component.debezium-sqlserver.restart-delay",
+      "type": "java.lang.Long",
+      "description": "How long to wait before a failed engine is restarted, when restartOnFailure is true. The default is 10 seconds. The option is a long type.",
+      "sourceType": "org.apache.camel.component.debezium.sqlserver.springboot.DebeziumSqlserverComponentConfiguration",
+      "defaultValue": 10000
+    },
+    {
+      "name": "camel.component.debezium-sqlserver.restart-on-failure",
+      "type": "java.lang.Boolean",
+      "description": "Whether to start a new Debezium engine, after restartDelay, when the engine fails after the consumer has started. It continues from the stored offsets, and is tried again until it runs or the consumer is stopped. Each failure is reported to the exception handler, and the health check is DOWN until the new engine polls. When false, the consumer receives no more events after such a failure until the route is restarted.",
+      "sourceType": "org.apache.camel.component.debezium.sqlserver.springboot.DebeziumSqlserverComponentConfiguration",
+      "defaultValue": false
     },
     {
       "name": "camel.component.debezium-sqlserver.retriable-restart-connector-wait-ms",
@@ -817,6 +818,24 @@
       "description": "Class to make transaction context & transaction struct\/schemas",
       "sourceType": "org.apache.camel.component.debezium.sqlserver.springboot.DebeziumSqlserverComponentConfiguration",
       "defaultValue": "io.debezium.pipeline.txmetadata.DefaultTransactionMetadataFactory"
+    },
+    {
+      "name": "camel.component.debezium-sqlserver.internal-key-converter",
+      "type": "java.lang.String",
+      "description": "The converter class that Camel passes to Debezium as internal.key.converter. Debezium does not read this property: it always stores the keys of the offsets as JSON, so this option has no effect. Deprecation note: Debezium 3.x does not read internal.key.converter. Remove this option; there is no replacement.",
+      "sourceType": "org.apache.camel.component.debezium.sqlserver.springboot.DebeziumSqlserverComponentConfiguration",
+      "defaultValue": "org.apache.kafka.connect.json.JsonConverter",
+      "deprecated": true,
+      "deprecation": {}
+    },
+    {
+      "name": "camel.component.debezium-sqlserver.internal-value-converter",
+      "type": "java.lang.String",
+      "description": "The converter class that Camel passes to Debezium as internal.value.converter. Debezium does not read this property: it always stores the values of the offsets as JSON, so this option has no effect. Deprecation note: Debezium 3.x does not read internal.value.converter. Remove this option; there is no replacement.",
+      "sourceType": "org.apache.camel.component.debezium.sqlserver.springboot.DebeziumSqlserverComponentConfiguration",
+      "defaultValue": "org.apache.kafka.connect.json.JsonConverter",
+      "deprecated": true,
+      "deprecation": {}
     }
   ],
   "hints": [],

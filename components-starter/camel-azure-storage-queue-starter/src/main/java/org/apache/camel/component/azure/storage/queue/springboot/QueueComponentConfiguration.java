@@ -54,7 +54,8 @@ public class QueueComponentConfiguration
      * AZURE_IDENTITY uses the DefaultAzureCredential of azure-identity, which
      * takes the identity from environment variables, a managed identity or a
      * developer tool login. If not set, SHARED_KEY_CREDENTIAL is used when
-     * credentials is set, and otherwise SHARED_ACCOUNT_KEY.
+     * credentials is set, and otherwise SHARED_ACCOUNT_KEY. The endpoint fails
+     * to start with any other value.
      */
     private CredentialType credentialType = CredentialType.SHARED_ACCOUNT_KEY;
     /**
@@ -101,7 +102,7 @@ public class QueueComponentConfiguration
      * CamelAzureStorageQueueOperation header replaces this option. If neither
      * is set, the producer performs sendMessage.
      */
-    private QueueOperationDefinition operation;
+    private QueueOperationDefinition operation = QueueOperationDefinition.sendMessage;
     /**
      * Whether autowiring is enabled. This is used for automatic autowiring
      * options (the option must be marked as autowired) by looking up in the

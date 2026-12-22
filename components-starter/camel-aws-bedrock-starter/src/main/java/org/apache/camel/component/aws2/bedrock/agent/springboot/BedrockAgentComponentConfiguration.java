@@ -70,9 +70,9 @@ public class BedrockAgentComponentConfiguration
     private String knowledgeBaseId;
     /**
      * The operation that the producer performs. The
-     * CamelAwsBedrockAgentOperation header replaces this option. The consumer
-     * does not use it: it gets the ingestion job of the ingestionJobId option
-     * in each poll.
+     * CamelAwsBedrockAgentOperation header replaces this option, and the
+     * producer fails when neither is set. The consumer does not use it: it gets
+     * the ingestion job of the ingestionJobId option in each poll.
      */
     private BedrockAgentOperations operation;
     /**
@@ -95,7 +95,7 @@ public class BedrockAgentComponentConfiguration
      * uses its default profile, which the AWS_PROFILE environment variable can
      * change.
      */
-    private String profileCredentialsName = "false";
+    private String profileCredentialsName;
     /**
      * The AWS region of Amazon Bedrock, as a region ID such as us-east-1, which
      * is the value of Region.US_EAST_1.id(). If not set, the AWS SDK takes the

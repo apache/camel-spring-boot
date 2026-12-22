@@ -97,7 +97,7 @@ public class BedrockAgentRuntimeComponentConfiguration
      * uses its default profile, which the AWS_PROFILE environment variable can
      * change.
      */
-    private String profileCredentialsName = "false";
+    private String profileCredentialsName;
     /**
      * The AWS region of Amazon Bedrock, as a region ID such as us-east-1, which
      * is the value of Region.US_EAST_1.id(). If not set, the AWS SDK takes the
@@ -136,12 +136,12 @@ public class BedrockAgentRuntimeComponentConfiguration
     private Boolean autowiredEnabled = true;
     /**
      * To use a custom
-     * software.amazon.awssdk.services.bedrockagentruntime.BedrockAgentRuntimeAsyncClient for invokeFlow, invokeAgent and invokeInlineAgent, which receive their response as an event stream. When it is not set, the endpoint builds one from the credentials, region, proxy and endpoint override options: at start when the operation option is one of these, or else on first use. The Camel endpoint does not close a client that is set or autowired. The option is a software.amazon.awssdk.services.bedrockagentruntime.BedrockAgentRuntimeAsyncClient type.
+     * software.amazon.awssdk.services.bedrockagentruntime.BedrockAgentRuntimeAsyncClient for invokeFlow, invokeAgent and invokeInlineAgent, which receive their response as an event stream. When it is not set, the endpoint builds one from the credentials, region, proxy and endpoint override options: at start when the operation option is one of these, or else on first use, also when bedrockAgentRuntimeClient is set: without credentials options, that client uses the default credentials provider chain of the AWS SDK. The Camel endpoint does not close a client that is set or autowired. The option is a software.amazon.awssdk.services.bedrockagentruntime.BedrockAgentRuntimeAsyncClient type.
      */
     private BedrockAgentRuntimeAsyncClient bedrockAgentRuntimeAsyncClient;
     /**
      * To use a custom
-     * software.amazon.awssdk.services.bedrockagentruntime.BedrockAgentRuntimeClient for retrieve and retrieveAndGenerate. When this option is set or autowired, the credentials, region, proxy, endpoint override and trustAllCertificates options are not used for this client. The Camel endpoint does not close a client that is set or autowired. The option is a software.amazon.awssdk.services.bedrockagentruntime.BedrockAgentRuntimeClient type.
+     * software.amazon.awssdk.services.bedrockagentruntime.BedrockAgentRuntimeClient for retrieve and retrieveAndGenerate. When this option is set or autowired, the credentials, region, proxy, endpoint override and trustAllCertificates options are not used for this client. When it is not set, the endpoint builds one from these options, also when bedrockAgentRuntimeAsyncClient is set: without credentials options, that client uses the default credentials provider chain of the AWS SDK. The Camel endpoint does not close a client that is set or autowired. The option is a software.amazon.awssdk.services.bedrockagentruntime.BedrockAgentRuntimeClient type.
      */
     private BedrockAgentRuntimeClient bedrockAgentRuntimeClient;
     /**
@@ -236,16 +236,18 @@ public class BedrockAgentRuntimeComponentConfiguration
     private Protocol proxyProtocol = Protocol.HTTPS;
     /**
      * The access key ID of the AWS credentials, used together with the
-     * secretKey option. It is required, unless bedrockAgentRuntimeClient is set
-     * or useDefaultCredentialsProvider or useProfileCredentialsProvider is
-     * true. It is also required when useSessionCredentials is true.
+     * secretKey option. It is required, unless bedrockAgentRuntimeClient or
+     * bedrockAgentRuntimeAsyncClient is set or useDefaultCredentialsProvider or
+     * useProfileCredentialsProvider is true. It is also required when
+     * useSessionCredentials is true.
      */
     private String accessKey;
     /**
      * The secret access key of the AWS credentials, used together with the
-     * accessKey option. It is required, unless bedrockAgentRuntimeClient is set
-     * or useDefaultCredentialsProvider or useProfileCredentialsProvider is
-     * true. It is also required when useSessionCredentials is true.
+     * accessKey option. It is required, unless bedrockAgentRuntimeClient or
+     * bedrockAgentRuntimeAsyncClient is set or useDefaultCredentialsProvider or
+     * useProfileCredentialsProvider is true. It is also required when
+     * useSessionCredentials is true.
      */
     private String secretKey;
     /**

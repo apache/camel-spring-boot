@@ -466,7 +466,7 @@
     {
       "name": "camel.component.activemq.password",
       "type": "java.lang.String",
-      "description": "Password to use with the ConnectionFactory. You can also configure username\/password directly on the ConnectionFactory.",
+      "description": "Password to use with the ConnectionFactory. You can also configure username\/password directly on the ConnectionFactory. See username for the connection factories that do not support it.",
       "sourceType": "org.apache.camel.component.activemq.springboot.ActiveMQComponentConfiguration"
     },
     {
@@ -752,7 +752,7 @@
     {
       "name": "camel.component.activemq.username",
       "type": "java.lang.String",
-      "description": "Username to use with the ConnectionFactory. You can also configure username\/password directly on the ConnectionFactory.",
+      "description": "Username to use with the ConnectionFactory. You can also configure username\/password directly on the ConnectionFactory. Cannot be used when the connectionFactory that you set, or that is autowired, is a Spring SingleConnectionFactory or CachingConnectionFactory: set the credentials on its target connection factory instead.",
       "sourceType": "org.apache.camel.component.activemq.springboot.ActiveMQComponentConfiguration"
     },
     {

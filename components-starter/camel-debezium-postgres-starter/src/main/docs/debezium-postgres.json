@@ -333,20 +333,6 @@
       "defaultValue": "INSERT_INSERT"
     },
     {
-      "name": "camel.component.debezium-postgres.internal-key-converter",
-      "type": "java.lang.String",
-      "description": "The converter class that Camel passes to Debezium as internal.key.converter. Debezium does not read this property: it always stores the keys of the offsets as JSON, so this option has no effect.",
-      "sourceType": "org.apache.camel.component.debezium.postgres.springboot.DebeziumPostgresComponentConfiguration",
-      "defaultValue": "org.apache.kafka.connect.json.JsonConverter"
-    },
-    {
-      "name": "camel.component.debezium-postgres.internal-value-converter",
-      "type": "java.lang.String",
-      "description": "The converter class that Camel passes to Debezium as internal.value.converter. Debezium does not read this property: it always stores the values of the offsets as JSON, so this option has no effect.",
-      "sourceType": "org.apache.camel.component.debezium.postgres.springboot.DebeziumPostgresComponentConfiguration",
-      "defaultValue": "org.apache.kafka.connect.json.JsonConverter"
-    },
-    {
       "name": "camel.component.debezium-postgres.interval-handling-mode",
       "type": "java.lang.String",
       "description": "Specify how INTERVAL columns should be represented in change events, including: 'string' represents values as an exact ISO formatted string; 'numeric' (default) represents values using the inexact conversion into microseconds",
@@ -476,7 +462,8 @@
       "name": "camel.component.debezium-postgres.offset-commit-policy",
       "type": "java.lang.String",
       "description": "The Java class that decides when the offsets are committed. It must implement io.debezium.engine.spi.OffsetCommitPolicy. The default PeriodicCommitOffsetPolicy commits every offsetFlushIntervalMs, and AlwaysCommitOffsetPolicy commits after each batch of events.",
-      "sourceType": "org.apache.camel.component.debezium.postgres.springboot.DebeziumPostgresComponentConfiguration"
+      "sourceType": "org.apache.camel.component.debezium.postgres.springboot.DebeziumPostgresComponentConfiguration",
+      "defaultValue": "io.debezium.engine.spi.OffsetCommitPolicy$PeriodicCommitOffsetPolicy"
     },
     {
       "name": "camel.component.debezium-postgres.offset-commit-timeout-ms",
@@ -628,6 +615,20 @@
       "type": "java.lang.String",
       "description": "Applies only when streaming changes using pgoutput.Determines the value for Replica Identity at table level. This option will overwrite the existing value in databaseA comma-separated list of regular expressions that match fully-qualified tables and Replica Identity value to be used in the table. Each expression must match the pattern '{fully-qualified table name}:{replica identity}', where the table names could be defined as (SCHEMA_NAME.TABLE_NAME), and the replica identity values are: DEFAULT - Records the old values of the columns of the primary key, if any. This is the default for non-system tables.INDEX index_name - Records the old values of the columns covered by the named index, that must be unique, not partial, not deferrable, and include only columns marked NOT NULL. If this index is dropped, the behavior is the same as NOTHING.FULL - Records the old values of all columns in the row.NOTHING - Records no information about the old row. This is the default for system tables.",
       "sourceType": "org.apache.camel.component.debezium.postgres.springboot.DebeziumPostgresComponentConfiguration"
+    },
+    {
+      "name": "camel.component.debezium-postgres.restart-delay",
+      "type": "java.lang.Long",
+      "description": "How long to wait before a failed engine is restarted, when restartOnFailure is true. The default is 10 seconds. The option is a long type.",
+      "sourceType": "org.apache.camel.component.debezium.postgres.springboot.DebeziumPostgresComponentConfiguration",
+      "defaultValue": 10000
+    },
+    {
+      "name": "camel.component.debezium-postgres.restart-on-failure",
+      "type": "java.lang.Boolean",
+      "description": "Whether to start a new Debezium engine, after restartDelay, when the engine fails after the consumer has started. It continues from the stored offsets, and is tried again until it runs or the consumer is stopped. Each failure is reported to the exception handler, and the health check is DOWN until the new engine polls. When false, the consumer receives no more events after such a failure until the route is restarted.",
+      "sourceType": "org.apache.camel.component.debezium.postgres.springboot.DebeziumPostgresComponentConfiguration",
+      "defaultValue": false
     },
     {
       "name": "camel.component.debezium-postgres.retriable-restart-connector-wait-ms",
@@ -985,6 +986,24 @@
       "description": "Specify how often (in ms) the xmin will be fetched from the replication slot. This xmin value is exposed by the slot which gives a lower bound of where a new replication slot could start from. The lower the value, the more likely this value is to be the current 'true' value, but the bigger the performance cost. The bigger the value, the less likely this value is to be the current 'true' value, but the lower the performance penalty. The default is set to 0 ms, which disables tracking xmin. The option is a long type.",
       "sourceType": "org.apache.camel.component.debezium.postgres.springboot.DebeziumPostgresComponentConfiguration",
       "defaultValue": 0
+    },
+    {
+      "name": "camel.component.debezium-postgres.internal-key-converter",
+      "type": "java.lang.String",
+      "description": "The converter class that Camel passes to Debezium as internal.key.converter. Debezium does not read this property: it always stores the keys of the offsets as JSON, so this option has no effect. Deprecation note: Debezium 3.x does not read internal.key.converter. Remove this option; there is no replacement.",
+      "sourceType": "org.apache.camel.component.debezium.postgres.springboot.DebeziumPostgresComponentConfiguration",
+      "defaultValue": "org.apache.kafka.connect.json.JsonConverter",
+      "deprecated": true,
+      "deprecation": {}
+    },
+    {
+      "name": "camel.component.debezium-postgres.internal-value-converter",
+      "type": "java.lang.String",
+      "description": "The converter class that Camel passes to Debezium as internal.value.converter. Debezium does not read this property: it always stores the values of the offsets as JSON, so this option has no effect. Deprecation note: Debezium 3.x does not read internal.value.converter. Remove this option; there is no replacement.",
+      "sourceType": "org.apache.camel.component.debezium.postgres.springboot.DebeziumPostgresComponentConfiguration",
+      "defaultValue": "org.apache.kafka.connect.json.JsonConverter",
+      "deprecated": true,
+      "deprecation": {}
     }
   ],
   "hints": [],

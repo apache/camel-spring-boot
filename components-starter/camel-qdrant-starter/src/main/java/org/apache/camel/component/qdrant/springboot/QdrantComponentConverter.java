@@ -41,6 +41,7 @@ public class QdrantComponentConverter implements GenericConverter {
     public Set<ConvertiblePair> getConvertibleTypes() {
         Set<ConvertiblePair> answer = new LinkedHashSet<>();
         answer.add(new ConvertiblePair(String.class, org.apache.camel.component.qdrant.QdrantConfiguration.class));
+        answer.add(new ConvertiblePair(String.class, io.qdrant.client.QdrantClient.class));
         answer.add(new ConvertiblePair(String.class, io.qdrant.client.grpc.Common.Filter.class));
         return answer;
     }

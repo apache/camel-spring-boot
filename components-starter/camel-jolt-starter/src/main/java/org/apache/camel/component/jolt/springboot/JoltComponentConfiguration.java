@@ -42,11 +42,11 @@ public class JoltComponentConfiguration
      */
     private Boolean allowTemplateFromHeader = false;
     /**
-     * Whether the endpoints keep the content of their spec resource in memory
-     * after the first read. It is the default of the contentCache option of
-     * each endpoint. Each endpoint builds its JOLT transform from the spec
-     * once, at the first exchange, and keeps it, so false does not make it read
-     * a changed spec again.
+     * Whether the endpoints keep the content of their spec resource, and the
+     * JOLT transform that they build from it, in memory after the first read.
+     * It is the default of the contentCache option of each endpoint. With
+     * false, an endpoint reads its spec and builds the transform again for each
+     * exchange, so a changed spec is used.
      */
     private Boolean contentCache = true;
     /**
@@ -74,8 +74,8 @@ public class JoltComponentConfiguration
      * transform that they build from their spec. When set, the endpoints do not
      * read their spec resource, and transformDsl and the CamelJoltResourceUri
      * header have no effect. To use the CamelJoltContext header, it must also
-     * be a ContextualTransform, such as a Chainr. The option is a
-     * io.joltcommunity.jolt.Transform type.
+     * be a ContextualTransform, such as a Chainr; otherwise the header is
+     * ignored. The option is a io.joltcommunity.jolt.Transform type.
      */
     private Transform transform;
 

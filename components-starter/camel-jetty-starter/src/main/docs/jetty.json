@@ -235,7 +235,7 @@
     {
       "name": "camel.component.jetty.ssl-socket-connector-properties",
       "type": "java.util.Map<java.lang.String,java.lang.Object>",
-      "description": "Properties to set on the Jetty SslContextFactory.Server of the https connectors that the component creates, for example needClientAuth or excludeProtocols. A property that does not exist fails the creation of the connector.",
+      "description": "Properties to set on the Jetty SslContextFactory.Server of the TLS connectors that the component creates (for https endpoints, and for http endpoints with sslContextParameters), for example needClientAuth or excludeProtocols. A property that does not exist fails the creation of the connector.",
       "sourceType": "org.apache.camel.component.jetty12.springboot.JettyHttpComponentConfiguration12"
     },
     {

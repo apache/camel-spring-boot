@@ -99,7 +99,8 @@ public class BlobComponentConfiguration
      * the DefaultAzureCredential of azure-identity, which takes the identity
      * from environment variables, a managed identity or a developer tool login.
      * If not set, SHARED_KEY_CREDENTIAL is used when credentials is set, and
-     * otherwise AZURE_IDENTITY.
+     * otherwise AZURE_IDENTITY. The endpoint fails to start with any other
+     * value.
      */
     private CredentialType credentialType = CredentialType.AZURE_IDENTITY;
     /**

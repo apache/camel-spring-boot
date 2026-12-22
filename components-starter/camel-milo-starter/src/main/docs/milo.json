@@ -130,8 +130,9 @@
     {
       "name": "camel.component.milo-browse.key-store-type",
       "type": "java.lang.String",
-      "description": "The type of the key store of keyStoreUrl, as a java.security.KeyStore type. The default is PKCS12.",
-      "sourceType": "org.apache.camel.component.milo.browse.springboot.MiloBrowseComponentConfiguration"
+      "description": "The type of the key store of keyStoreUrl, as a java.security.KeyStore type.",
+      "sourceType": "org.apache.camel.component.milo.browse.springboot.MiloBrowseComponentConfiguration",
+      "defaultValue": "PKCS12"
     },
     {
       "name": "camel.component.milo-browse.key-store-url",
@@ -343,8 +344,9 @@
     {
       "name": "camel.component.milo-client.key-store-type",
       "type": "java.lang.String",
-      "description": "The type of the key store of keyStoreUrl, as a java.security.KeyStore type. The default is PKCS12.",
-      "sourceType": "org.apache.camel.component.milo.client.springboot.MiloClientComponentConfiguration"
+      "description": "The type of the key store of keyStoreUrl, as a java.security.KeyStore type.",
+      "sourceType": "org.apache.camel.component.milo.client.springboot.MiloClientComponentConfiguration",
+      "defaultValue": "PKCS12"
     },
     {
       "name": "camel.component.milo-client.key-store-url",
@@ -457,14 +459,16 @@
     {
       "name": "camel.component.milo-server.application-name",
       "type": "java.lang.String",
-      "description": "The application name of the server. If not set, Apache Camel Milo Server is used.",
-      "sourceType": "org.apache.camel.component.milo.server.springboot.MiloServerComponentConfiguration"
+      "description": "The application name of the server.",
+      "sourceType": "org.apache.camel.component.milo.server.springboot.MiloServerComponentConfiguration",
+      "defaultValue": "Apache Camel Milo Server"
     },
     {
       "name": "camel.component.milo-server.application-uri",
       "type": "java.lang.String",
-      "description": "The application URI of the server. If not set, urn:org:apache:camel:milo:server is used.",
-      "sourceType": "org.apache.camel.component.milo.server.springboot.MiloServerComponentConfiguration"
+      "description": "The application URI of the server.",
+      "sourceType": "org.apache.camel.component.milo.server.springboot.MiloServerComponentConfiguration",
+      "defaultValue": "urn:org:apache:camel:milo:server"
     },
     {
       "name": "camel.component.milo-server.autowired-enabled",
@@ -477,7 +481,8 @@
       "name": "camel.component.milo-server.bind-addresses",
       "type": "java.lang.String",
       "description": "A comma-separated list of the local addresses that the server binds to. If not set, it binds to localhost. For each address, the server has endpoints for the host name of the machine and for the host names of that address.",
-      "sourceType": "org.apache.camel.component.milo.server.springboot.MiloServerComponentConfiguration"
+      "sourceType": "org.apache.camel.component.milo.server.springboot.MiloServerComponentConfiguration",
+      "defaultValue": "localhost"
     },
     {
       "name": "camel.component.milo-server.bridge-error-handler",
@@ -563,19 +568,20 @@
     {
       "name": "camel.component.milo-server.product-uri",
       "type": "java.lang.String",
-      "description": "The product URI of the server. If not set, urn:org:apache:camel:milo is used.",
-      "sourceType": "org.apache.camel.component.milo.server.springboot.MiloServerComponentConfiguration"
+      "description": "The product URI of the server.",
+      "sourceType": "org.apache.camel.component.milo.server.springboot.MiloServerComponentConfiguration",
+      "defaultValue": "urn:org:apache:camel:milo"
     },
     {
       "name": "camel.component.milo-server.security-policies",
       "type": "java.util.Set<org.eclipse.milo.opcua.stack.core.security.SecurityPolicy>",
-      "description": "The security policies of the endpoints of the server, as a Set of org.eclipse.milo.opcua.stack.core.security.SecurityPolicy. Only None and Basic256Sha256 create endpoints, Basic256Sha256 with the security mode SignAndEncrypt. If neither this option nor securityPoliciesById is set, the endpoints use None.",
+      "description": "The security policies of the endpoints of the server, as a Set of org.eclipse.milo.opcua.stack.core.security.SecurityPolicy. Each policy other than None gets a TCP endpoint with the security mode SignAndEncrypt and an HTTPS endpoint with the security mode Sign. If neither this option nor securityPoliciesById is set, the endpoints use None.",
       "sourceType": "org.apache.camel.component.milo.server.springboot.MiloServerComponentConfiguration"
     },
     {
       "name": "camel.component.milo-server.security-policies-by-id",
       "type": "java.lang.String",
-      "description": "A comma-separated list of the security policies of the endpoints of the server, as URIs or as names of org.eclipse.milo.opcua.stack.core.security.SecurityPolicy. They are added to the securityPolicies option. Only None and Basic256Sha256 create endpoints.",
+      "description": "A comma-separated list of the security policies of the endpoints of the server, as URIs or as names of org.eclipse.milo.opcua.stack.core.security.SecurityPolicy. They are added to the securityPolicies option.",
       "sourceType": "org.apache.camel.component.milo.server.springboot.MiloServerComponentConfiguration"
     },
     {
@@ -588,7 +594,8 @@
       "name": "camel.component.milo-server.username-security-policy-uri",
       "type": "org.eclipse.milo.opcua.stack.core.security.SecurityPolicy",
       "description": "The security policy of the UserName user token policy, which the client uses to encrypt the password, as a name of org.eclipse.milo.opcua.stack.core.security.SecurityPolicy. If not set, Basic256Sha256 is used. Only used when userAuthenticationCredentials is set.",
-      "sourceType": "org.apache.camel.component.milo.server.springboot.MiloServerComponentConfiguration"
+      "sourceType": "org.apache.camel.component.milo.server.springboot.MiloServerComponentConfiguration",
+      "defaultValue": "basic256sha256"
     }
   ],
   "hints": [],

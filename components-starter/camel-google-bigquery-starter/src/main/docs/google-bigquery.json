@@ -58,7 +58,7 @@
     {
       "name": "camel.component.google-bigquery-sql.project-id",
       "type": "java.lang.String",
-      "description": "The ID of a Google Cloud project. Not used: an endpoint takes the project ID from its URI.",
+      "description": "The ID of the Google Cloud project for the endpoints that leave the projectId of their URI empty, such as google-bigquery-sql::classpath:query.sql.",
       "sourceType": "org.apache.camel.component.google.bigquery.sql.springboot.GoogleBigQuerySQLComponentConfiguration"
     },
     {

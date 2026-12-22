@@ -43,15 +43,13 @@ public class RocketMQComponentConfiguration
     private String accessChannel = "LOCAL";
     /**
      * Whether the producer and the consumer record message traces, which the
-     * RocketMQ client sends to the trace topic RMQ_SYS_TRACE_TOPIC. The
-     * consumer of replyToTopic does not record traces.
+     * RocketMQ client sends to the trace topic RMQ_SYS_TRACE_TOPIC.
      */
     private Boolean enableTrace = false;
     /**
      * The namespace of the topics and groups, which the RocketMQ client sends
      * with each request. Set it for a RocketMQ instance that uses namespaces,
-     * such as a serverless instance. The consumer of replyToTopic does not use
-     * it.
+     * such as a serverless instance.
      */
     private String namespace;
     /**
@@ -59,12 +57,6 @@ public class RocketMQComponentConfiguration
      * name servers with a semicolon.
      */
     private String namesrvAddr = "localhost:9876";
-    /**
-     * The tag of each message that the producer sends. The
-     * CamelRocketMQOverrideTag header replaces it. If not set, the messages are
-     * sent with an empty tag.
-     */
-    private String sendTag;
     /**
      * Allows for bridging the consumer to the Camel routing Error Handler,
      * which means any exceptions (if possible) occurred while the Camel
@@ -133,6 +125,12 @@ public class RocketMQComponentConfiguration
      */
     private String replyToTopic;
     /**
+     * The tag of each message that the producer sends. The
+     * CamelRocketMQOverrideTag header replaces it. If not set, the messages are
+     * sent with an empty tag.
+     */
+    private String sendTag;
+    /**
      * Whether the producer waits for the send result before the exchange
      * continues. When true, a send that fails, or whose status is not SEND_OK,
      * fails the exchange. When false, an InOnly exchange continues as soon as
@@ -141,15 +139,6 @@ public class RocketMQComponentConfiguration
      * reply when replyToTopic is set.
      */
     private Boolean waitForSendResult = true;
-    /**
-     * Whether autowiring is enabled. This is used for automatic autowiring
-     * options (the option must be marked as autowired) by looking up in the
-     * registry to find if there is a single instance of matching type, which
-     * then gets configured on the component. This can be used for automatic
-     * configuring JDBC data sources, JMS connection factories, AWS Clients,
-     * etc.
-     */
-    private Boolean autowiredEnabled = true;
     /**
      * How often, in milliseconds, the producer checks for InOut exchanges whose
      * requestTimeoutMillis has passed. A timeout can be detected up to this
@@ -164,15 +153,24 @@ public class RocketMQComponentConfiguration
      */
     private Long requestTimeoutMillis = 10000L;
     /**
+     * Whether autowiring is enabled. This is used for automatic autowiring
+     * options (the option must be marked as autowired) by looking up in the
+     * registry to find if there is a single instance of matching type, which
+     * then gets configured on the component. This can be used for automatic
+     * configuring JDBC data sources, JMS connection factories, AWS Clients,
+     * etc.
+     */
+    private Boolean autowiredEnabled = true;
+    /**
      * The access key of the RocketMQ ACL credentials. The producer and the
      * consumer sign their requests only when both accessKey and secretKey are
-     * set. The consumer of replyToTopic does not use it.
+     * set.
      */
     private String accessKey;
     /**
      * The secret key of the RocketMQ ACL credentials. The producer and the
      * consumer sign their requests only when both accessKey and secretKey are
-     * set. The consumer of replyToTopic does not use it.
+     * set.
      */
     private String secretKey;
 
@@ -206,14 +204,6 @@ public class RocketMQComponentConfiguration
 
     public void setNamesrvAddr(String namesrvAddr) {
         this.namesrvAddr = namesrvAddr;
-    }
-
-    public String getSendTag() {
-        return sendTag;
-    }
-
-    public void setSendTag(String sendTag) {
-        this.sendTag = sendTag;
     }
 
     public Boolean getBridgeErrorHandler() {
@@ -288,20 +278,20 @@ public class RocketMQComponentConfiguration
         this.replyToTopic = replyToTopic;
     }
 
+    public String getSendTag() {
+        return sendTag;
+    }
+
+    public void setSendTag(String sendTag) {
+        this.sendTag = sendTag;
+    }
+
     public Boolean getWaitForSendResult() {
         return waitForSendResult;
     }
 
     public void setWaitForSendResult(Boolean waitForSendResult) {
         this.waitForSendResult = waitForSendResult;
-    }
-
-    public Boolean getAutowiredEnabled() {
-        return autowiredEnabled;
-    }
-
-    public void setAutowiredEnabled(Boolean autowiredEnabled) {
-        this.autowiredEnabled = autowiredEnabled;
     }
 
     public Long getRequestTimeoutCheckerIntervalMillis() {
@@ -319,6 +309,14 @@ public class RocketMQComponentConfiguration
 
     public void setRequestTimeoutMillis(Long requestTimeoutMillis) {
         this.requestTimeoutMillis = requestTimeoutMillis;
+    }
+
+    public Boolean getAutowiredEnabled() {
+        return autowiredEnabled;
+    }
+
+    public void setAutowiredEnabled(Boolean autowiredEnabled) {
+        this.autowiredEnabled = autowiredEnabled;
     }
 
     public String getAccessKey() {

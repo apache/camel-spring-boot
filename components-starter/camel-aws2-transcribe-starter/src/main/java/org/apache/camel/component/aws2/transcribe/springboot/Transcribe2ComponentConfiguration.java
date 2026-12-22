@@ -180,14 +180,22 @@ public class Transcribe2ComponentConfiguration
      */
     private String accessKey;
     /**
-     * The password for the proxy. It is not used: the Transcribe client that
-     * the component builds does not authenticate to the proxy.
+     * This option has no effect: the Transcribe client that the component
+     * builds does not authenticate to the proxy. For a proxy that needs
+     * credentials, set a transcribeClient that is configured with them.
+     * Deprecation note: Not used: the Transcribe client does not authenticate
+     * to the proxy
      */
+    @Deprecated
     private String proxyPassword;
     /**
-     * The user name for the proxy. It is not used: the Transcribe client that
-     * the component builds does not authenticate to the proxy.
+     * This option has no effect: the Transcribe client that the component
+     * builds does not authenticate to the proxy. For a proxy that needs
+     * credentials, set a transcribeClient that is configured with them.
+     * Deprecation note: Not used: the Transcribe client does not authenticate
+     * to the proxy
      */
+    @Deprecated
     private String proxyUsername;
     /**
      * The secret access key of the AWS credentials, used together with the
@@ -363,18 +371,24 @@ public class Transcribe2ComponentConfiguration
         this.accessKey = accessKey;
     }
 
+    @Deprecated
+    @DeprecatedConfigurationProperty
     public String getProxyPassword() {
         return proxyPassword;
     }
 
+    @Deprecated
     public void setProxyPassword(String proxyPassword) {
         this.proxyPassword = proxyPassword;
     }
 
+    @Deprecated
+    @DeprecatedConfigurationProperty
     public String getProxyUsername() {
         return proxyUsername;
     }
 
+    @Deprecated
     public void setProxyUsername(String proxyUsername) {
         this.proxyUsername = proxyUsername;
     }

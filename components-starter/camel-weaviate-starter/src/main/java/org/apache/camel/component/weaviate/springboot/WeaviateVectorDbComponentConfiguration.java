@@ -16,6 +16,7 @@
  */
 package org.apache.camel.component.weaviate.springboot;
 
+import io.weaviate.client6.v1.api.WeaviateClient;
 import org.apache.camel.component.weaviate.WeaviateVectorDbAction;
 import org.apache.camel.component.weaviate.WeaviateVectorDbConfiguration;
 import org.apache.camel.spring.boot.ComponentConfigurationPropertiesCommon;
@@ -45,7 +46,7 @@ public class WeaviateVectorDbComponentConfiguration
     /**
      * The API key to authenticate with Weaviate. The client sends it as a
      * bearer token on the HTTP (REST) and gRPC connections. If not set, the
-     * client does not authenticate.
+     * client does not authenticate. Not used when the client option is set.
      */
     private String apiKey;
     /**
@@ -56,17 +57,19 @@ public class WeaviateVectorDbComponentConfiguration
     private WeaviateVectorDbConfiguration configuration;
     /**
      * The host name or IP address of the gRPC endpoint of Weaviate, without a
-     * port. If not set, the host of the host option is used.
+     * port. If not set, the host of the host option is used. Not used when the
+     * client option is set.
      */
     private String grpcHost;
     /**
-     * The port of the gRPC endpoint of Weaviate.
+     * The port of the gRPC endpoint of Weaviate. Not used when the client
+     * option is set.
      */
     private Integer grpcPort = 50051;
     /**
      * The host name or IP address of the Weaviate server, with an optional port
      * for the HTTP (REST) connection, such as localhost:8080, without a scheme.
-     * The port is 8080 if not given.
+     * The port is 8080 if not given. Not used when the client option is set.
      */
     private String host;
     /**
@@ -83,9 +86,18 @@ public class WeaviateVectorDbComponentConfiguration
     /**
      * The scheme of the connection to Weaviate: http, or https to use TLS for
      * both the HTTP (REST) and the gRPC connection. With https, the ports stay
-     * 8080 and 50051 unless set in the host and grpcPort options.
+     * 8080 and 50051 unless set in the host and grpcPort options. Not used when
+     * the client option is set.
      */
     private String scheme = "http";
+    /**
+     * The Weaviate client to use, for example a WeaviateClient that the
+     * application creates and configures. When set, the connection options
+     * (scheme, host, grpcHost, grpcPort and apiKey) are not used, and Camel
+     * does not close the client when the endpoint stops. The option is a
+     * io.weaviate.client6.v1.api.WeaviateClient type.
+     */
+    private WeaviateClient client;
     /**
      * Whether autowiring is enabled. This is used for automatic autowiring
      * options (the option must be marked as autowired) by looking up in the
@@ -158,6 +170,14 @@ public class WeaviateVectorDbComponentConfiguration
 
     public void setScheme(String scheme) {
         this.scheme = scheme;
+    }
+
+    public WeaviateClient getClient() {
+        return client;
+    }
+
+    public void setClient(WeaviateClient client) {
+        this.client = client;
     }
 
     public Boolean getAutowiredEnabled() {
