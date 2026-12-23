@@ -34,8 +34,8 @@ import software.amazon.awssdk.services.dynamodb.model.KeyType;
 import software.amazon.awssdk.services.dynamodb.model.ScalarAttributeType;
 import software.amazon.awssdk.services.dynamodb.model.TableStatus;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 @DirtiesContext(classMode = DirtiesContext.ClassMode.BEFORE_CLASS)
 @CamelSpringBootTest
@@ -53,7 +53,7 @@ public class Ddb2DeleteTableTest extends BaseDdb2 {
     @Test
     public void deleteTable() {
 
-        // First we run the delete command, which will say the table is still active
+        // First we run the delete command, which answers with the table description before the table is gone
         Exchange exchange = template.send("direct:start", new Processor() {
             public void process(Exchange exchange) {
                 exchange.getIn().setHeader(Ddb2Constants.OPERATION, Ddb2Operations.DeleteTable);
@@ -62,7 +62,10 @@ public class Ddb2DeleteTableTest extends BaseDdb2 {
         });
 
         assertNull(exchange.getIn().getHeader(Ddb2Constants.TABLE_NAME));
-        assertEquals(TableStatus.ACTIVE, exchange.getIn().getHeader(Ddb2Constants.TABLE_STATUS));
+        // DynamoDB answers DELETING (as floci does since 2.7.0), other emulators may still answer ACTIVE
+        TableStatus status = exchange.getIn().getHeader(Ddb2Constants.TABLE_STATUS, TableStatus.class);
+        assertTrue(status == TableStatus.DELETING || status == TableStatus.ACTIVE,
+                "The table status should be DELETING or ACTIVE but was " + status);
 
         // And... it's gone.
         exchange = template.send("direct:start", new Processor() {
@@ -71,7 +74,7 @@ public class Ddb2DeleteTableTest extends BaseDdb2 {
                 exchange.getIn().setHeader(Ddb2Constants.CONSISTENT_READ, true);
             }
         });
-        assertEquals(null, exchange.getIn().getHeader(Ddb2Constants.TABLE_STATUS));
+        assertNull(exchange.getIn().getHeader(Ddb2Constants.TABLE_STATUS));
     }
 
     // *************************************
