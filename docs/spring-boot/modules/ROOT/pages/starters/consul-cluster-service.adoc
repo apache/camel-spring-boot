@@ -60,9 +60,9 @@ The starter supports 27 options, which are listed below.
 | camel.cluster.consul.session-refresh-interval | The value of wait attribute | 5 | Integer
 | camel.cluster.consul.session-ttl | The value of TTL | 60 | Integer
 | camel.cluster.consul.ssl-context-parameters | SSL configuration using an org.apache.camel.support.jsse.SSLContextParameters instance. |  | SSLContextParameters
-| camel.cluster.consul.tag-as-set |  |  | String>
-| camel.cluster.consul.tags | Set tags. You can separate multiple tags by comma. |  | String
 | camel.cluster.consul.url | The Consul agent URL |  | String
 | camel.cluster.consul.user-name | Sets the username to be used for basic authentication |  | String
 | camel.cluster.consul.write-timeout | Write timeout for OkHttpClient |  | Duration
+| camel.cluster.consul.tag-as-set |  |  | String>
+| camel.cluster.consul.tags | Set tags. You can separate multiple tags by comma. |  | String
 |===

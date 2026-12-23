@@ -25,6 +25,7 @@ import org.apache.camel.component.xmlsecurity.api.XmlSignatureChecker;
 import org.apache.camel.component.xmlsecurity.processor.XmlVerifierConfiguration;
 import org.apache.camel.spring.boot.ComponentConfigurationPropertiesCommon;
 import org.springframework.boot.context.properties.ConfigurationProperties;
+import org.springframework.boot.context.properties.DeprecatedConfigurationProperty;
 
 /**
  * Verify the XML signatures of an XML document and return the signed content.
@@ -145,8 +146,10 @@ public class XmlVerifierComponentConfiguration
      * provider reject, for example, MD5 algorithms, more than 30 references and
      * more than 5 transforms per reference. If false, the verifier does not set
      * them and the default of the provider applies, which for the Apache
-     * Santuario provider is also secure validation.
+     * Santuario provider is also secure validation. Deprecation note: Secure
+     * validation is always enabled, the option has no effect
      */
+    @Deprecated
     private Boolean secureValidation = true;
     /**
      * Called when the core validation of a signature fails or throws an
@@ -317,10 +320,13 @@ public class XmlVerifierComponentConfiguration
         this.schemaResourceUri = schemaResourceUri;
     }
 
+    @Deprecated
+    @DeprecatedConfigurationProperty
     public Boolean getSecureValidation() {
         return secureValidation;
     }
 
+    @Deprecated
     public void setSecureValidation(Boolean secureValidation) {
         this.secureValidation = secureValidation;
     }

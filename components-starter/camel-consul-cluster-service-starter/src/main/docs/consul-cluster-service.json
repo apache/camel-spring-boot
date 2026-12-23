@@ -149,17 +149,6 @@
       "sourceType": "org.apache.camel.component.consul.springboot.cluster.ConsulClusterServiceConfiguration"
     },
     {
-      "name": "camel.cluster.consul.tag-as-set",
-      "type": "java.util.Collection<java.lang.String>",
-      "sourceType": "org.apache.camel.component.consul.springboot.cluster.ConsulClusterServiceConfiguration"
-    },
-    {
-      "name": "camel.cluster.consul.tags",
-      "type": "java.lang.String",
-      "description": "Set tags. You can separate multiple tags by comma.",
-      "sourceType": "org.apache.camel.component.consul.springboot.cluster.ConsulClusterServiceConfiguration"
-    },
-    {
       "name": "camel.cluster.consul.url",
       "type": "java.lang.String",
       "description": "The Consul agent URL",
@@ -176,6 +165,21 @@
       "type": "java.time.Duration",
       "description": "Write timeout for OkHttpClient",
       "sourceType": "org.apache.camel.component.consul.springboot.cluster.ConsulClusterServiceConfiguration"
+    },
+    {
+      "name": "camel.cluster.consul.tag-as-set",
+      "type": "java.util.Collection<java.lang.String>",
+      "sourceType": "org.apache.camel.component.consul.springboot.cluster.ConsulClusterServiceConfiguration",
+      "deprecated": true,
+      "deprecation": {}
+    },
+    {
+      "name": "camel.cluster.consul.tags",
+      "type": "java.lang.String",
+      "description": "Set tags. You can separate multiple tags by comma.",
+      "sourceType": "org.apache.camel.component.consul.springboot.cluster.ConsulClusterServiceConfiguration",
+      "deprecated": true,
+      "deprecation": {}
     }
   ],
   "hints": [],

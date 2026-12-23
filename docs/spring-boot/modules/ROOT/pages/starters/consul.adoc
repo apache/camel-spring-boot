@@ -49,10 +49,10 @@ The starter supports 27 options, which are listed below.
 | camel.component.consul.read-timeout | The read timeout of the HTTP client. When not set, the default of the OkHttp client applies; the Consul client extends it for the blocking queries of the consumers. |  | Duration
 | camel.component.consul.recursive | Whether the kv consumer watches all the keys under the key (as a prefix) instead of only the key. When one of them changes, the consumer receives a message for each key under the prefix. | false | Boolean
 | camel.component.consul.ssl-context-parameters | The SSL configuration of the HTTPS connection to the Consul agent. When not set, the global SSL context parameters are used if the component enables useGlobalSslContextParameters. The option is a org.apache.camel.support.jsse.SSLContextParameters type. |  | SSLContextParameters
-| camel.component.consul.tags | Comma separated tags. The consul endpoints do not use this option, so setting it has no effect. |  | String
 | camel.component.consul.url | The URL of the Consul agent that the client connects to, such as http://localhost:8500 (the default of the Consul client when not set). Use an https URL to connect with sslContextParameters. |  | String
 | camel.component.consul.use-global-ssl-context-parameters | Whether to use the global SSL context parameters of the CamelContext for the endpoints that have no sslContextParameters. | false | Boolean
 | camel.component.consul.user-name | The user name for HTTP basic authentication to the Consul agent. Used only together with password. |  | String
 | camel.component.consul.value-as-string | Whether the values of the kv API are decoded to text: the kv consumer then sets the decoded value as the body instead of the base64 encoded value, and the GET_VALUE and GET_VALUES actions return a String (a List of them) instead of Value objects. In a producer, the CamelConsulValueAsString header overrides it. | false | Boolean
 | camel.component.consul.write-timeout | The write timeout of the HTTP client. When not set, the default of the OkHttp client applies. |  | Duration
+| camel.component.consul.tags | Comma separated tags. The consul endpoints do not use this option, so setting it has no effect. Deprecation note: Not used: the consul endpoints do not read this option, so setting it has no effect |  | String
 |===

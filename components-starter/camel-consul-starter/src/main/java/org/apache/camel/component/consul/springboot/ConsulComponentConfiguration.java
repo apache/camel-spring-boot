@@ -25,6 +25,7 @@ import org.apache.camel.support.jsse.SSLContextParameters;
 import org.kiwiproject.consul.Consul;
 import org.kiwiproject.consul.option.ConsistencyMode;
 import org.springframework.boot.context.properties.ConfigurationProperties;
+import org.springframework.boot.context.properties.DeprecatedConfigurationProperty;
 
 /**
  * Read, write and watch keys and events in Consul, and query or register its
@@ -69,8 +70,10 @@ public class ConsulComponentConfiguration
     private Duration readTimeout;
     /**
      * Comma separated tags. The consul endpoints do not use this option, so
-     * setting it has no effect.
+     * setting it has no effect. Deprecation note: Not used: the consul
+     * endpoints do not read this option, so setting it has no effect
      */
+    @Deprecated
     private String tags;
     /**
      * The URL of the Consul agent that the client connects to, such as
@@ -258,10 +261,13 @@ public class ConsulComponentConfiguration
         this.readTimeout = readTimeout;
     }
 
+    @Deprecated
+    @DeprecatedConfigurationProperty
     public String getTags() {
         return tags;
     }
 
+    @Deprecated
     public void setTags(String tags) {
         this.tags = tags;
     }
