@@ -68,12 +68,36 @@ public class RestPostmanComponentConfiguration
      */
     private Map<String, Object> variables;
     /**
+     * The media type accepted in the response, sent as the Accept HTTP header.
+     * If not set, the Accept header of the request in the collection is used,
+     * when it has one. A Postman collection does not describe responses, so
+     * there is nothing else to infer it from. The consumer registers it as the
+     * media type that the served request produces.
+     */
+    private String consumes;
+    /**
      * Whether to fail when a {{variable}} placeholder used by a selected
      * request cannot be resolved. When false the placeholder is left as-is in
      * headers and bodies, while one left in the URL, the query parameters,
      * Accept or Content-Type fails anyway.
      */
     private Boolean failOnUnresolvedVariable = false;
+    /**
+     * The media type of the request body, sent as the Content-Type HTTP header.
+     * If not set, the Content-Type header of the request in the collection is
+     * used, or else a type inferred from its body mode, such as
+     * application/json for a raw JSON body. The consumer accepts requests with
+     * this Content-Type.
+     */
+    private String produces;
+    /**
+     * Filters which requests of the collection are used, by the consumer and
+     * the producer, as comma separated Ant-style patterns matched against the
+     * folder qualified slug of the request, such as users/getUserById. Prefix a
+     * pattern with ! to exclude; with only exclusions, every other request is
+     * kept.
+     */
+    private String requestFilter;
     /**
      * The path, below the base path, on which the consumer serves the
      * collection document as JSON, for example /postman.json. The auth blocks
@@ -111,6 +135,7 @@ public class RestPostmanComponentConfiguration
      * endpoint as is, and with mock it is answered with a saved example
      * response of the collection, or else a file found by mockIncludePattern.
      * If not set, it is mock when the Camel profile is dev, and fail otherwise.
+     * Default value notice: mock when the Camel profile is dev
      */
     private String missingRequest = "fail";
     /**
@@ -128,19 +153,15 @@ public class RestPostmanComponentConfiguration
      */
     private String mockIncludePattern = "classpath:camel-mock/**";
     /**
-     * Filters which requests of the collection are used, by the consumer and
-     * the producer, as comma separated Ant-style patterns matched against the
-     * folder qualified slug of the request, such as users/getUserById. Prefix a
-     * pattern with ! to exclude; with only exclusions, every other request is
-     * kept.
-     */
-    private String requestFilter;
-    /**
      * A custom strategy for how the consumer services the requests of the
      * collection: which route each request is dispatched to, the mock responses
      * and the collection document. The default strategy dispatches each request
      * to the direct endpoint named after the request id, such as
-     * direct:getUserById. The option is a
+     * direct:getUserById. A custom strategy is one instance shared by every
+     * endpoint of the component: the component starts and stops it, and each
+     * consumer sets its own endpoint options (such as missingRequest and
+     * mockIncludePattern) on it, so the strategy should not rely on them being
+     * per endpoint. The option is a
      * org.apache.camel.component.rest.postman.RestPostmanProcessorStrategy
      * type.
      */
@@ -179,20 +200,6 @@ public class RestPostmanComponentConfiguration
      * vertx-http, undertow and netty-http on the classpath.
      */
     private String componentName;
-    /**
-     * The media type accepted in the response, sent as the Accept HTTP header.
-     * If not set, the Accept header of the request in the collection is used,
-     * when it has one. A Postman collection does not describe responses, so
-     * there is nothing else to infer it from.
-     */
-    private String consumes;
-    /**
-     * The media type of the request body, sent as the Content-Type HTTP header.
-     * If not set, the Content-Type header of the request in the collection is
-     * used, or else a type inferred from its body mode, such as
-     * application/json for a raw JSON body.
-     */
-    private String produces;
     /**
      * How to treat the query parameters declared in the collection. With
      * placeholder the parameter names are bound to message headers and the
@@ -324,12 +331,36 @@ public class RestPostmanComponentConfiguration
         this.variables = variables;
     }
 
+    public String getConsumes() {
+        return consumes;
+    }
+
+    public void setConsumes(String consumes) {
+        this.consumes = consumes;
+    }
+
     public Boolean getFailOnUnresolvedVariable() {
         return failOnUnresolvedVariable;
     }
 
     public void setFailOnUnresolvedVariable(Boolean failOnUnresolvedVariable) {
         this.failOnUnresolvedVariable = failOnUnresolvedVariable;
+    }
+
+    public String getProduces() {
+        return produces;
+    }
+
+    public void setProduces(String produces) {
+        this.produces = produces;
+    }
+
+    public String getRequestFilter() {
+        return requestFilter;
+    }
+
+    public void setRequestFilter(String requestFilter) {
+        this.requestFilter = requestFilter;
     }
 
     public String getApiContextPath() {
@@ -380,14 +411,6 @@ public class RestPostmanComponentConfiguration
         this.mockIncludePattern = mockIncludePattern;
     }
 
-    public String getRequestFilter() {
-        return requestFilter;
-    }
-
-    public void setRequestFilter(String requestFilter) {
-        this.requestFilter = requestFilter;
-    }
-
     public RestPostmanProcessorStrategy getRestPostmanProcessorStrategy() {
         return restPostmanProcessorStrategy;
     }
@@ -427,22 +450,6 @@ public class RestPostmanComponentConfiguration
 
     public void setComponentName(String componentName) {
         this.componentName = componentName;
-    }
-
-    public String getConsumes() {
-        return consumes;
-    }
-
-    public void setConsumes(String consumes) {
-        this.consumes = consumes;
-    }
-
-    public String getProduces() {
-        return produces;
-    }
-
-    public void setProduces(String produces) {
-        this.produces = produces;
     }
 
     public String getQueryParameterMode() {

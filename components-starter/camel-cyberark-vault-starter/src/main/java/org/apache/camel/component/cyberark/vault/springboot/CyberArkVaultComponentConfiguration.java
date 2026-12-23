@@ -22,6 +22,7 @@ import org.apache.camel.component.cyberark.vault.CyberArkVaultOperations;
 import org.apache.camel.component.cyberark.vault.client.ConjurClient;
 import org.apache.camel.spring.boot.ComponentConfigurationPropertiesCommon;
 import org.springframework.boot.context.properties.ConfigurationProperties;
+import org.springframework.boot.context.properties.DeprecatedConfigurationProperty;
 
 /**
  * Retrieve and store secrets in CyberArk Conjur.
@@ -52,13 +53,6 @@ public class CyberArkVaultComponentConfiguration
      */
     private CyberArkVaultConfiguration configuration;
     /**
-     * To use a custom ConjurClient, for example #myClient from the registry.
-     * When set, the url, account, credential and SSL options are not used, and
-     * the endpoint does not close the client. The option is a
-     * org.apache.camel.component.cyberark.vault.client.ConjurClient type.
-     */
-    private ConjurClient conjurClient;
-    /**
      * Whether the producer should be started lazy (on the first message). By
      * starting lazy you can use this to allow CamelContext and routes to
      * startup in situations where a producer may otherwise fail during starting
@@ -78,10 +72,12 @@ public class CyberArkVaultComponentConfiguration
      */
     private CyberArkVaultOperations operation = CyberArkVaultOperations.getSecret;
     /**
-     * The ID of the secret, which is the ID of a Conjur variable, for example
-     * db/password. If not set on the endpoint, the value of the URI path is
-     * used. The CamelCyberArkVaultSecretId header replaces this option.
+     * The ID of the secret. It has no effect on the component. Deprecation
+     * note: This option has no effect, because the URI path of every endpoint
+     * sets the ID of the secret. Set the ID of the secret in the endpoint URI,
+     * or with the CamelCyberArkVaultSecretId header.
      */
+    @Deprecated
     private String secretId;
     /**
      * The base URL of the Conjur server, for example
@@ -99,6 +95,13 @@ public class CyberArkVaultComponentConfiguration
      * etc.
      */
     private Boolean autowiredEnabled = true;
+    /**
+     * To use a custom ConjurClient, for example #myClient from the registry.
+     * When set, the url, account, credential and SSL options are not used, and
+     * the endpoint does not close the client. The option is a
+     * org.apache.camel.component.cyberark.vault.client.ConjurClient type.
+     */
+    private ConjurClient conjurClient;
     /**
      * The API key of the Conjur user or host given by the username option. The
      * component exchanges it for an access token, and again when Conjur rejects
@@ -157,14 +160,6 @@ public class CyberArkVaultComponentConfiguration
         this.configuration = configuration;
     }
 
-    public ConjurClient getConjurClient() {
-        return conjurClient;
-    }
-
-    public void setConjurClient(ConjurClient conjurClient) {
-        this.conjurClient = conjurClient;
-    }
-
     public Boolean getLazyStartProducer() {
         return lazyStartProducer;
     }
@@ -181,10 +176,13 @@ public class CyberArkVaultComponentConfiguration
         this.operation = operation;
     }
 
+    @Deprecated
+    @DeprecatedConfigurationProperty
     public String getSecretId() {
         return secretId;
     }
 
+    @Deprecated
     public void setSecretId(String secretId) {
         this.secretId = secretId;
     }
@@ -203,6 +201,14 @@ public class CyberArkVaultComponentConfiguration
 
     public void setAutowiredEnabled(Boolean autowiredEnabled) {
         this.autowiredEnabled = autowiredEnabled;
+    }
+
+    public ConjurClient getConjurClient() {
+        return conjurClient;
+    }
+
+    public void setConjurClient(ConjurClient conjurClient) {
+        this.conjurClient = conjurClient;
     }
 
     public String getApiKey() {

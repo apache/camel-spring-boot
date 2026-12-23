@@ -84,7 +84,7 @@
     {
       "name": "camel.component.tahu-edge.rebirth-debounce-delay",
       "type": "java.lang.Long",
-      "description": "The time in milliseconds after a birth or rebirth during which the Edge Node ignores further rebirth requests. Only an Edge Node endpoint of tahu-edge uses it, tahu-host does not.",
+      "description": "The time in milliseconds after a birth or rebirth during which the Edge Node ignores further rebirth requests. Used by an Edge Node endpoint of tahu-edge only.",
       "sourceType": "org.apache.camel.component.tahu.springboot.TahuEdgeComponentConfiguration",
       "defaultValue": 5000
     },
@@ -173,7 +173,7 @@
     {
       "name": "camel.component.tahu-host.rebirth-debounce-delay",
       "type": "java.lang.Long",
-      "description": "The time in milliseconds after a birth or rebirth during which the Edge Node ignores further rebirth requests. Only an Edge Node endpoint of tahu-edge uses it, tahu-host does not.",
+      "description": "The time in milliseconds after a birth or rebirth during which the Edge Node ignores further rebirth requests. Used by an Edge Node endpoint of tahu-edge only.",
       "sourceType": "org.apache.camel.component.tahu.springboot.TahuHostComponentConfiguration",
       "defaultValue": 5000
     },

@@ -47,22 +47,29 @@ public class TensorFlowServingComponentConfiguration
     /**
      * The name of the model (servable) to call. The
      * CamelTensorFlowServingModelName header replaces this option, and the
-     * model_spec of a request in the body replaces both. The option or the
-     * header must be set, even when the request in the body names the model.
+     * model_spec of a request in the body replaces both. When neither the
+     * option nor the header is set, the model_spec of the request in the body
+     * must name the model.
      */
     private String modelName;
     /**
      * The version number of the model to use. If no version and no version
      * label is set, the server uses the best available version, typically the
-     * latest. The CamelTensorFlowServingModelVersion header replaces this
-     * option, and a version label, if one is set, is used instead of it.
+     * latest. The CamelTensorFlowServingModelVersion and
+     * CamelTensorFlowServingModelVersionLabel headers pick the version: when
+     * one of them is set, it replaces both this option and modelVersionLabel.
+     * The modelVersionLabel option, if set, is used instead of this option, and
+     * a WARN is logged when the endpoint starts.
      */
     private Long modelVersion;
     /**
      * The label of the model version to use, as assigned by version_labels in
      * the model server configuration, for example stable or canary. The
-     * CamelTensorFlowServingModelVersionLabel header replaces this option. A
-     * version label is used instead of a version number.
+     * CamelTensorFlowServingModelVersion and
+     * CamelTensorFlowServingModelVersionLabel headers pick the version: when
+     * one of them is set, it replaces both this option and modelVersion. This
+     * option, if set, is used instead of the modelVersion option, and a WARN is
+     * logged when the endpoint starts.
      */
     private String modelVersionLabel;
     /**

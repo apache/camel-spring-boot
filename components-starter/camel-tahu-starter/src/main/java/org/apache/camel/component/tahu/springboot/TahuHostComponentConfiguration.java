@@ -54,8 +54,8 @@ public class TahuHostComponentConfiguration
     private Integer keepAliveTimeout = 30;
     /**
      * The time in milliseconds after a birth or rebirth during which the Edge
-     * Node ignores further rebirth requests. Only an Edge Node endpoint of
-     * tahu-edge uses it, tahu-host does not.
+     * Node ignores further rebirth requests. Used by an Edge Node endpoint of
+     * tahu-edge only.
      */
     private Long rebirthDebounceDelay = 5000L;
     /**

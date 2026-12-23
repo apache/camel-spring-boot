@@ -85,12 +85,6 @@ public class HiveMQComponentConfiguration
      */
     private MqttQos qos = MqttQos.AT_LEAST_ONCE;
     /**
-     * Whether the producer publishes messages with the retain flag, so that the
-     * broker keeps the last message of the topic and sends it to new
-     * subscribers. The CamelHiveMQRetained header replaces it.
-     */
-    private Boolean retained = false;
-    /**
      * Allows for bridging the consumer to the Camel routing Error Handler,
      * which means any exceptions (if possible) occurred while the Camel
      * consumer is trying to pickup incoming messages, or the likes, will now be
@@ -105,6 +99,15 @@ public class HiveMQComponentConfiguration
      */
     private Boolean bridgeErrorHandler = false;
     /**
+     * The number of messages the consumer routes at the same time. With 1, the
+     * consumer routes the messages one at a time in the order they arrive,
+     * which keeps the order MQTT gives per topic. With a higher value, the
+     * consumer routes up to that many messages in parallel on a pool of that
+     * many threads, and the messages are no longer routed in the order they
+     * arrive.
+     */
+    private Integer concurrentConsumers = 1;
+    /**
      * Whether the producer should be started lazy (on the first message). By
      * starting lazy you can use this to allow CamelContext and routes to
      * startup in situations where a producer may otherwise fail during starting
@@ -115,6 +118,12 @@ public class HiveMQComponentConfiguration
      * and prolong the total processing time of the processing.
      */
     private Boolean lazyStartProducer = false;
+    /**
+     * Whether the producer publishes messages with the retain flag, so that the
+     * broker keeps the last message of the topic and sends it to new
+     * subscribers. The CamelHiveMQRetained header replaces it.
+     */
+    private Boolean retained = false;
     /**
      * Whether autowiring is enabled. This is used for automatic autowiring
      * options (the option must be marked as autowired) by looking up in the
@@ -196,14 +205,6 @@ public class HiveMQComponentConfiguration
         this.qos = qos;
     }
 
-    public Boolean getRetained() {
-        return retained;
-    }
-
-    public void setRetained(Boolean retained) {
-        this.retained = retained;
-    }
-
     public Boolean getBridgeErrorHandler() {
         return bridgeErrorHandler;
     }
@@ -212,12 +213,28 @@ public class HiveMQComponentConfiguration
         this.bridgeErrorHandler = bridgeErrorHandler;
     }
 
+    public Integer getConcurrentConsumers() {
+        return concurrentConsumers;
+    }
+
+    public void setConcurrentConsumers(Integer concurrentConsumers) {
+        this.concurrentConsumers = concurrentConsumers;
+    }
+
     public Boolean getLazyStartProducer() {
         return lazyStartProducer;
     }
 
     public void setLazyStartProducer(Boolean lazyStartProducer) {
         this.lazyStartProducer = lazyStartProducer;
+    }
+
+    public Boolean getRetained() {
+        return retained;
+    }
+
+    public void setRetained(Boolean retained) {
+        this.retained = retained;
     }
 
     public Boolean getAutowiredEnabled() {

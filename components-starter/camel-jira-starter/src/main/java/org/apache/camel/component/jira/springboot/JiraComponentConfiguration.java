@@ -37,11 +37,6 @@ public class JiraComponentConfiguration
      */
     private Boolean enabled;
     /**
-     * The time between two polls of the consumer, in milliseconds unless the
-     * timeUnit option sets another unit. The producer does not use it.
-     */
-    private Integer delay = 6000;
-    /**
      * The URL of the Jira server, for example https://jira.example.com, to
      * which the component sends its REST API requests.
      */
@@ -100,6 +95,11 @@ public class JiraComponentConfiguration
      */
     private Boolean healthCheckProducerEnabled = true;
     /**
+     * The time between two polls of the consumer, in milliseconds unless the
+     * timeUnit option sets another unit. The producer does not use it.
+     */
+    private Integer delay = 6000;
+    /**
      * The access token. If none of the consumerKey, privateKey and
      * verificationCode options is set, the component sends it as a personal
      * access token in a Bearer Authorization header. Otherwise it is the OAuth
@@ -138,14 +138,6 @@ public class JiraComponentConfiguration
      * username option is set.
      */
     private String verificationCode;
-
-    public Integer getDelay() {
-        return delay;
-    }
-
-    public void setDelay(Integer delay) {
-        this.delay = delay;
-    }
 
     public String getJiraUrl() {
         return jiraUrl;
@@ -201,6 +193,14 @@ public class JiraComponentConfiguration
 
     public void setHealthCheckProducerEnabled(Boolean healthCheckProducerEnabled) {
         this.healthCheckProducerEnabled = healthCheckProducerEnabled;
+    }
+
+    public Integer getDelay() {
+        return delay;
+    }
+
+    public void setDelay(Integer delay) {
+        this.delay = delay;
     }
 
     public String getAccessToken() {

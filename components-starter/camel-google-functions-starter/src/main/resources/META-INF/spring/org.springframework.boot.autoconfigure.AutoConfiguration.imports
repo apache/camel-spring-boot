@@ -16,3 +16,4 @@
 ## ---------------------------------------------------------------------------
 
 org.apache.camel.component.google.functions.springboot.GoogleCloudFunctionsComponentAutoConfiguration
+org.apache.camel.component.google.functions.springboot.GoogleCloudFunctionsComponentConverter

@@ -23,12 +23,19 @@ Please refer to the above links for usage and configuration details.
 
 == Spring Boot Auto-Configuration
 
-The starter supports 3 options, which are listed below.
+The starter supports 10 options, which are listed below.
 
 [width="100%",cols="2,5,^1,2",options="header"]
 |===
 | Name | Description | Default | Type
 | camel.component.google-functions.autowired-enabled | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | Boolean
+| camel.component.google-functions.client | The CloudFunctionsServiceClient to use for the calls. When not set, a single CloudFunctionsServiceClient in the registry is used, otherwise the endpoint creates one with the serviceAccountKey or the Application Default Credentials and closes it when it stops. A client that is set or autowired is not closed by the endpoint. The option is a com.google.cloud.functions.v1.CloudFunctionsServiceClient type. |  | CloudFunctionsServiceClient
+| camel.component.google-functions.configuration | The component configuration. The option is a org.apache.camel.component.google.functions.GoogleCloudFunctionsConfiguration type. |  | GoogleCloudFunctionsConfiguration
 | camel.component.google-functions.enabled | Whether to enable auto configuration of the google-functions component. This is enabled by default. |  | Boolean
 | camel.component.google-functions.lazy-start-producer | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel's routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | Boolean
+| camel.component.google-functions.location | The region of the functions, for example us-central1. Every operation needs it, unless pojoRequest=true, where the request object names the location. Without it, the endpoint fails to start. |  | String
+| camel.component.google-functions.operation | The operation that the producer performs with the Cloud Functions v1 API. When not set, callFunction is used, which Google allows only for limited traffic, such as tests. The CamelGoogleCloudFunctionsOperation header overrides this option. updateFunction works only with pojoRequest=true. | callfunction | GoogleCloudFunctionsOperations
+| camel.component.google-functions.pojo-request | Whether the message body is the request object of the Google Cloud SDK for the operation, which is sent as it is: a ListFunctionsRequest, a GetFunctionRequest or a CloudFunctionName for getFunction, a CallFunctionRequest, a GenerateDownloadUrlRequest, a GenerateUploadUrlRequest, a CreateFunctionRequest, an UpdateFunctionRequest or a DeleteFunctionRequest. The project, location and functionName options and the createFunction headers are then not used. | false | Boolean
+| camel.component.google-functions.project | The ID of the Google Cloud project that holds the functions. Every operation needs it, unless pojoRequest=true, where the request object names the project. Without it, the endpoint fails to start. |  | String
+| camel.component.google-functions.service-account-key | The service account key file (JSON) used to create the CloudFunctionsServiceClient. It is loaded as a resource with the classpath:, file:, http: or https: prefix, and a value without a prefix is read from the classpath. When not set, the Application Default Credentials are used, for example from the GOOGLE_APPLICATION_CREDENTIALS environment variable. Not used when the client option is set. |  | String
 |===

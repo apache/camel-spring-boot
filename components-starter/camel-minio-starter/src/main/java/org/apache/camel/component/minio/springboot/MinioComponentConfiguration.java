@@ -25,6 +25,7 @@ import org.apache.camel.component.minio.MinioConfiguration;
 import org.apache.camel.component.minio.MinioOperations;
 import org.apache.camel.spring.boot.ComponentConfigurationPropertiesCommon;
 import org.springframework.boot.context.properties.ConfigurationProperties;
+import org.springframework.boot.context.properties.DeprecatedConfigurationProperty;
 
 /**
  * Store and retrieve objects in MinIO or another Amazon S3 compatible object
@@ -100,10 +101,11 @@ public class MinioComponentConfiguration
      */
     private Boolean secure = false;
     /**
-     * Whether the consumer closes the stream that it read the content of the
-     * object from, when the exchange is done. Only used when includeBody is
-     * true. If false, the consumer does not close the stream.
+     * Whether the consumer closes the stream of the object when the exchange is
+     * done. Deprecation note: Not used: the consumer always closes the stream
+     * right after it read the content of the object into the body.
      */
+    @Deprecated
     private Boolean autoCloseBody = true;
     /**
      * Allows for bridging the consumer to the Camel routing Error Handler,
@@ -140,8 +142,9 @@ public class MinioComponentConfiguration
     private String delimiter;
     /**
      * The bucket that the consumer moves the consumed objects to, with
-     * moveAfterRead, which requires it. The producer reads the bucket of
-     * copyObject from the CamelMinioDestinationBucketName header instead.
+     * moveAfterRead, which requires it: the consumer fails to start without it.
+     * The producer reads the bucket of copyObject from the
+     * CamelMinioDestinationBucketName header instead.
      */
     private String destinationBucketName;
     /**
@@ -165,8 +168,8 @@ public class MinioComponentConfiguration
     /**
      * Whether the listing requests of the consumer ask for the user metadata of
      * the objects (a MinIO extension of ListObjectsV2). The consumer does not
-     * set this metadata on the message. The listing fails if useVersion1 or
-     * includeVersions is also true.
+     * set this metadata on the message. The consumer fails to start if
+     * useVersion1 or includeVersions is also true.
      */
     private Boolean includeUserMetadata = false;
     /**
@@ -177,8 +180,8 @@ public class MinioComponentConfiguration
     private Boolean includeVersions = false;
     /**
      * The number of bytes of the object, from offset, that the consumer gets.
-     * With moveAfterRead, the consumer copies only these bytes. The default 0
-     * means up to the end of the object.
+     * With moveAfterRead, the consumer still moves the whole object. The
+     * default 0 means up to the end of the object.
      */
     private Long length;
     /**
@@ -188,10 +191,12 @@ public class MinioComponentConfiguration
      */
     private String matchETag;
     /**
-     * Not used: the component does not pass this value to the MinIO client.
+     * The maximum number of connections to the server. Deprecation note: Not
+     * used: the component does not pass this value to the MinIO client.
      * Configure the connection pool of the OkHttpClient of the customHttpClient
      * option instead.
      */
+    @Deprecated
     private Integer maxConnections = 60;
     /**
      * The maximum number of objects that the consumer lists and consumes in one
@@ -225,8 +230,8 @@ public class MinioComponentConfiguration
     private String objectName;
     /**
      * The position of the first byte of the object that the consumer gets. With
-     * moveAfterRead, the consumer copies only the bytes from this position. The
-     * default 0 is the start of the object.
+     * moveAfterRead, the consumer still moves the whole object. The default 0
+     * is the start of the object.
      */
     private Long offset;
     /**
@@ -434,10 +439,13 @@ public class MinioComponentConfiguration
         this.secure = secure;
     }
 
+    @Deprecated
+    @DeprecatedConfigurationProperty
     public Boolean getAutoCloseBody() {
         return autoCloseBody;
     }
 
+    @Deprecated
     public void setAutoCloseBody(Boolean autoCloseBody) {
         this.autoCloseBody = autoCloseBody;
     }
@@ -538,10 +546,13 @@ public class MinioComponentConfiguration
         this.matchETag = matchETag;
     }
 
+    @Deprecated
+    @DeprecatedConfigurationProperty
     public Integer getMaxConnections() {
         return maxConnections;
     }
 
+    @Deprecated
     public void setMaxConnections(Integer maxConnections) {
         this.maxConnections = maxConnections;
     }

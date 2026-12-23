@@ -60,7 +60,7 @@
     {
       "name": "camel.component.crypto.certificate-name",
       "type": "java.lang.String",
-      "description": "The name of a java.security.cert.Certificate bean in the registry to use as the certificate option. A name with no such bean is ignored.",
+      "description": "The name of a java.security.cert.Certificate bean in the registry to use as the certificate option. A name with no such bean fails the creation of the endpoint, unless the certificate option is set.",
       "sourceType": "org.apache.camel.component.crypto.springboot.DigitalSignatureComponentConfiguration"
     },
     {
@@ -102,7 +102,7 @@
     {
       "name": "camel.component.crypto.keystore-name",
       "type": "java.lang.String",
-      "description": "The name of a java.security.KeyStore bean in the registry to use as the keystore option. A name with no such bean is ignored.",
+      "description": "The name of a java.security.KeyStore bean in the registry to use as the keystore option. A name with no such bean fails the creation of the endpoint, unless the keystore option is set.",
       "sourceType": "org.apache.camel.component.crypto.springboot.DigitalSignatureComponentConfiguration"
     },
     {
@@ -127,7 +127,7 @@
     {
       "name": "camel.component.crypto.private-key-name",
       "type": "java.lang.String",
-      "description": "The name of a java.security.PrivateKey bean in the registry to use as the privateKey option. A name with no such bean is ignored.",
+      "description": "The name of a java.security.PrivateKey bean in the registry to use as the privateKey option. A name with no such bean fails the creation of the endpoint, unless the privateKey option is set.",
       "sourceType": "org.apache.camel.component.crypto.springboot.DigitalSignatureComponentConfiguration"
     },
     {
@@ -145,7 +145,7 @@
     {
       "name": "camel.component.crypto.public-key-name",
       "type": "java.lang.String",
-      "description": "The name of a java.security.PublicKey bean in the registry to use as the publicKey option. A name with no such bean is ignored.",
+      "description": "The name of a java.security.PublicKey bean in the registry to use as the publicKey option. A name with no such bean fails the creation of the endpoint, unless the publicKey option is set.",
       "sourceType": "org.apache.camel.component.crypto.springboot.DigitalSignatureComponentConfiguration"
     },
     {
@@ -163,8 +163,9 @@
     {
       "name": "camel.component.crypto.signature-header-name",
       "type": "java.lang.String",
-      "description": "The name of the header in which the sign operation stores the Base64 encoded signature, and from which the verify operation reads it. If not set, CamelDigitalSignature is used.",
-      "sourceType": "org.apache.camel.component.crypto.springboot.DigitalSignatureComponentConfiguration"
+      "description": "The name of the header in which the sign operation stores the Base64 encoded signature, and from which the verify operation reads it.",
+      "sourceType": "org.apache.camel.component.crypto.springboot.DigitalSignatureComponentConfiguration",
+      "defaultValue": "CamelDigitalSignature"
     },
     {
       "name": "camel.dataformat.crypto.algorithm",

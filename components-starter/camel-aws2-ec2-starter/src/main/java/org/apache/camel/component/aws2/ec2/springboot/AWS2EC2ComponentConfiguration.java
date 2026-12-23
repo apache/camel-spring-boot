@@ -41,14 +41,6 @@ public class AWS2EC2ComponentConfiguration
      */
     private Boolean enabled;
     /**
-     * To use a custom software.amazon.awssdk.services.ec2.Ec2Client. When this
-     * option is set or autowired, the region, credentials, proxy, endpoint
-     * override and trustAllCertificates options are not used. The endpoint does
-     * not close a client that is set or autowired. The option is a
-     * software.amazon.awssdk.services.ec2.Ec2Client type.
-     */
-    private Ec2Client amazonEc2Client;
-    /**
      * The configuration that the endpoints of this component start from. Each
      * endpoint uses a copy of it. The option is a
      * org.apache.camel.component.aws2.ec2.AWS2EC2Configuration type.
@@ -96,6 +88,14 @@ public class AWS2EC2ComponentConfiguration
      * overrideEndpoint is true.
      */
     private String uriEndpointOverride;
+    /**
+     * To use a custom software.amazon.awssdk.services.ec2.Ec2Client. When this
+     * option is set or autowired, the region, credentials, proxy, endpoint
+     * override and trustAllCertificates options are not used. The endpoint does
+     * not close a client that is set or autowired. The option is a
+     * software.amazon.awssdk.services.ec2.Ec2Client type.
+     */
+    private Ec2Client amazonEc2Client;
     /**
      * Whether autowiring is enabled. This is used for automatic autowiring
      * options (the option must be marked as autowired) by looking up in the
@@ -186,14 +186,6 @@ public class AWS2EC2ComponentConfiguration
      */
     private Boolean useSessionCredentials = false;
 
-    public Ec2Client getAmazonEc2Client() {
-        return amazonEc2Client;
-    }
-
-    public void setAmazonEc2Client(Ec2Client amazonEc2Client) {
-        this.amazonEc2Client = amazonEc2Client;
-    }
-
     public AWS2EC2Configuration getConfiguration() {
         return configuration;
     }
@@ -248,6 +240,14 @@ public class AWS2EC2ComponentConfiguration
 
     public void setUriEndpointOverride(String uriEndpointOverride) {
         this.uriEndpointOverride = uriEndpointOverride;
+    }
+
+    public Ec2Client getAmazonEc2Client() {
+        return amazonEc2Client;
+    }
+
+    public void setAmazonEc2Client(Ec2Client amazonEc2Client) {
+        this.amazonEc2Client = amazonEc2Client;
     }
 
     public Boolean getAutowiredEnabled() {

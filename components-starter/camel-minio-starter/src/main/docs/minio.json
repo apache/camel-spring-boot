@@ -20,13 +20,6 @@
       "sourceType": "org.apache.camel.component.minio.springboot.MinioComponentConfiguration"
     },
     {
-      "name": "camel.component.minio.auto-close-body",
-      "type": "java.lang.Boolean",
-      "description": "Whether the consumer closes the stream that it read the content of the object from, when the exchange is done. Only used when includeBody is true. If false, the consumer does not close the stream.",
-      "sourceType": "org.apache.camel.component.minio.springboot.MinioComponentConfiguration",
-      "defaultValue": true
-    },
-    {
       "name": "camel.component.minio.auto-create-bucket",
       "type": "java.lang.Boolean",
       "description": "Whether to create the bucket at startup if it does not exist (skipped when objectName is set), and, for a consumer with moveAfterRead, the destinationBucketName bucket. If false, a missing destination bucket fails the start of the consumer.",
@@ -94,7 +87,7 @@
     {
       "name": "camel.component.minio.destination-bucket-name",
       "type": "java.lang.String",
-      "description": "The bucket that the consumer moves the consumed objects to, with moveAfterRead, which requires it. The producer reads the bucket of copyObject from the CamelMinioDestinationBucketName header instead.",
+      "description": "The bucket that the consumer moves the consumed objects to, with moveAfterRead, which requires it: the consumer fails to start without it. The producer reads the bucket of copyObject from the CamelMinioDestinationBucketName header instead.",
       "sourceType": "org.apache.camel.component.minio.springboot.MinioComponentConfiguration"
     },
     {
@@ -146,7 +139,7 @@
     {
       "name": "camel.component.minio.include-user-metadata",
       "type": "java.lang.Boolean",
-      "description": "Whether the listing requests of the consumer ask for the user metadata of the objects (a MinIO extension of ListObjectsV2). The consumer does not set this metadata on the message. The listing fails if useVersion1 or includeVersions is also true.",
+      "description": "Whether the listing requests of the consumer ask for the user metadata of the objects (a MinIO extension of ListObjectsV2). The consumer does not set this metadata on the message. The consumer fails to start if useVersion1 or includeVersions is also true.",
       "sourceType": "org.apache.camel.component.minio.springboot.MinioComponentConfiguration",
       "defaultValue": false
     },
@@ -173,7 +166,7 @@
     {
       "name": "camel.component.minio.length",
       "type": "java.lang.Long",
-      "description": "The number of bytes of the object, from offset, that the consumer gets. With moveAfterRead, the consumer copies only these bytes. The default 0 means up to the end of the object.",
+      "description": "The number of bytes of the object, from offset, that the consumer gets. With moveAfterRead, the consumer still moves the whole object. The default 0 means up to the end of the object.",
       "sourceType": "org.apache.camel.component.minio.springboot.MinioComponentConfiguration"
     },
     {
@@ -181,13 +174,6 @@
       "type": "java.lang.String",
       "description": "The consumer gets an object only if its ETag matches this value (the If-Match condition). For an object that does not match, the request fails and the consumer reports an error.",
       "sourceType": "org.apache.camel.component.minio.springboot.MinioComponentConfiguration"
-    },
-    {
-      "name": "camel.component.minio.max-connections",
-      "type": "java.lang.Integer",
-      "description": "Not used: the component does not pass this value to the MinIO client. Configure the connection pool of the OkHttpClient of the customHttpClient option instead.",
-      "sourceType": "org.apache.camel.component.minio.springboot.MinioComponentConfiguration",
-      "defaultValue": 60
     },
     {
       "name": "camel.component.minio.max-messages-per-poll",
@@ -237,7 +223,7 @@
     {
       "name": "camel.component.minio.offset",
       "type": "java.lang.Long",
-      "description": "The position of the first byte of the object that the consumer gets. With moveAfterRead, the consumer copies only the bytes from this position. The default 0 is the start of the object.",
+      "description": "The position of the first byte of the object that the consumer gets. With moveAfterRead, the consumer still moves the whole object. The default 0 is the start of the object.",
       "sourceType": "org.apache.camel.component.minio.springboot.MinioComponentConfiguration"
     },
     {
@@ -339,6 +325,24 @@
       "type": "java.lang.String",
       "description": "The version of the objects that the consumer gets, deletes with deleteAfterRead and copies with moveAfterRead. If not set, the current version.",
       "sourceType": "org.apache.camel.component.minio.springboot.MinioComponentConfiguration"
+    },
+    {
+      "name": "camel.component.minio.auto-close-body",
+      "type": "java.lang.Boolean",
+      "description": "Whether the consumer closes the stream of the object when the exchange is done. Deprecation note: Not used: the consumer always closes the stream right after it read the content of the object into the body.",
+      "sourceType": "org.apache.camel.component.minio.springboot.MinioComponentConfiguration",
+      "defaultValue": true,
+      "deprecated": true,
+      "deprecation": {}
+    },
+    {
+      "name": "camel.component.minio.max-connections",
+      "type": "java.lang.Integer",
+      "description": "The maximum number of connections to the server. Deprecation note: Not used: the component does not pass this value to the MinIO client. Configure the connection pool of the OkHttpClient of the customHttpClient option instead.",
+      "sourceType": "org.apache.camel.component.minio.springboot.MinioComponentConfiguration",
+      "defaultValue": 60,
+      "deprecated": true,
+      "deprecation": {}
     }
   ],
   "hints": [],

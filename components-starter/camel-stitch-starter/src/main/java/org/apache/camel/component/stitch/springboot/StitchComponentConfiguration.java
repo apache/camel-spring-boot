@@ -50,11 +50,12 @@ public class StitchComponentConfiguration
      */
     private StitchConfiguration configuration;
     /**
-     * The Primary Key fields of the source table, as a comma separated list
-     * without spaces. Stitch uses them to de-duplicate the records when it
-     * loads them, and loads the table append-only when there are none. The
-     * CamelStitchKeyNames header overrides it, and the names are added to the
-     * key_names of a StitchRequestBody or Map body.
+     * The Primary Key fields of the source table, as a comma separated list;
+     * spaces around the names are removed and empty names are dropped. Stitch
+     * uses them to de-duplicate the records when it loads them, and loads the
+     * table append-only when there are none. The CamelStitchKeyNames header
+     * overrides it, and the names are added to the key_names of a
+     * StitchRequestBody or Map body.
      */
     private String keyNames;
     /**
@@ -117,7 +118,7 @@ public class StitchComponentConfiguration
     private StitchClient stitchClient;
     /**
      * The access token of the Stitch Import API, sent as a Bearer token. It is
-     * required, also when stitchClient is set.
+     * required, unless stitchClient is set, which does not use it.
      */
     private String token;
 

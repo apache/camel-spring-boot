@@ -58,7 +58,8 @@ public class DigitalSignatureComponentConfiguration
     private String alias;
     /**
      * The name of a java.security.cert.Certificate bean in the registry to use
-     * as the certificate option. A name with no such bean is ignored.
+     * as the certificate option. A name with no such bean fails the creation of
+     * the endpoint, unless the certificate option is set.
      */
     private String certificateName;
     /**
@@ -71,7 +72,8 @@ public class DigitalSignatureComponentConfiguration
     private KeyStore keystore;
     /**
      * The name of a java.security.KeyStore bean in the registry to use as the
-     * keystore option. A name with no such bean is ignored.
+     * keystore option. A name with no such bean fails the creation of the
+     * endpoint, unless the keystore option is set.
      */
     private String keystoreName;
     /**
@@ -93,7 +95,8 @@ public class DigitalSignatureComponentConfiguration
     private PrivateKey privateKey;
     /**
      * The name of a java.security.PrivateKey bean in the registry to use as the
-     * privateKey option. A name with no such bean is ignored.
+     * privateKey option. A name with no such bean fails the creation of the
+     * endpoint, unless the privateKey option is set.
      */
     private String privateKeyName;
     /**
@@ -104,7 +107,8 @@ public class DigitalSignatureComponentConfiguration
     private String provider;
     /**
      * The name of a java.security.PublicKey bean in the registry to use as the
-     * publicKey option. A name with no such bean is ignored.
+     * publicKey option. A name with no such bean fails the creation of the
+     * endpoint, unless the publicKey option is set.
      */
     private String publicKeyName;
     /**
@@ -114,10 +118,9 @@ public class DigitalSignatureComponentConfiguration
     private String secureRandomName;
     /**
      * The name of the header in which the sign operation stores the Base64
-     * encoded signature, and from which the verify operation reads it. If not
-     * set, CamelDigitalSignature is used.
+     * encoded signature, and from which the verify operation reads it.
      */
-    private String signatureHeaderName;
+    private String signatureHeaderName = "CamelDigitalSignature";
     /**
      * Whether autowiring is enabled. This is used for automatic autowiring
      * options (the option must be marked as autowired) by looking up in the

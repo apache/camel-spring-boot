@@ -16,6 +16,10 @@
  */
 package org.apache.camel.component.google.functions.springboot;
 
+import com.google.cloud.functions.v1.CloudFunctionsServiceClient;
+import org.apache.camel.component.google.functions.GoogleCloudFunctionsComponent;
+import org.apache.camel.component.google.functions.GoogleCloudFunctionsConfiguration;
+import org.apache.camel.component.google.functions.GoogleCloudFunctionsOperations;
 import org.apache.camel.spring.boot.ComponentConfigurationPropertiesCommon;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 
@@ -35,6 +39,20 @@ public class GoogleCloudFunctionsComponentConfiguration
      */
     private Boolean enabled;
     /**
+     * The component configuration. The option is a
+     * org.apache.camel.component.google.functions.GoogleCloudFunctionsConfiguration type.
+     */
+    private GoogleCloudFunctionsConfiguration configuration;
+    /**
+     * The service account key file (JSON) used to create the
+     * CloudFunctionsServiceClient. It is loaded as a resource with the
+     * classpath:, file:, http: or https: prefix, and a value without a prefix
+     * is read from the classpath. When not set, the Application Default
+     * Credentials are used, for example from the GOOGLE_APPLICATION_CREDENTIALS
+     * environment variable. Not used when the client option is set.
+     */
+    private String serviceAccountKey;
+    /**
      * Whether the producer should be started lazy (on the first message). By
      * starting lazy you can use this to allow CamelContext and routes to
      * startup in situations where a producer may otherwise fail during starting
@@ -46,6 +64,36 @@ public class GoogleCloudFunctionsComponentConfiguration
      */
     private Boolean lazyStartProducer = false;
     /**
+     * The region of the functions, for example us-central1. Every operation
+     * needs it, unless pojoRequest=true, where the request object names the
+     * location. Without it, the endpoint fails to start.
+     */
+    private String location;
+    /**
+     * The operation that the producer performs with the Cloud Functions v1 API.
+     * When not set, callFunction is used, which Google allows only for limited
+     * traffic, such as tests. The CamelGoogleCloudFunctionsOperation header
+     * overrides this option. updateFunction works only with pojoRequest=true.
+     */
+    private GoogleCloudFunctionsOperations operation = GoogleCloudFunctionsOperations.callFunction;
+    /**
+     * Whether the message body is the request object of the Google Cloud SDK
+     * for the operation, which is sent as it is: a ListFunctionsRequest, a
+     * GetFunctionRequest or a CloudFunctionName for getFunction, a
+     * CallFunctionRequest, a GenerateDownloadUrlRequest, a
+     * GenerateUploadUrlRequest, a CreateFunctionRequest, an
+     * UpdateFunctionRequest or a DeleteFunctionRequest. The project, location
+     * and functionName options and the createFunction headers are then not
+     * used.
+     */
+    private Boolean pojoRequest = false;
+    /**
+     * The ID of the Google Cloud project that holds the functions. Every
+     * operation needs it, unless pojoRequest=true, where the request object
+     * names the project. Without it, the endpoint fails to start.
+     */
+    private String project;
+    /**
      * Whether autowiring is enabled. This is used for automatic autowiring
      * options (the option must be marked as autowired) by looking up in the
      * registry to find if there is a single instance of matching type, which
@@ -54,6 +102,31 @@ public class GoogleCloudFunctionsComponentConfiguration
      * etc.
      */
     private Boolean autowiredEnabled = true;
+    /**
+     * The CloudFunctionsServiceClient to use for the calls. When not set, a
+     * single CloudFunctionsServiceClient in the registry is used, otherwise the
+     * endpoint creates one with the serviceAccountKey or the Application
+     * Default Credentials and closes it when it stops. A client that is set or
+     * autowired is not closed by the endpoint. The option is a
+     * com.google.cloud.functions.v1.CloudFunctionsServiceClient type.
+     */
+    private CloudFunctionsServiceClient client;
+
+    public GoogleCloudFunctionsConfiguration getConfiguration() {
+        return configuration;
+    }
+
+    public void setConfiguration(GoogleCloudFunctionsConfiguration configuration) {
+        this.configuration = configuration;
+    }
+
+    public String getServiceAccountKey() {
+        return serviceAccountKey;
+    }
+
+    public void setServiceAccountKey(String serviceAccountKey) {
+        this.serviceAccountKey = serviceAccountKey;
+    }
 
     public Boolean getLazyStartProducer() {
         return lazyStartProducer;
@@ -63,11 +136,51 @@ public class GoogleCloudFunctionsComponentConfiguration
         this.lazyStartProducer = lazyStartProducer;
     }
 
+    public String getLocation() {
+        return location;
+    }
+
+    public void setLocation(String location) {
+        this.location = location;
+    }
+
+    public GoogleCloudFunctionsOperations getOperation() {
+        return operation;
+    }
+
+    public void setOperation(GoogleCloudFunctionsOperations operation) {
+        this.operation = operation;
+    }
+
+    public Boolean getPojoRequest() {
+        return pojoRequest;
+    }
+
+    public void setPojoRequest(Boolean pojoRequest) {
+        this.pojoRequest = pojoRequest;
+    }
+
+    public String getProject() {
+        return project;
+    }
+
+    public void setProject(String project) {
+        this.project = project;
+    }
+
     public Boolean getAutowiredEnabled() {
         return autowiredEnabled;
     }
 
     public void setAutowiredEnabled(Boolean autowiredEnabled) {
         this.autowiredEnabled = autowiredEnabled;
+    }
+
+    public CloudFunctionsServiceClient getClient() {
+        return client;
+    }
+
+    public void setClient(CloudFunctionsServiceClient client) {
+        this.client = client;
     }
 }

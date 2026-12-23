@@ -44,6 +44,11 @@ public class ServiceNowComponentConfiguration
      */
     private Boolean enabled;
     /**
+     * The base URL of the ServiceNow REST API. If not set,
+     * https://{instanceName}.service-now.com/api is used.
+     */
+    private String apiUrl;
+    /**
      * The shared configuration of the endpoints. Each endpoint starts from a
      * copy of it. The option is a
      * org.apache.camel.component.servicenow.ServiceNowConfiguration type.
@@ -294,11 +299,6 @@ public class ServiceNowComponentConfiguration
      */
     private Integer proxyPort;
     /**
-     * The base URL of the ServiceNow REST API. If not set,
-     * https://{instanceName}.service-now.com/api is used.
-     */
-    private String apiUrl;
-    /**
      * The client ID of the OAuth application in ServiceNow. When it and
      * oauthClientSecret are set, the producer gets an access token from
      * oauthTokenUrl with the password grant of userName and password, and sends
@@ -347,6 +347,14 @@ public class ServiceNowComponentConfiguration
      * oauthClientSecret are set.
      */
     private String userName;
+
+    public String getApiUrl() {
+        return apiUrl;
+    }
+
+    public void setApiUrl(String apiUrl) {
+        this.apiUrl = apiUrl;
+    }
 
     public ServiceNowConfiguration getConfiguration() {
         return configuration;
@@ -652,14 +660,6 @@ public class ServiceNowComponentConfiguration
 
     public void setProxyPort(Integer proxyPort) {
         this.proxyPort = proxyPort;
-    }
-
-    public String getApiUrl() {
-        return apiUrl;
-    }
-
-    public void setApiUrl(String apiUrl) {
-        this.apiUrl = apiUrl;
     }
 
     public String getOauthClientId() {

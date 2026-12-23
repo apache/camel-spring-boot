@@ -88,12 +88,6 @@
       "sourceType": "org.apache.camel.component.cyberark.vault.springboot.CyberArkVaultComponentConfiguration"
     },
     {
-      "name": "camel.component.cyberark-vault.secret-id",
-      "type": "java.lang.String",
-      "description": "The ID of the secret, which is the ID of a Conjur variable, for example db\/password. If not set on the endpoint, the value of the URI path is used. The CamelCyberArkVaultSecretId header replaces this option.",
-      "sourceType": "org.apache.camel.component.cyberark.vault.springboot.CyberArkVaultComponentConfiguration"
-    },
-    {
       "name": "camel.component.cyberark-vault.url",
       "type": "java.lang.String",
       "description": "The base URL of the Conjur server, for example https:\/\/conjur.example.com. The component appends the paths of the Conjur REST API, such as \/authn and \/secrets, to it. Not used when the conjurClient option is set.",
@@ -111,6 +105,14 @@
       "description": "Whether to verify the SSL certificate and the host name of the CyberArk Conjur server. Setting it to false trusts any server, so use it only for testing.",
       "sourceType": "org.apache.camel.component.cyberark.vault.springboot.CyberArkVaultComponentConfiguration",
       "defaultValue": true
+    },
+    {
+      "name": "camel.component.cyberark-vault.secret-id",
+      "type": "java.lang.String",
+      "description": "The ID of the secret. It has no effect on the component. Deprecation note: This option has no effect, because the URI path of every endpoint sets the ID of the secret. Set the ID of the secret in the endpoint URI, or with the CamelCyberArkVaultSecretId header.",
+      "sourceType": "org.apache.camel.component.cyberark.vault.springboot.CyberArkVaultComponentConfiguration",
+      "deprecated": true,
+      "deprecation": {}
     }
   ],
   "hints": [],

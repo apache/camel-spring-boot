@@ -97,7 +97,8 @@ public class EventGridComponentConfiguration
      * With tokenCredential set and this option left at ACCESS_KEY, Camel uses
      * AZURE_IDENTITY for a DefaultAzureCredential and TOKEN_CREDENTIAL for any
      * other credential. With only accessKey or azureKeyCredential set, Camel
-     * uses ACCESS_KEY.
+     * uses ACCESS_KEY, unless this option is set to AZURE_IDENTITY or
+     * TOKEN_CREDENTIAL: then the access key is not used.
      */
     private CredentialType credentialType = CredentialType.ACCESS_KEY;
     /**

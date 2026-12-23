@@ -41,7 +41,7 @@
     {
       "name": "camel.component.azure-eventgrid.credential-type",
       "type": "org.apache.camel.component.azure.common.CredentialType",
-      "description": "How the producer authenticates: ACCESS_KEY with the azureKeyCredential or accessKey option, TOKEN_CREDENTIAL with the tokenCredential option, or AZURE_IDENTITY with a DefaultAzureCredential of the Azure Identity library (the tokenCredential option when it is set, otherwise a new one). With tokenCredential set and this option left at ACCESS_KEY, Camel uses AZURE_IDENTITY for a DefaultAzureCredential and TOKEN_CREDENTIAL for any other credential. With only accessKey or azureKeyCredential set, Camel uses ACCESS_KEY.",
+      "description": "How the producer authenticates: ACCESS_KEY with the azureKeyCredential or accessKey option, TOKEN_CREDENTIAL with the tokenCredential option, or AZURE_IDENTITY with a DefaultAzureCredential of the Azure Identity library (the tokenCredential option when it is set, otherwise a new one). With tokenCredential set and this option left at ACCESS_KEY, Camel uses AZURE_IDENTITY for a DefaultAzureCredential and TOKEN_CREDENTIAL for any other credential. With only accessKey or azureKeyCredential set, Camel uses ACCESS_KEY, unless this option is set to AZURE_IDENTITY or TOKEN_CREDENTIAL: then the access key is not used.",
       "sourceType": "org.apache.camel.component.azure.eventgrid.springboot.EventGridComponentConfiguration",
       "defaultValue": "access-key"
     },

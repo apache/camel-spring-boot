@@ -41,6 +41,13 @@
       "sourceType": "org.apache.camel.component.hivemq.springboot.HiveMQComponentConfiguration"
     },
     {
+      "name": "camel.component.hivemq.concurrent-consumers",
+      "type": "java.lang.Integer",
+      "description": "The number of messages the consumer routes at the same time. With 1, the consumer routes the messages one at a time in the order they arrive, which keeps the order MQTT gives per topic. With a higher value, the consumer routes up to that many messages in parallel on a pool of that many threads, and the messages are no longer routed in the order they arrive.",
+      "sourceType": "org.apache.camel.component.hivemq.springboot.HiveMQComponentConfiguration",
+      "defaultValue": 1
+    },
+    {
       "name": "camel.component.hivemq.configuration",
       "type": "org.apache.camel.component.hivemq.HiveMQConfiguration",
       "description": "To use a shared HiveMQConfiguration with the default values of the options. Each endpoint uses a copy of it, in which the options of the endpoint replace its values. The option is a org.apache.camel.component.hivemq.HiveMQConfiguration type.",

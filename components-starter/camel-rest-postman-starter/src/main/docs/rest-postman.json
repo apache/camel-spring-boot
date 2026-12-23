@@ -101,7 +101,7 @@
     {
       "name": "camel.component.rest-postman.consumes",
       "type": "java.lang.String",
-      "description": "The media type accepted in the response, sent as the Accept HTTP header. If not set, the Accept header of the request in the collection is used, when it has one. A Postman collection does not describe responses, so there is nothing else to infer it from.",
+      "description": "The media type accepted in the response, sent as the Accept HTTP header. If not set, the Accept header of the request in the collection is used, when it has one. A Postman collection does not describe responses, so there is nothing else to infer it from. The consumer registers it as the media type that the served request produces.",
       "sourceType": "org.apache.camel.component.rest.postman.springboot.RestPostmanComponentConfiguration"
     },
     {
@@ -138,7 +138,7 @@
     {
       "name": "camel.component.rest-postman.missing-request",
       "type": "java.lang.String",
-      "description": "What the consumer does with a request of the collection that has no route consuming from the direct endpoint named after the request id, such as direct:getUserById. With fail the route does not start, with ignore a warning is logged and such a request goes on to the route of this endpoint as is, and with mock it is answered with a saved example response of the collection, or else a file found by mockIncludePattern. If not set, it is mock when the Camel profile is dev, and fail otherwise.",
+      "description": "What the consumer does with a request of the collection that has no route consuming from the direct endpoint named after the request id, such as direct:getUserById. With fail the route does not start, with ignore a warning is logged and such a request goes on to the route of this endpoint as is, and with mock it is answered with a saved example response of the collection, or else a file found by mockIncludePattern. If not set, it is mock when the Camel profile is dev, and fail otherwise. Default value notice: mock when the Camel profile is dev",
       "sourceType": "org.apache.camel.component.rest.postman.springboot.RestPostmanComponentConfiguration",
       "defaultValue": "fail"
     },
@@ -178,7 +178,7 @@
     {
       "name": "camel.component.rest-postman.produces",
       "type": "java.lang.String",
-      "description": "The media type of the request body, sent as the Content-Type HTTP header. If not set, the Content-Type header of the request in the collection is used, or else a type inferred from its body mode, such as application\/json for a raw JSON body.",
+      "description": "The media type of the request body, sent as the Content-Type HTTP header. If not set, the Content-Type header of the request in the collection is used, or else a type inferred from its body mode, such as application\/json for a raw JSON body. The consumer accepts requests with this Content-Type.",
       "sourceType": "org.apache.camel.component.rest.postman.springboot.RestPostmanComponentConfiguration"
     },
     {
@@ -211,7 +211,7 @@
     {
       "name": "camel.component.rest-postman.rest-postman-processor-strategy",
       "type": "org.apache.camel.component.rest.postman.RestPostmanProcessorStrategy",
-      "description": "A custom strategy for how the consumer services the requests of the collection: which route each request is dispatched to, the mock responses and the collection document. The default strategy dispatches each request to the direct endpoint named after the request id, such as direct:getUserById. The option is a org.apache.camel.component.rest.postman.RestPostmanProcessorStrategy type.",
+      "description": "A custom strategy for how the consumer services the requests of the collection: which route each request is dispatched to, the mock responses and the collection document. The default strategy dispatches each request to the direct endpoint named after the request id, such as direct:getUserById. A custom strategy is one instance shared by every endpoint of the component: the component starts and stops it, and each consumer sets its own endpoint options (such as missingRequest and mockIncludePattern) on it, so the strategy should not rely on them being per endpoint. The option is a org.apache.camel.component.rest.postman.RestPostmanProcessorStrategy type.",
       "sourceType": "org.apache.camel.component.rest.postman.springboot.RestPostmanComponentConfiguration"
     },
     {
