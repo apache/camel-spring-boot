@@ -152,12 +152,6 @@
       "sourceType": "org.apache.camel.component.consul.springboot.ConsulComponentConfiguration"
     },
     {
-      "name": "camel.component.consul.tags",
-      "type": "java.lang.String",
-      "description": "Comma separated tags. The consul endpoints do not use this option, so setting it has no effect.",
-      "sourceType": "org.apache.camel.component.consul.springboot.ConsulComponentConfiguration"
-    },
-    {
       "name": "camel.component.consul.url",
       "type": "java.lang.String",
       "description": "The URL of the Consul agent that the client connects to, such as http:\/\/localhost:8500 (the default of the Consul client when not set). Use an https URL to connect with sslContextParameters.",
@@ -188,6 +182,14 @@
       "type": "java.time.Duration",
       "description": "The write timeout of the HTTP client. When not set, the default of the OkHttp client applies.",
       "sourceType": "org.apache.camel.component.consul.springboot.ConsulComponentConfiguration"
+    },
+    {
+      "name": "camel.component.consul.tags",
+      "type": "java.lang.String",
+      "description": "Comma separated tags. The consul endpoints do not use this option, so setting it has no effect. Deprecation note: Not used: the consul endpoints do not read this option, so setting it has no effect",
+      "sourceType": "org.apache.camel.component.consul.springboot.ConsulComponentConfiguration",
+      "deprecated": true,
+      "deprecation": {}
     }
   ],
   "hints": [],

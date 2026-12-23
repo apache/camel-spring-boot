@@ -341,13 +341,6 @@
       "sourceType": "org.apache.camel.component.xmlsecurity.springboot.XmlVerifierComponentConfiguration"
     },
     {
-      "name": "camel.component.xmlsecurity-verify.secure-validation",
-      "type": "java.lang.Boolean",
-      "description": "Whether the verifier sets the properties org.apache.jcp.xml.dsig.secureValidation and org.jcp.xml.dsig.secureValidation to true, which makes the XML signature provider reject, for example, MD5 algorithms, more than 30 references and more than 5 transforms per reference. If false, the verifier does not set them and the default of the provider applies, which for the Apache Santuario provider is also secure validation.",
-      "sourceType": "org.apache.camel.component.xmlsecurity.springboot.XmlVerifierComponentConfiguration",
-      "defaultValue": true
-    },
-    {
       "name": "camel.component.xmlsecurity-verify.uri-dereferencer",
       "type": "javax.xml.crypto.URIDereferencer",
       "description": "To use a custom javax.xml.crypto.URIDereferencer that resolves the URIs of the references, for example to control which resources can be read. If not set, the dereferencer of the XML signature provider is used; the Apache Santuario provider, which the component uses, resolves only same-document URIs (fragments and XPointer) by default. The option is a javax.xml.crypto.URIDereferencer type.",
@@ -470,6 +463,15 @@
       "description": "The cipher algorithm to be used for encryption\/decryption of the XML message content.",
       "sourceType": "org.apache.camel.dataformat.xmlsecurity.springboot.XMLSecurityDataFormatConfiguration",
       "defaultValue": "AES_256_GCM"
+    },
+    {
+      "name": "camel.component.xmlsecurity-verify.secure-validation",
+      "type": "java.lang.Boolean",
+      "description": "Whether the verifier sets the properties org.apache.jcp.xml.dsig.secureValidation and org.jcp.xml.dsig.secureValidation to true, which makes the XML signature provider reject, for example, MD5 algorithms, more than 30 references and more than 5 transforms per reference. If false, the verifier does not set them and the default of the provider applies, which for the Apache Santuario provider is also secure validation. Deprecation note: Secure validation is always enabled, the option has no effect",
+      "sourceType": "org.apache.camel.component.xmlsecurity.springboot.XmlVerifierComponentConfiguration",
+      "defaultValue": true,
+      "deprecated": true,
+      "deprecation": {}
     }
   ],
   "hints": [],
