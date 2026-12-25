@@ -210,7 +210,7 @@ public class DebeziumDb2ComponentConfiguration
      * masked. When set, this custom pattern replaces Debeziums default password
      * masking pattern.
      */
-    private String customSanitizePattern = ".*secret$|.*password$|.*sasl\\.jaas\\.config$|.*basic\\.auth\\.user\\.info|.*registry\\.auth\\.client-secret|.*credentials\\.json$|.*connectionstring$|.*connection\\.string$";
+    private String customSanitizePattern = ".*secret$|.*password$|.*token$|.*sasl\\.jaas\\.config$|.*basic\\.auth\\.user\\.info|.*registry\\.auth\\.client-secret|.*credentials\\.json$|.*connectionstring$|.*connection\\.string$|.*authorization$";
     /**
      * The name of the database from which the connector should capture changes
      */
@@ -425,6 +425,12 @@ public class DebeziumDb2ComponentConfiguration
      */
     private Boolean notificationHttpAllowPrivateNetworks = false;
     /**
+     * The complete value of the Authorization header sent with every HTTP
+     * notification request, e.g. 'Bearer {token}' or 'Basic {base64}'. Omitted
+     * when unset.
+     */
+    private String notificationHttpAuthorization;
+    /**
      * Number of retries after the first failed HTTP notification delivery
      * attempt. Terminal notifications (COMPLETED/ABORTED/SKIPPED) are always
      * retried at least 3 times.
@@ -556,6 +562,11 @@ public class DebeziumDb2ComponentConfiguration
      * disabled when not set.
      */
     private String signalDataCollection;
+    /**
+     * Enables validation of 'signal.data.collection': existence, accepted
+     * shape, and (where applicable) column count and sizing.
+     */
+    private Boolean signalDataCollectionValidationEnabled = false;
     /**
      * Duration to sleep for after encountering an error emitting a window
      * event, given in milliseconds. Defaults to 10 seconds. The option is a
@@ -742,6 +753,14 @@ public class DebeziumDb2ComponentConfiguration
      * fully-qualified names of tables to be excluded from monitoring
      */
     private String tableExcludeList;
+    /**
+     * The maximum number of excluded tables whose filter decision is cached.
+     * Beyond it the least recently used decisions are evicted and evaluated
+     * again when asked for. The default of 0 keeps every decision, which is
+     * fastest, but takes memory in proportion to the number of excluded tables
+     * on the server.
+     */
+    private Integer tableFilterExcludedCacheSize = 0;
     /**
      * Flag specifying whether built-in tables should be ignored.
      */
@@ -1325,6 +1344,15 @@ public class DebeziumDb2ComponentConfiguration
         this.notificationHttpAllowPrivateNetworks = notificationHttpAllowPrivateNetworks;
     }
 
+    public String getNotificationHttpAuthorization() {
+        return notificationHttpAuthorization;
+    }
+
+    public void setNotificationHttpAuthorization(
+            String notificationHttpAuthorization) {
+        this.notificationHttpAuthorization = notificationHttpAuthorization;
+    }
+
     public Integer getNotificationHttpRetries() {
         return notificationHttpRetries;
     }
@@ -1528,6 +1556,15 @@ public class DebeziumDb2ComponentConfiguration
 
     public void setSignalDataCollection(String signalDataCollection) {
         this.signalDataCollection = signalDataCollection;
+    }
+
+    public Boolean getSignalDataCollectionValidationEnabled() {
+        return signalDataCollectionValidationEnabled;
+    }
+
+    public void setSignalDataCollectionValidationEnabled(
+            Boolean signalDataCollectionValidationEnabled) {
+        this.signalDataCollectionValidationEnabled = signalDataCollectionValidationEnabled;
     }
 
     public Long getSignalEmitFailureBackoffMs() {
@@ -1755,6 +1792,15 @@ public class DebeziumDb2ComponentConfiguration
 
     public void setTableExcludeList(String tableExcludeList) {
         this.tableExcludeList = tableExcludeList;
+    }
+
+    public Integer getTableFilterExcludedCacheSize() {
+        return tableFilterExcludedCacheSize;
+    }
+
+    public void setTableFilterExcludedCacheSize(
+            Integer tableFilterExcludedCacheSize) {
+        this.tableFilterExcludedCacheSize = tableFilterExcludedCacheSize;
     }
 
     public Boolean getTableIgnoreBuiltin() {

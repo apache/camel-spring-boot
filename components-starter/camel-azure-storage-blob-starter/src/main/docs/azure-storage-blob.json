@@ -119,7 +119,7 @@
     {
       "name": "camel.component.azure-storage-blob.close-stream-after-write",
       "type": "java.lang.Boolean",
-      "description": "Whether uploadBlockBlob, uploadBlockBlobChunked, commitAppendBlob and uploadPageBlob close the input stream of the message body after the upload.",
+      "description": "Whether uploadBlockBlob, uploadBlockBlobChunked, commitAppendBlob and uploadPageBlob close the input stream of the message body after the upload. A stream that they open themselves, such as for a file body, is always closed.",
       "sourceType": "org.apache.camel.component.azure.storage.blob.springboot.BlobComponentConfiguration",
       "defaultValue": true
     },
@@ -241,7 +241,7 @@
     {
       "name": "camel.component.azure-storage-blob.lease-blob",
       "type": "java.lang.Boolean",
-      "description": "Whether the producer acquires a lease on the blob before uploadBlockBlob, uploadBlockBlobChunked, commitAppendBlob, createPageBlob, uploadPageBlob, resizePageBlob and clearPageBlob, and releases it afterwards, so that no other client writes the blob in the meantime. No lease is acquired when the CamelAzureStorageBlobRequestCondition header holds a lease ID. The blob must exist. The CamelAzureStorageBlobLeaseBlob header replaces this option.",
+      "description": "Whether the producer acquires a lease on the blob before uploadBlockBlob, uploadBlockBlobChunked, commitAppendBlob, createPageBlob, uploadPageBlob, resizePageBlob and clearPageBlob, and releases it afterwards, so that no other client writes the blob in the meantime. No lease is acquired when the CamelAzureStorageBlobRequestCondition header holds a lease ID. A blob that does not exist yet is written without a lease. The CamelAzureStorageBlobLeaseBlob header replaces this option.",
       "sourceType": "org.apache.camel.component.azure.storage.blob.springboot.BlobComponentConfiguration",
       "defaultValue": false
     },
@@ -301,7 +301,7 @@
     {
       "name": "camel.component.azure-storage-blob.page-blob-size",
       "type": "java.lang.Long",
-      "description": "The size in bytes of the page blob that createPageBlob creates, or that resizePageBlob sets: a multiple of 512, up to 8 TiB. When the CamelAzureStorageBlobPageBlobRange header is set, the length of that range is the size instead. The CamelAzureStorageBlobPageBlobSize header replaces this option.",
+      "description": "The size in bytes of the page blob that createPageBlob creates, or that resizePageBlob sets: a multiple of 512, up to 8 TiB. When the CamelAzureStorageBlobPageBlobRange header is set, the end of that range plus 1 is the size instead. The CamelAzureStorageBlobPageBlobSize header replaces this option.",
       "sourceType": "org.apache.camel.component.azure.storage.blob.springboot.BlobComponentConfiguration",
       "defaultValue": 512
     },

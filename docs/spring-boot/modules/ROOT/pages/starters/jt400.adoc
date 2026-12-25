@@ -7,7 +7,7 @@ Send and receive data queue entries and message queue messages, and call program
 
 == What's inside
 
-* xref:{csb-camel-components}::jt400-component.adoc[JT400 component], URI syntax: `jt400:userID:password@systemName/objectPath`
+* xref:{csb-camel-components}::jt400-component.adoc[JT400 component], URI syntax: `jt400:systemName/objectPath`
 
 Please refer to the above links for usage and configuration details.
 
@@ -30,7 +30,7 @@ The starter supports 7 options, which are listed below.
 | Name | Description | Default | Type
 | camel.component.jt400.autowired-enabled | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | Boolean
 | camel.component.jt400.bridge-error-handler | Allows for bridging the consumer to the Camel routing Error Handler, which means any exceptions (if possible) occurred while the Camel consumer is trying to pickup incoming messages, or the likes, will now be processed as a message and handled by the routing Error Handler. Important: This is only possible if the 3rd party component allows Camel to be alerted if an exception was thrown. Some components handle this internally only, and therefore bridgeErrorHandler is not possible. In other situations we may improve the Camel component to hook into the 3rd party component and make this possible for future releases. By default the consumer will use the org.apache.camel.spi.ExceptionHandler to deal with exceptions, that will be logged at WARN or ERROR level and ignored. | false | Boolean
-| camel.component.jt400.connection-pool | The AS400ConnectionPool for the connections to the IBM i system. An endpoint can use another pool with the connectionPool URI parameter, a reference to a bean in the registry such as #myPool. When not set, the component creates a default pool on first use. The component closes this pool when it shuts down. The option is a com.ibm.as400.access.AS400ConnectionPool type. |  | AS400ConnectionPool
+| camel.component.jt400.connection-pool | The AS400ConnectionPool for the connections to the IBM i system. An endpoint can use another pool with the connectionPool URI parameter, a reference to a bean in the registry such as #myPool. When not set, the component creates a default pool on first use, and closes it when it shuts down. A pool that is set here is not closed by the component. The option is a com.ibm.as400.access.AS400ConnectionPool type. |  | AS400ConnectionPool
 | camel.component.jt400.enabled | Whether to enable auto configuration of the jt400 component. This is enabled by default. |  | Boolean
 | camel.component.jt400.health-check-consumer-enabled | Used for enabling or disabling all consumer based health checks from this component | true | Boolean
 | camel.component.jt400.health-check-producer-enabled | Used for enabling or disabling all producer based health checks from this component. Notice: Camel has by default disabled all producer based health-checks. You can turn on producer checks globally by setting camel.health.producersEnabled=true. | true | Boolean

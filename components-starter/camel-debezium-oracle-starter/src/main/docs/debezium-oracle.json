@@ -108,7 +108,7 @@
       "type": "java.lang.String",
       "description": "Regular expression identifying configuration keys whose values should be masked. When set, this custom pattern replaces Debeziums default password masking pattern.",
       "sourceType": "org.apache.camel.component.debezium.oracle.springboot.DebeziumOracleComponentConfiguration",
-      "defaultValue": ".*secret$|.*password$|.*sasl\\.jaas\\.config$|.*basic\\.auth\\.user\\.info|.*registry\\.auth\\.client-secret|.*credentials\\.json$|.*connectionstring$|.*connection\\.string$"
+      "defaultValue": ".*secret$|.*password$|.*token$|.*sasl\\.jaas\\.config$|.*basic\\.auth\\.user\\.info|.*registry\\.auth\\.client-secret|.*credentials\\.json$|.*connectionstring$|.*connection\\.string$|.*authorization$"
     },
     {
       "name": "camel.component.debezium-oracle.customizer.enabled",
@@ -357,6 +357,20 @@
       "defaultValue": 10000
     },
     {
+      "name": "camel.component.debezium-oracle.log-mining-buffer-chunk-size",
+      "type": "java.lang.Integer",
+      "description": "The size in bytes of the chunks in which the transaction buffer stores the redo SQL and other values of the consecutive events of a transaction. A full chunk is compressed as log.mining.buffer.compression specifies, and stored on the heap for the memory buffer type, or in the events cache for the Ehcache and Infinispan buffer types.",
+      "sourceType": "org.apache.camel.component.debezium.oracle.springboot.DebeziumOracleComponentConfiguration",
+      "defaultValue": 65536
+    },
+    {
+      "name": "camel.component.debezium-oracle.log-mining-buffer-compression",
+      "type": "java.lang.String",
+      "description": "Specifies how the transaction buffer compresses a payload chunk once it is full. Compression reduces the space that a transaction's redo SQL occupies, on the heap or in the events cache, at the cost of compressing each chunk while mining and decompressing it when the transaction commits. lz4 - Chunks are compressed with LZ4. none - Chunks are not compressed, for use where space is plentiful or the stored data does not compress well.",
+      "sourceType": "org.apache.camel.component.debezium.oracle.springboot.DebeziumOracleComponentConfiguration",
+      "defaultValue": "lz4"
+    },
+    {
       "name": "camel.component.debezium-oracle.log-mining-buffer-deferred-transaction-retention-ms",
       "type": "java.lang.Long",
       "description": "Duration in milliseconds to retain deferred transaction metadata for transactions that never emit a DML event. By default, deferred transaction metadata is retained for 24 hours. This is independent of log.mining.transaction.retention.ms which governs cached transactions with events. The option is a long type.",
@@ -373,7 +387,7 @@
     {
       "name": "camel.component.debezium-oracle.log-mining-buffer-drop-on-stop",
       "type": "java.lang.Boolean",
-      "description": "When set to true the underlying buffer cache is not retained when the connector is stopped. When set to false (the default), the buffer cache is retained across restarts.",
+      "description": "When set to true the underlying buffer cache is not retained when the connector is stopped. When set to false (the default), the buffer cache is left in place when the connector stops, and the connector clears it when it starts again.",
       "sourceType": "org.apache.camel.component.debezium.oracle.springboot.DebeziumOracleComponentConfiguration",
       "defaultValue": false
     },
@@ -390,22 +404,11 @@
       "sourceType": "org.apache.camel.component.debezium.oracle.springboot.DebeziumOracleComponentConfiguration"
     },
     {
-      "name": "camel.component.debezium-oracle.log-mining-buffer-ehcache-processedtransactions-config",
-      "type": "java.lang.String",
-      "description": "Specifies the inner body the Ehcache 'cache' tag for the processed transaction cache, but should not include the 'key-type' nor the 'value-type' attributes as these are managed by Debezium.",
-      "sourceType": "org.apache.camel.component.debezium.oracle.springboot.DebeziumOracleComponentConfiguration"
-    },
-    {
-      "name": "camel.component.debezium-oracle.log-mining-buffer-ehcache-schemachanges-config",
-      "type": "java.lang.String",
-      "description": "Specifies the inner body the Ehcache 'cache' tag for the schema changes cache, but should not include the 'key-type' nor the 'value-type' attributes as these are managed by Debezium.",
-      "sourceType": "org.apache.camel.component.debezium.oracle.springboot.DebeziumOracleComponentConfiguration"
-    },
-    {
-      "name": "camel.component.debezium-oracle.log-mining-buffer-ehcache-transactions-config",
-      "type": "java.lang.String",
-      "description": "Specifies the inner body the Ehcache 'cache' tag for the transaction cache, but should not include the 'key-type' nor the 'value-type' attributes as these are managed by Debezium.",
-      "sourceType": "org.apache.camel.component.debezium.oracle.springboot.DebeziumOracleComponentConfiguration"
+      "name": "camel.component.debezium-oracle.log-mining-buffer-growth-max",
+      "type": "java.lang.Integer",
+      "description": "The most event slots by which the transaction buffer grows the per-event arrays of a transaction at a time. The arrays double until a step reaches this value and grow by this value from then on, which bounds the unused slots of a large transaction. Every buffer type keeps these arrays on the heap. The arrays are copied each time they grow, so a lower value copies the events of a large transaction more often. The value must be at least 1024.",
+      "sourceType": "org.apache.camel.component.debezium.oracle.springboot.DebeziumOracleComponentConfiguration",
+      "defaultValue": 65536
     },
     {
       "name": "camel.component.debezium-oracle.log-mining-buffer-infinispan-cache-events",
@@ -420,29 +423,18 @@
       "sourceType": "org.apache.camel.component.debezium.oracle.springboot.DebeziumOracleComponentConfiguration"
     },
     {
-      "name": "camel.component.debezium-oracle.log-mining-buffer-infinispan-cache-processed-transactions",
-      "type": "java.lang.String",
-      "description": "Specifies the XML configuration for the Infinispan 'processed-transactions' cache",
-      "sourceType": "org.apache.camel.component.debezium.oracle.springboot.DebeziumOracleComponentConfiguration"
-    },
-    {
-      "name": "camel.component.debezium-oracle.log-mining-buffer-infinispan-cache-schema-changes",
-      "type": "java.lang.String",
-      "description": "Specifies the XML configuration for the Infinispan 'schema-changes' cache",
-      "sourceType": "org.apache.camel.component.debezium.oracle.springboot.DebeziumOracleComponentConfiguration"
-    },
-    {
-      "name": "camel.component.debezium-oracle.log-mining-buffer-infinispan-cache-transactions",
-      "type": "java.lang.String",
-      "description": "Specifies the XML configuration for the Infinispan 'transactions' cache",
-      "sourceType": "org.apache.camel.component.debezium.oracle.springboot.DebeziumOracleComponentConfiguration"
-    },
-    {
       "name": "camel.component.debezium-oracle.log-mining-buffer-memory-legacy-transaction-start",
       "type": "java.lang.Boolean",
       "description": "Controls whether transaction start events are deferred when using buffered LogMiner. When enabled, transaction start events are stored in a lightweight metadata map. Transactions are only promoted to the transaction cache when a DML event is observed. The mining window is not pinned by transactions, allowing a block-by-block sliding window.",
       "sourceType": "org.apache.camel.component.debezium.oracle.springboot.DebeziumOracleComponentConfiguration",
       "defaultValue": false
+    },
+    {
+      "name": "camel.component.debezium-oracle.log-mining-buffer-reread-transactions",
+      "type": "java.lang.Boolean",
+      "description": "Controls whether each mining step re-reads buffered transactions from the start of the oldest in-flight transaction while the transaction buffer is not empty. When enabled (the default), changes that LogMiner returns after a mining step with a lower SCN than rows already read are captured. When disabled, the read position advances to the last processed SCN when 'lob.enabled' is false or when 'log.mining.buffer.deferred.transaction.start' is enabled, which reduces re-reads but can silently lose changes to tables with out-of-line LOB or XML columns.",
+      "sourceType": "org.apache.camel.component.debezium.oracle.springboot.DebeziumOracleComponentConfiguration",
+      "defaultValue": true
     },
     {
       "name": "camel.component.debezium-oracle.log-mining-buffer-track-client-id",
@@ -482,7 +474,7 @@
     {
       "name": "camel.component.debezium-oracle.log-mining-buffer-transaction-events-threshold",
       "type": "java.lang.Long",
-      "description": "The number of events a transaction can include before the transaction is discarded. This is useful for managing buffer memory and\/or space when dealing with very large transactions. Defaults to 0, meaning that no threshold is applied and transactions can have unlimited events.",
+      "description": "The number of events a transaction can include before the transaction is discarded. This is useful for managing buffer memory and\/or space when dealing with very large transactions. Changes undone by a rollback to a savepoint count toward the threshold until the transaction commits. Defaults to 0, meaning that no threshold is applied and transactions can have unlimited events.",
       "sourceType": "org.apache.camel.component.debezium.oracle.springboot.DebeziumOracleComponentConfiguration",
       "defaultValue": 0
     },
@@ -538,6 +530,13 @@
       "type": "java.lang.String",
       "description": "This is required when using the connector against a read-only database replica.",
       "sourceType": "org.apache.camel.component.debezium.oracle.springboot.DebeziumOracleComponentConfiguration"
+    },
+    {
+      "name": "camel.component.debezium-oracle.log-mining-poll-interval-ms",
+      "type": "java.lang.Long",
+      "description": "The interval in milliseconds that the connector waits between each LogMiner mining pass. Increase this value to reduce how frequently the connector polls the database for changes. The option is a long type.",
+      "sourceType": "org.apache.camel.component.debezium.oracle.springboot.DebeziumOracleComponentConfiguration",
+      "defaultValue": 1000
     },
     {
       "name": "camel.component.debezium-oracle.log-mining-query-filter-mode",
@@ -659,6 +658,12 @@
       "description": "When true, the SSRF guard permits notification URLs that resolve to loopback, site-local or link-local addresses (e.g. an in-cluster Service). Defaults to false so only public addresses are allowed.",
       "sourceType": "org.apache.camel.component.debezium.oracle.springboot.DebeziumOracleComponentConfiguration",
       "defaultValue": false
+    },
+    {
+      "name": "camel.component.debezium-oracle.notification-http-authorization",
+      "type": "java.lang.String",
+      "description": "The complete value of the Authorization header sent with every HTTP notification request, e.g. 'Bearer {token}' or 'Basic {base64}'. Omitted when unset.",
+      "sourceType": "org.apache.camel.component.debezium.oracle.springboot.DebeziumOracleComponentConfiguration"
     },
     {
       "name": "camel.component.debezium-oracle.notification-http-retries",
@@ -935,6 +940,13 @@
       "sourceType": "org.apache.camel.component.debezium.oracle.springboot.DebeziumOracleComponentConfiguration"
     },
     {
+      "name": "camel.component.debezium-oracle.signal-data-collection-validation-enabled",
+      "type": "java.lang.Boolean",
+      "description": "Enables validation of 'signal.data.collection': existence, accepted shape, and (where applicable) column count and sizing.",
+      "sourceType": "org.apache.camel.component.debezium.oracle.springboot.DebeziumOracleComponentConfiguration",
+      "defaultValue": false
+    },
+    {
       "name": "camel.component.debezium-oracle.signal-emit-failure-backoff-ms",
       "type": "java.lang.Long",
       "description": "Duration to sleep for after encountering an error emitting a window event, given in milliseconds. Defaults to 10 seconds. The option is a long type.",
@@ -1110,6 +1122,13 @@
       "type": "java.lang.String",
       "description": "A comma-separated list of regular expressions that match the fully-qualified names of tables to be excluded from monitoring",
       "sourceType": "org.apache.camel.component.debezium.oracle.springboot.DebeziumOracleComponentConfiguration"
+    },
+    {
+      "name": "camel.component.debezium-oracle.table-filter-excluded-cache-size",
+      "type": "java.lang.Integer",
+      "description": "The maximum number of excluded tables whose filter decision is cached. Beyond it the least recently used decisions are evicted and evaluated again when asked for. The default of 0 keeps every decision, which is fastest, but takes memory in proportion to the number of excluded tables on the server.",
+      "sourceType": "org.apache.camel.component.debezium.oracle.springboot.DebeziumOracleComponentConfiguration",
+      "defaultValue": 0
     },
     {
       "name": "camel.component.debezium-oracle.table-include-list",

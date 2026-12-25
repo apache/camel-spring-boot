@@ -59,7 +59,7 @@
     {
       "name": "camel.component.camunda.grpc-address",
       "type": "java.lang.String",
-      "description": "The gRPC address of the Camunda gateway of a self-managed cluster, such as http:\/\/localhost:26500 (https:\/\/ for TLS). Ignored when clusterId is set. By default the Camunda client sends its commands over the REST API (restAddress) instead. With oAuthAPI, this address is also the audience of the token request.",
+      "description": "The gRPC address of the Camunda gateway of a self-managed cluster, such as http:\/\/localhost:26500 (https:\/\/ for TLS). Ignored when clusterId is set. By default the Camunda client sends its commands over the REST API (restAddress) instead. With oAuthAPI, this address is also the audience of the token request, unless oAuthAudience is set.",
       "sourceType": "org.apache.camel.component.camunda.springboot.CamundaComponentConfiguration",
       "defaultValue": "http:\/\/localhost:26500"
     },
@@ -74,6 +74,12 @@
       "name": "camel.component.camunda.o-auth-a-p-i",
       "type": "java.lang.String",
       "description": "The URL of the token endpoint of the OAuth authorization server of a self-managed cluster, such as the token URL of the Keycloak realm. The client gets access tokens from it with the client credentials grant of clientId and clientSecret. Only used when clientId is also set and clusterId is not set.",
+      "sourceType": "org.apache.camel.component.camunda.springboot.CamundaComponentConfiguration"
+    },
+    {
+      "name": "camel.component.camunda.o-auth-audience",
+      "type": "java.lang.String",
+      "description": "The audience of the token request to oAuthAPI, such as the client id of the Camunda API in the identity provider. By default the grpcAddress. Only used together with oAuthAPI.",
       "sourceType": "org.apache.camel.component.camunda.springboot.CamundaComponentConfiguration"
     },
     {

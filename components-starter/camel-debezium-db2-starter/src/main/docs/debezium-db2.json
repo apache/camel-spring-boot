@@ -95,7 +95,7 @@
       "type": "java.lang.String",
       "description": "Regular expression identifying configuration keys whose values should be masked. When set, this custom pattern replaces Debeziums default password masking pattern.",
       "sourceType": "org.apache.camel.component.debezium.db2.springboot.DebeziumDb2ComponentConfiguration",
-      "defaultValue": ".*secret$|.*password$|.*sasl\\.jaas\\.config$|.*basic\\.auth\\.user\\.info|.*registry\\.auth\\.client-secret|.*credentials\\.json$|.*connectionstring$|.*connection\\.string$"
+      "defaultValue": ".*secret$|.*password$|.*token$|.*sasl\\.jaas\\.config$|.*basic\\.auth\\.user\\.info|.*registry\\.auth\\.client-secret|.*credentials\\.json$|.*connectionstring$|.*connection\\.string$|.*authorization$"
     },
     {
       "name": "camel.component.debezium-db2.customizer.enabled",
@@ -331,6 +331,12 @@
       "defaultValue": false
     },
     {
+      "name": "camel.component.debezium-db2.notification-http-authorization",
+      "type": "java.lang.String",
+      "description": "The complete value of the Authorization header sent with every HTTP notification request, e.g. 'Bearer {token}' or 'Basic {base64}'. Omitted when unset.",
+      "sourceType": "org.apache.camel.component.debezium.db2.springboot.DebeziumDb2ComponentConfiguration"
+    },
+    {
       "name": "camel.component.debezium-db2.notification-http-retries",
       "type": "java.lang.Integer",
       "description": "Number of retries after the first failed HTTP notification delivery attempt. Terminal notifications (COMPLETED\/ABORTED\/SKIPPED) are always retried at least 3 times.",
@@ -556,6 +562,13 @@
       "sourceType": "org.apache.camel.component.debezium.db2.springboot.DebeziumDb2ComponentConfiguration"
     },
     {
+      "name": "camel.component.debezium-db2.signal-data-collection-validation-enabled",
+      "type": "java.lang.Boolean",
+      "description": "Enables validation of 'signal.data.collection': existence, accepted shape, and (where applicable) column count and sizing.",
+      "sourceType": "org.apache.camel.component.debezium.db2.springboot.DebeziumDb2ComponentConfiguration",
+      "defaultValue": false
+    },
+    {
       "name": "camel.component.debezium-db2.signal-emit-failure-backoff-ms",
       "type": "java.lang.Long",
       "description": "Duration to sleep for after encountering an error emitting a window event, given in milliseconds. Defaults to 10 seconds. The option is a long type.",
@@ -738,6 +751,13 @@
       "type": "java.lang.String",
       "description": "A comma-separated list of regular expressions that match the fully-qualified names of tables to be excluded from monitoring",
       "sourceType": "org.apache.camel.component.debezium.db2.springboot.DebeziumDb2ComponentConfiguration"
+    },
+    {
+      "name": "camel.component.debezium-db2.table-filter-excluded-cache-size",
+      "type": "java.lang.Integer",
+      "description": "The maximum number of excluded tables whose filter decision is cached. Beyond it the least recently used decisions are evicted and evaluated again when asked for. The default of 0 keeps every decision, which is fastest, but takes memory in proportion to the number of excluded tables on the server.",
+      "sourceType": "org.apache.camel.component.debezium.db2.springboot.DebeziumDb2ComponentConfiguration",
+      "defaultValue": 0
     },
     {
       "name": "camel.component.debezium-db2.table-ignore-builtin",

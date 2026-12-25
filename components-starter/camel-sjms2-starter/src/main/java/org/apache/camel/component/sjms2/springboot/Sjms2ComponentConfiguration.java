@@ -114,9 +114,9 @@ public class Sjms2ComponentConfiguration
      * receiving. The default replaces a dot with _DOT_ and a hyphen with
      * _HYPHEN_, and back. Refer to a custom
      * org.apache.camel.component.sjms.jms.JmsKeyFormatStrategy with the #
-     * notation. The endpoints do not use the value set on the component: set it
-     * on the endpoint. The option is a
-     * org.apache.camel.component.sjms.jms.JmsKeyFormatStrategy type.
+     * notation. It is the default of the endpoints, which can set their own.
+     * The option is a org.apache.camel.component.sjms.jms.JmsKeyFormatStrategy
+     * type.
      */
     private JmsKeyFormatStrategy jmsKeyFormatStrategy;
     /**

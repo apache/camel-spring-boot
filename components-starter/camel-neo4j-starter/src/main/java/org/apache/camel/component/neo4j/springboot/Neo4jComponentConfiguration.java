@@ -57,8 +57,10 @@ public class Neo4jComponentConfiguration
     /**
      * The URI of the Neo4j server that the driver connects to, such as
      * neo4j://localhost:7687 or bolt://localhost:7687 (the neo4j+s and bolt+s
-     * schemes use TLS). The producer also needs credentials:
-     * kerberosAuthTicket, token, or username and password. Required unless the
+     * schemes use TLS). The credentials are kerberosAuthTicket, token, or
+     * username and password; without any of them the driver connects without
+     * authentication, for a server that has authentication disabled. The
+     * endpoint closes the driver it creates when it stops. Required unless the
      * driver option is set, which wins over this option and the credentials.
      */
     private String databaseUrl;

@@ -151,8 +151,6 @@ public class EventHubsComponentConfiguration
     /**
      * The number of events that the Event Hubs client receives and queues
      * locally for each partition, ahead of their processing, from 1 to 8000.
-     * Note: the consumer does not pass this option to its EventProcessorClient,
-     * which uses its own default of 500.
      */
     private Integer prefetchCount = 500;
     /**

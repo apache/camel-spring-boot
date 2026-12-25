@@ -172,13 +172,28 @@ public class DebeziumMongodbComponentConfiguration
      */
     private String binaryHandlingMode = "bytes";
     /**
-     * The method used to capture changes from MongoDB server. Options include:
-     * 'change_streams' to capture changes via MongoDB Change Streams, update
-     * events do not contain full documents; 'change_streams_update_full' (the
-     * default) to capture changes via MongoDB Change Streams, update events
-     * contain full documents
+     * Controls how to retrieve the full document after an update. 'off' does
+     * not request the updated document; 'lookup' (the default) uses a separate
+     * lookup; 'post_image' requests MongoDB post-images when available;
+     * 'post_image_required' fails if a post-image is unavailable. Post-images
+     * require MongoDB 6.0 or newer and must be enabled on the collection. With
+     * regex filters and deployment or database capture scope, required images
+     * can be needed for events from excluded collections. When explicitly set,
+     * this property takes precedence over capture.mode and
+     * capture.mode.full.update.type.
      */
-    private String captureMode = "change_streams_update_full";
+    private String captureModePostImage = "lookup";
+    /**
+     * Controls how to retrieve the document before a change. 'off' (the
+     * default) does not request pre-images; 'when_available' requests MongoDB
+     * pre-images when available; 'required' fails if a pre-image is
+     * unavailable. Pre-images require MongoDB 6.0 or newer and must be enabled
+     * on the collection. With regex filters and deployment or database capture
+     * scope, required images can be needed for events from excluded
+     * collections. When explicitly set, this property takes precedence over
+     * capture.mode.
+     */
+    private String captureModePreImage = "off";
     /**
      * The scope of captured changes. Options include: 'deployment' (the
      * default) to capture changes from the entire MongoDB deployment;
@@ -187,6 +202,20 @@ public class DebeziumMongodbComponentConfiguration
      * collection
      */
     private String captureScope = "deployment";
+    /**
+     * If no existing offset is detected, Debezium will start streaming from the
+     * given packed BSON timestamp. Cannot be used with capture.start.timestamp
+     * unless set to -1 (disabled).
+     */
+    private Long captureStartOpTime = -1L;
+    /**
+     * If no existing offset is detected, Debezium will start streaming from
+     * this timestamp. Accepts integer Unix seconds, ISO-8601 with a UTC offset
+     * and whole-second precision, or a BSON timestamp in Extended JSON format.
+     * Cannot be used with capture.start.op.time unless that property is set to
+     * -1 (disabled).
+     */
+    private String captureStartTimestamp;
     /**
      * The target to capture changes from. For 'database' scope, this is the
      * database name. For 'collection' scope, this is the collection name as
@@ -215,10 +244,62 @@ public class DebeziumMongodbComponentConfiguration
      */
     private String converters;
     /**
+     * The maximum approximate size in bytes of the change stream events that
+     * the connector prefetches from MongoDB and holds in memory before they are
+     * placed into the change event queue. The size of each event is estimated
+     * from its decoded documents. This limit applies in addition to
+     * 'cursor.buffer.max.events'. Defaults to 0, which means the feature is not
+     * enabled.
+     */
+    private Long cursorBufferMaxBytes = 0L;
+    /**
+     * The maximum number of change stream events that the connector prefetches
+     * from MongoDB and holds in memory before they are placed into the change
+     * event queue. Buffered events are fully decoded documents and are not
+     * counted by 'max.queue.size.in.bytes', so lowering this value limits
+     * memory usage when capturing large documents. If not set or set to '0',
+     * the value of 'max.batch.size' is used.
+     */
+    private Integer cursorBufferMaxEvents;
+    /**
      * The maximum processing time in milliseconds to wait for the oplog cursor
      * to process a single poll request. The option is a int type.
      */
     private Integer cursorMaxAwaitTimeMs;
+    /**
+     * The strategy used to handle change events for documents exceeding
+     * specified BSON size. Options include: 'fail' (the default) the connector
+     * fails if the total size of change event exceed the maximum BSON
+     * size'skip' any change events for documents exceeding the maximum size
+     * will be ignored'split' change events exceeding the maximum BSON size will
+     * be split using the $changeStreamSplitLargeEvent aggregation
+     */
+    private String cursorOversizeHandlingMode = "fail";
+    /**
+     * The maximum allowed size of the stored document for which change events
+     * are processed. This includes both, the size before and after database
+     * operation, more specifically this limits the size of fullDocument and
+     * fullDocumentBeforeChange filed of MongoDB change events.
+     */
+    private Integer cursorOversizeSkipThreshold = 0;
+    /**
+     * Applies processing to change events as part of the the standard MongoDB
+     * aggregation stream pipeline. A pipeline is a MongoDB aggregation pipeline
+     * composed of instructions to the database to filter or transform data.
+     * This can be used customize the data that the connector consumes. Note
+     * that this comes after the internal pipelines used to support the
+     * connector (e.g. filtering database and collection names).
+     */
+    private String cursorPipeline;
+    /**
+     * The order used to construct the effective MongoDB aggregation stream
+     * pipeline Options include: 'internal_first' (the default) Internal stages
+     * defined by the connector are applied first; 'user_first' Stages defined
+     * by the 'cursor.pipeline' property are applied first; 'user_only' Stages
+     * defined by the 'cursor.pipeline' property will replace internal stages
+     * defined by the connector;
+     */
+    private String cursorPipelineOrder = "internal_first";
     /**
      * A comma-separated list of key-value pairs that are appended to the MBean
      * object name. Keys must be valid JMX ObjectName property keys. For
@@ -230,7 +311,7 @@ public class DebeziumMongodbComponentConfiguration
      * masked. When set, this custom pattern replaces Debeziums default password
      * masking pattern.
      */
-    private String customSanitizePattern = ".*secret$|.*password$|.*sasl\\.jaas\\.config$|.*basic\\.auth\\.user\\.info|.*registry\\.auth\\.client-secret|.*credentials\\.json$|.*connectionstring$|.*connection\\.string$";
+    private String customSanitizePattern = ".*secret$|.*password$|.*token$|.*sasl\\.jaas\\.config$|.*basic\\.auth\\.user\\.info|.*registry\\.auth\\.client-secret|.*credentials\\.json$|.*connectionstring$|.*connection\\.string$|.*authorization$";
     /**
      * A comma-separated list of regular expressions or literals that match the
      * database names for which changes are to be excluded
@@ -301,6 +382,14 @@ public class DebeziumMongodbComponentConfiguration
      * rename mapping of field.
      */
     private String fieldRenames;
+    /**
+     * The mode used by the aggregation pipeline to match events based on
+     * included/excluded database and collection namesOptions include: 'regex'
+     * (the default) Database and collection includes/excludes are evaluated as
+     * regular expressions; 'literal' Database and collection includes/excludes
+     * are evaluated as comma-separated list of string literals;
+     */
+    private String filtersMatchMode = "regex";
     /**
      * Specify the action to take when a guardrail collections limit is
      * exceeded: 'warn' (the default) logs a warning message and continues
@@ -383,6 +472,12 @@ public class DebeziumMongodbComponentConfiguration
      */
     private Long maxQueueSizeInBytes = 0L;
     /**
+     * This class must implement the 'MongoDbAuthProvider' interface and is
+     * called on each app boot to provide the MongoDB credentials from the
+     * provided config.
+     */
+    private String mongodbAuthenticationClass = "io.debezium.connector.mongodb.connection.DefaultMongoDbAuthProvider";
+    /**
      * Database containing user credentials.
      */
     private String mongodbAuthsource = "admin";
@@ -430,6 +525,36 @@ public class DebeziumMongodbComponentConfiguration
      */
     private Boolean mongodbSslInvalidHostnameAllowed = false;
     /**
+     * The location of the key store file. This is optional and can be used for
+     * two-way authentication between the client and the MongoDB Server.
+     */
+    private String mongodbSslKeystore;
+    /**
+     * The password for the key store file. This is optional and only needed if
+     * 'mongodb.ssl.keystore' is configured.
+     */
+    private String mongodbSslKeystorePassword;
+    /**
+     * The type of key store file. This is optional and only needed if
+     * 'mongodb.ssl.keystore' is configured.
+     */
+    private String mongodbSslKeystoreType = "PKCS12";
+    /**
+     * The location of the trust store file for the server certificate
+     * verification.
+     */
+    private String mongodbSslTruststore;
+    /**
+     * The password for the trust store file. Used to check the integrity of the
+     * truststore, and unlock the truststore.
+     */
+    private String mongodbSslTruststorePassword;
+    /**
+     * The type of trust store file. This is optional and only needed if
+     * 'mongodb.ssl.truststore' is configured.
+     */
+    private String mongodbSslTruststoreType = "PKCS12";
+    /**
      * Database user for connecting to MongoDB, if necessary.
      */
     private String mongodbUser;
@@ -443,6 +568,12 @@ public class DebeziumMongodbComponentConfiguration
      * Service). Defaults to false so only public addresses are allowed.
      */
     private Boolean notificationHttpAllowPrivateNetworks = false;
+    /**
+     * The complete value of the Authorization header sent with every HTTP
+     * notification request, e.g. 'Bearer {token}' or 'Basic {base64}'. Omitted
+     * when unset.
+     */
+    private String notificationHttpAuthorization;
     /**
      * Number of retries after the first failed HTTP notification delivery
      * attempt. Terminal notifications (COMPLETED/ABORTED/SKIPPED) are always
@@ -512,8 +643,8 @@ public class DebeziumMongodbComponentConfiguration
      */
     private Boolean provideTransactionMetadata = false;
     /**
-     * The maximum number of records that should be loaded into memory while
-     * streaming. A value of '0' uses the default JDBC fetch size.
+     * The maximum number of change stream documents returned in each batch from
+     * MongoDB. A value of '0' uses the server default batch size.
      */
     private Integer queryFetchSize = 0;
     /**
@@ -543,6 +674,11 @@ public class DebeziumMongodbComponentConfiguration
      * disabled when not set.
      */
     private String signalDataCollection;
+    /**
+     * Enables validation of 'signal.data.collection': existence, accepted
+     * shape, and (where applicable) column count and sizing.
+     */
+    private Boolean signalDataCollectionValidationEnabled = false;
     /**
      * Duration to sleep for after encountering an error emitting a window
      * event, given in milliseconds. Defaults to 10 seconds. The option is a
@@ -691,7 +827,7 @@ public class DebeziumMongodbComponentConfiguration
      * determine the topic name for data change, schema change, transaction,
      * heartbeat event etc.
      */
-    private String topicNamingStrategy = "io.debezium.schema.SchemaTopicNamingStrategy";
+    private String topicNamingStrategy = "io.debezium.schema.DefaultTopicNamingStrategy";
     /**
      * Topic prefix that identifies and provides a namespace for the particular
      * database server/cluster is capturing changes. The topic prefix should be
@@ -849,12 +985,20 @@ public class DebeziumMongodbComponentConfiguration
         this.binaryHandlingMode = binaryHandlingMode;
     }
 
-    public String getCaptureMode() {
-        return captureMode;
+    public String getCaptureModePostImage() {
+        return captureModePostImage;
     }
 
-    public void setCaptureMode(String captureMode) {
-        this.captureMode = captureMode;
+    public void setCaptureModePostImage(String captureModePostImage) {
+        this.captureModePostImage = captureModePostImage;
+    }
+
+    public String getCaptureModePreImage() {
+        return captureModePreImage;
+    }
+
+    public void setCaptureModePreImage(String captureModePreImage) {
+        this.captureModePreImage = captureModePreImage;
     }
 
     public String getCaptureScope() {
@@ -863,6 +1007,22 @@ public class DebeziumMongodbComponentConfiguration
 
     public void setCaptureScope(String captureScope) {
         this.captureScope = captureScope;
+    }
+
+    public Long getCaptureStartOpTime() {
+        return captureStartOpTime;
+    }
+
+    public void setCaptureStartOpTime(Long captureStartOpTime) {
+        this.captureStartOpTime = captureStartOpTime;
+    }
+
+    public String getCaptureStartTimestamp() {
+        return captureStartTimestamp;
+    }
+
+    public void setCaptureStartTimestamp(String captureStartTimestamp) {
+        this.captureStartTimestamp = captureStartTimestamp;
     }
 
     public String getCaptureTarget() {
@@ -906,12 +1066,61 @@ public class DebeziumMongodbComponentConfiguration
         this.converters = converters;
     }
 
+    public Long getCursorBufferMaxBytes() {
+        return cursorBufferMaxBytes;
+    }
+
+    public void setCursorBufferMaxBytes(Long cursorBufferMaxBytes) {
+        this.cursorBufferMaxBytes = cursorBufferMaxBytes;
+    }
+
+    public Integer getCursorBufferMaxEvents() {
+        return cursorBufferMaxEvents;
+    }
+
+    public void setCursorBufferMaxEvents(Integer cursorBufferMaxEvents) {
+        this.cursorBufferMaxEvents = cursorBufferMaxEvents;
+    }
+
     public Integer getCursorMaxAwaitTimeMs() {
         return cursorMaxAwaitTimeMs;
     }
 
     public void setCursorMaxAwaitTimeMs(Integer cursorMaxAwaitTimeMs) {
         this.cursorMaxAwaitTimeMs = cursorMaxAwaitTimeMs;
+    }
+
+    public String getCursorOversizeHandlingMode() {
+        return cursorOversizeHandlingMode;
+    }
+
+    public void setCursorOversizeHandlingMode(String cursorOversizeHandlingMode) {
+        this.cursorOversizeHandlingMode = cursorOversizeHandlingMode;
+    }
+
+    public Integer getCursorOversizeSkipThreshold() {
+        return cursorOversizeSkipThreshold;
+    }
+
+    public void setCursorOversizeSkipThreshold(
+            Integer cursorOversizeSkipThreshold) {
+        this.cursorOversizeSkipThreshold = cursorOversizeSkipThreshold;
+    }
+
+    public String getCursorPipeline() {
+        return cursorPipeline;
+    }
+
+    public void setCursorPipeline(String cursorPipeline) {
+        this.cursorPipeline = cursorPipeline;
+    }
+
+    public String getCursorPipelineOrder() {
+        return cursorPipelineOrder;
+    }
+
+    public void setCursorPipelineOrder(String cursorPipelineOrder) {
+        this.cursorPipelineOrder = cursorPipelineOrder;
     }
 
     public String getCustomMetricTags() {
@@ -1010,6 +1219,14 @@ public class DebeziumMongodbComponentConfiguration
 
     public void setFieldRenames(String fieldRenames) {
         this.fieldRenames = fieldRenames;
+    }
+
+    public String getFiltersMatchMode() {
+        return filtersMatchMode;
+    }
+
+    public void setFiltersMatchMode(String filtersMatchMode) {
+        this.filtersMatchMode = filtersMatchMode;
     }
 
     public String getGuardrailCollectionsLimitAction() {
@@ -1112,6 +1329,14 @@ public class DebeziumMongodbComponentConfiguration
         this.maxQueueSizeInBytes = maxQueueSizeInBytes;
     }
 
+    public String getMongodbAuthenticationClass() {
+        return mongodbAuthenticationClass;
+    }
+
+    public void setMongodbAuthenticationClass(String mongodbAuthenticationClass) {
+        this.mongodbAuthenticationClass = mongodbAuthenticationClass;
+    }
+
     public String getMongodbAuthsource() {
         return mongodbAuthsource;
     }
@@ -1195,6 +1420,55 @@ public class DebeziumMongodbComponentConfiguration
         this.mongodbSslInvalidHostnameAllowed = mongodbSslInvalidHostnameAllowed;
     }
 
+    public String getMongodbSslKeystore() {
+        return mongodbSslKeystore;
+    }
+
+    public void setMongodbSslKeystore(String mongodbSslKeystore) {
+        this.mongodbSslKeystore = mongodbSslKeystore;
+    }
+
+    public String getMongodbSslKeystorePassword() {
+        return mongodbSslKeystorePassword;
+    }
+
+    public void setMongodbSslKeystorePassword(String mongodbSslKeystorePassword) {
+        this.mongodbSslKeystorePassword = mongodbSslKeystorePassword;
+    }
+
+    public String getMongodbSslKeystoreType() {
+        return mongodbSslKeystoreType;
+    }
+
+    public void setMongodbSslKeystoreType(String mongodbSslKeystoreType) {
+        this.mongodbSslKeystoreType = mongodbSslKeystoreType;
+    }
+
+    public String getMongodbSslTruststore() {
+        return mongodbSslTruststore;
+    }
+
+    public void setMongodbSslTruststore(String mongodbSslTruststore) {
+        this.mongodbSslTruststore = mongodbSslTruststore;
+    }
+
+    public String getMongodbSslTruststorePassword() {
+        return mongodbSslTruststorePassword;
+    }
+
+    public void setMongodbSslTruststorePassword(
+            String mongodbSslTruststorePassword) {
+        this.mongodbSslTruststorePassword = mongodbSslTruststorePassword;
+    }
+
+    public String getMongodbSslTruststoreType() {
+        return mongodbSslTruststoreType;
+    }
+
+    public void setMongodbSslTruststoreType(String mongodbSslTruststoreType) {
+        this.mongodbSslTruststoreType = mongodbSslTruststoreType;
+    }
+
     public String getMongodbUser() {
         return mongodbUser;
     }
@@ -1219,6 +1493,15 @@ public class DebeziumMongodbComponentConfiguration
     public void setNotificationHttpAllowPrivateNetworks(
             Boolean notificationHttpAllowPrivateNetworks) {
         this.notificationHttpAllowPrivateNetworks = notificationHttpAllowPrivateNetworks;
+    }
+
+    public String getNotificationHttpAuthorization() {
+        return notificationHttpAuthorization;
+    }
+
+    public void setNotificationHttpAuthorization(
+            String notificationHttpAuthorization) {
+        this.notificationHttpAuthorization = notificationHttpAuthorization;
     }
 
     public Integer getNotificationHttpRetries() {
@@ -1380,6 +1663,15 @@ public class DebeziumMongodbComponentConfiguration
 
     public void setSignalDataCollection(String signalDataCollection) {
         this.signalDataCollection = signalDataCollection;
+    }
+
+    public Boolean getSignalDataCollectionValidationEnabled() {
+        return signalDataCollectionValidationEnabled;
+    }
+
+    public void setSignalDataCollectionValidationEnabled(
+            Boolean signalDataCollectionValidationEnabled) {
+        this.signalDataCollectionValidationEnabled = signalDataCollectionValidationEnabled;
     }
 
     public Long getSignalEmitFailureBackoffMs() {

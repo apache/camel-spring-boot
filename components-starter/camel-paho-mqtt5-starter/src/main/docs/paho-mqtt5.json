@@ -91,13 +91,6 @@
       "sourceType": "org.apache.camel.component.paho.mqtt5.springboot.PahoMqtt5ComponentConfiguration"
     },
     {
-      "name": "camel.component.paho-mqtt5.executor-service-timeout",
-      "type": "java.lang.Integer",
-      "description": "The time in seconds that the Paho client waits for its executor service to terminate when it shuts down. It has no effect: the Paho client version that this component uses does not read it.",
-      "sourceType": "org.apache.camel.component.paho.mqtt5.springboot.PahoMqtt5ComponentConfiguration",
-      "defaultValue": 1
-    },
-    {
       "name": "camel.component.paho-mqtt5.file-persistence-directory",
       "type": "java.lang.String",
       "description": "The base directory of the FILE persistence. The client stores its messages in a subdirectory named after the client identifier. When not set, the working directory of the JVM (the user.dir system property) is used. Not used with MEMORY persistence.",
@@ -212,7 +205,7 @@
     {
       "name": "camel.component.paho-mqtt5.will-mqtt-properties",
       "type": "org.eclipse.paho.mqttv5.common.packet.MqttProperties",
-      "description": "The MQTT 5 properties of the will message (an org.eclipse.paho.mqttv5.common.packet.MqttProperties), such as the Will Delay Interval, the Message Expiry Interval, the Content Type or user properties. They are not sent to the broker: the component sets them on the will message, while the Paho client sends only the will properties of its connection options, so the broker publishes the will message without them. The option is a org.eclipse.paho.mqttv5.common.packet.MqttProperties type.",
+      "description": "The MQTT 5 properties of the will message (an org.eclipse.paho.mqttv5.common.packet.MqttProperties), such as the Will Delay Interval, the Message Expiry Interval, the Content Type or user properties. They are sent with the will message when the client connects, so they apply only when willTopic and willPayload are set too. The option is a org.eclipse.paho.mqttv5.common.packet.MqttProperties type.",
       "sourceType": "org.apache.camel.component.paho.mqtt5.springboot.PahoMqtt5ComponentConfiguration"
     },
     {
@@ -240,6 +233,15 @@
       "type": "java.lang.String",
       "description": "The topic of the will message (Last Will and Testament), which the broker publishes when the connection of the client ends without a normal DISCONNECT, for example when the network fails or the keep alive times out. It cannot contain wildcards. The will message is set only when willPayload is set too.",
       "sourceType": "org.apache.camel.component.paho.mqtt5.springboot.PahoMqtt5ComponentConfiguration"
+    },
+    {
+      "name": "camel.component.paho-mqtt5.executor-service-timeout",
+      "type": "java.lang.Integer",
+      "description": "The time in seconds that the Paho client waits for its executor service to terminate when it shuts down. Deprecation note: Not used: the Paho MQTT 5 client does not read this option, so setting it has no effect",
+      "sourceType": "org.apache.camel.component.paho.mqtt5.springboot.PahoMqtt5ComponentConfiguration",
+      "defaultValue": 1,
+      "deprecated": true,
+      "deprecation": {}
     }
   ],
   "hints": [],

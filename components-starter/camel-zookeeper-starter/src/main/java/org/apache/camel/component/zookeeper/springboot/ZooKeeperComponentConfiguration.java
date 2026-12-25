@@ -36,6 +36,14 @@ public class ZooKeeperComponentConfiguration
      */
     private Boolean enabled;
     /**
+     * How long, in milliseconds, to wait for the connection to the ZooKeeper
+     * servers, at start and after a session expired, before failing. At start
+     * the route fails to start. After a session expired, the exchange of the
+     * producer fails, and the consumer tries again after the backoff. 0 or less
+     * fails at startup.
+     */
+    private Integer connectTimeout = 10000;
+    /**
      * Whether to use the names of the child znodes (a List of String) instead
      * of the data. The consumer sends the child names of the znode, and with
      * repeat again each time a child is created or deleted. The producer, for
@@ -49,8 +57,8 @@ public class ZooKeeperComponentConfiguration
      * expires and its ephemeral znodes are deleted. The server keeps the value
      * within its bounds, by default 2 to 20 times its tickTime. The client also
      * derives its connect timeout per server (this value divided by the number
-     * of servers) and its read timeout (two thirds of this value) from it.
-     * Camel waits without a time limit for the client to connect.
+     * of servers) and its read timeout (two thirds of this value) from it. How
+     * long Camel waits for the client to connect is set by connectTimeout.
      */
     private Integer timeout = 5000;
     /**
@@ -104,7 +112,8 @@ public class ZooKeeperComponentConfiguration
      * when the route stops; with a SEQUENTIAL mode ZooKeeper appends a sequence
      * number to the name, and each write creates a new znode. When this option
      * is not set, the CamelZookeeperCreateMode header decides, and EPHEMERAL is
-     * used when there is no header either.
+     * used when there is no header either. An unknown mode fails the start of
+     * the endpoint.
      */
     private String createMode = "EPHEMERAL";
     /**
@@ -133,6 +142,14 @@ public class ZooKeeperComponentConfiguration
      * org.apache.camel.component.zookeeper.ZooKeeperConfiguration type.
      */
     private ZooKeeperConfiguration configuration;
+
+    public Integer getConnectTimeout() {
+        return connectTimeout;
+    }
+
+    public void setConnectTimeout(Integer connectTimeout) {
+        this.connectTimeout = connectTimeout;
+    }
 
     public Boolean getListChildren() {
         return listChildren;

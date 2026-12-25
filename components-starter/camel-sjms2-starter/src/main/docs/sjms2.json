@@ -77,7 +77,7 @@
     {
       "name": "camel.component.sjms2.jms-key-format-strategy",
       "type": "org.apache.camel.component.sjms.jms.JmsKeyFormatStrategy",
-      "description": "The strategy that encodes the names of Camel headers into names that JMS allows for message properties when sending, and decodes them when receiving. The default replaces a dot with _DOT_ and a hyphen with _HYPHEN_, and back. Refer to a custom org.apache.camel.component.sjms.jms.JmsKeyFormatStrategy with the # notation. The endpoints do not use the value set on the component: set it on the endpoint. The option is a org.apache.camel.component.sjms.jms.JmsKeyFormatStrategy type.",
+      "description": "The strategy that encodes the names of Camel headers into names that JMS allows for message properties when sending, and decodes them when receiving. The default replaces a dot with _DOT_ and a hyphen with _HYPHEN_, and back. Refer to a custom org.apache.camel.component.sjms.jms.JmsKeyFormatStrategy with the # notation. It is the default of the endpoints, which can set their own. The option is a org.apache.camel.component.sjms.jms.JmsKeyFormatStrategy type.",
       "sourceType": "org.apache.camel.component.sjms2.springboot.Sjms2ComponentConfiguration"
     },
     {

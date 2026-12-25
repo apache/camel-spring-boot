@@ -62,7 +62,8 @@ public class DisruptorComponentConfiguration
     private Boolean bridgeErrorHandler = false;
     /**
      * The default of the endpoint option concurrentConsumers: the number of
-     * threads that process the exchanges of each consumer.
+     * threads that process the exchanges of each consumer. A consumer with a
+     * value less than 1 fails to start.
      */
     private Integer defaultConcurrentConsumers = 1;
     /**

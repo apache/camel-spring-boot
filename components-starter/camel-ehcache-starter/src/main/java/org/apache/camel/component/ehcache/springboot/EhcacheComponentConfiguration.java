@@ -114,9 +114,9 @@ public class EhcacheComponentConfiguration
     private String action;
     /**
      * The default key of the cache entry for PUT, PUT_IF_ABSENT, GET, REMOVE
-     * and REPLACE. The CamelEhcacheKey header takes precedence. Unlike the
-     * header, this key is used as it is, not converted to the keyType. The
-     * option is a java.lang.Object type.
+     * and REPLACE. The CamelEhcacheKey header takes precedence. Like the
+     * header, it is converted to the key type of the cache. The option is a
+     * java.lang.Object type.
      */
     private Object key;
     /**
@@ -156,20 +156,23 @@ public class EhcacheComponentConfiguration
     private Map<String, CacheConfiguration> configurations;
     /**
      * The fully qualified class name of the keys of the cache, such as
-     * java.lang.String. The producer converts the CamelEhcacheKey header to
-     * this type. When not set, the key type of the CacheConfiguration of the
-     * cache is used, else java.lang.Object. The cache is looked up with this
-     * type: it must be the key type of a cache that the CacheManager already
-     * has, or the producer or consumer fails to start.
+     * java.lang.String. The producer converts the keys to the key type of the
+     * cache. When not set, the key type of the CacheConfiguration of the cache
+     * is used, else the key type of the cache that the CacheManager already
+     * has, else java.lang.Object. The cache is looked up with this type: it
+     * must be the key type of a cache that the CacheManager already has, or the
+     * producer or consumer fails to start.
      */
     private String keyType;
     /**
      * The fully qualified class name of the values of the cache, such as
-     * java.lang.String. The producer converts the message body to this type for
-     * PUT, PUT_IF_ABSENT and REPLACE. When not set, the value type of the
-     * CacheConfiguration of the cache is used, else java.lang.Object. The cache
-     * is looked up with this type: it must be the value type of a cache that
-     * the CacheManager already has, or the producer or consumer fails to start.
+     * java.lang.String. The producer converts the values (the message body or
+     * the CamelEhcacheValue header) to the value type of the cache. When not
+     * set, the value type of the CacheConfiguration of the cache is used, else
+     * the value type of the cache that the CacheManager already has, else
+     * java.lang.Object. The cache is looked up with this type: it must be the
+     * value type of a cache that the CacheManager already has, or the producer
+     * or consumer fails to start.
      */
     private String valueType;
 

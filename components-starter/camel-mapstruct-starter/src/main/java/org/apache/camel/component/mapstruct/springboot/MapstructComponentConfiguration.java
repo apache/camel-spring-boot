@@ -69,8 +69,9 @@ public class MapstructComponentConfiguration
      * A custom MapStructMapperFinder that finds the MapStruct mappers and
      * registers their mapping methods as Camel type converters, for example for
      * a runtime where classpath scanning does not work. When set, the component
-     * does not create the default finder and does not pass the
-     * mapperPackageName option to it. The option is a
+     * does not create the default finder, and passes the mapperPackageName
+     * option on to the custom finder when it has no package name of its own.
+     * The option is a
      * org.apache.camel.component.mapstruct.MapStructMapperFinder type.
      */
     private MapStructMapperFinder mapStructConverter;

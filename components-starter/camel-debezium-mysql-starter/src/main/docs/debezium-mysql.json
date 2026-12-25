@@ -48,6 +48,13 @@
       "defaultValue": 0
     },
     {
+      "name": "camel.component.debezium-mysql.binlog-metadata-based-schema",
+      "type": "java.lang.Boolean",
+      "description": "When 'true', the streaming table schema is reconstructed on the fly from the column metadata carried by binlog TABLE_MAP events instead of from a persisted schema history topic. This is an opt-in mode that requires the source server to run with 'binlog_row_metadata=FULL' so that column names, types, charsets, enum\/set values and the primary key are present in every TABLE_MAP event. When enabled, no external schema history topic is created or required. Each captured table must have a primary key available in the binlog metadata or a matching 'message.key.columns' configuration. Defaults to 'false'.",
+      "sourceType": "org.apache.camel.component.debezium.mysql.springboot.DebeziumMySqlComponentConfiguration",
+      "defaultValue": false
+    },
+    {
       "name": "camel.component.debezium-mysql.binlog-net-read-timeout",
       "type": "java.lang.Long",
       "description": "The number of seconds to wait for a read from the binlog connection to complete before the server times out. A value of 0 means use the MySQL server default. May need to be increased in high-latency network environments to prevent EOFException during streaming.",
@@ -144,7 +151,7 @@
       "type": "java.lang.String",
       "description": "Regular expression identifying configuration keys whose values should be masked. When set, this custom pattern replaces Debeziums default password masking pattern.",
       "sourceType": "org.apache.camel.component.debezium.mysql.springboot.DebeziumMySqlComponentConfiguration",
-      "defaultValue": ".*secret$|.*password$|.*sasl\\.jaas\\.config$|.*basic\\.auth\\.user\\.info|.*registry\\.auth\\.client-secret|.*credentials\\.json$|.*connectionstring$|.*connection\\.string$"
+      "defaultValue": ".*secret$|.*password$|.*token$|.*sasl\\.jaas\\.config$|.*basic\\.auth\\.user\\.info|.*registry\\.auth\\.client-secret|.*credentials\\.json$|.*connectionstring$|.*connection\\.string$|.*authorization$"
     },
     {
       "name": "camel.component.debezium-mysql.customizer.enabled",
@@ -512,6 +519,12 @@
       "defaultValue": false
     },
     {
+      "name": "camel.component.debezium-mysql.notification-http-authorization",
+      "type": "java.lang.String",
+      "description": "The complete value of the Authorization header sent with every HTTP notification request, e.g. 'Bearer {token}' or 'Basic {base64}'. Omitted when unset.",
+      "sourceType": "org.apache.camel.component.debezium.mysql.springboot.DebeziumMySqlComponentConfiguration"
+    },
+    {
       "name": "camel.component.debezium-mysql.notification-http-retries",
       "type": "java.lang.Integer",
       "description": "Number of retries after the first failed HTTP notification delivery attempt. Terminal notifications (COMPLETED\/ABORTED\/SKIPPED) are always retried at least 3 times.",
@@ -662,6 +675,13 @@
       "defaultValue": 0
     },
     {
+      "name": "camel.component.debezium-mysql.real-handling-mode",
+      "type": "java.lang.String",
+      "description": "Specify how REAL columns should be represented in change events, including: 'float' represents values using single-precision (32-bit) floating-point values; 'double' (the default) represents values using double-precision (64-bit) floating-point values.",
+      "sourceType": "org.apache.camel.component.debezium.mysql.springboot.DebeziumMySqlComponentConfiguration",
+      "defaultValue": "double"
+    },
+    {
       "name": "camel.component.debezium-mysql.resolve-create-table-like-schema",
       "type": "java.lang.Boolean",
       "description": "When a CREATE TABLE ... LIKE statement reference a table whose schema is not in the internal cache(e.g., excluded by table filters), automatically fetch the reference table's schema via SHOW CREATE TABLE and retry DDL parsing. Default: false.",
@@ -742,6 +762,13 @@
       "type": "java.lang.String",
       "description": "The name of the data collection that is used to send signals\/commands to Debezium. For multi-partition mode connectors, multiple signal data collections can be specified as a comma-separated list. Signaling is disabled when not set.",
       "sourceType": "org.apache.camel.component.debezium.mysql.springboot.DebeziumMySqlComponentConfiguration"
+    },
+    {
+      "name": "camel.component.debezium-mysql.signal-data-collection-validation-enabled",
+      "type": "java.lang.Boolean",
+      "description": "Enables validation of 'signal.data.collection': existence, accepted shape, and (where applicable) column count and sizing.",
+      "sourceType": "org.apache.camel.component.debezium.mysql.springboot.DebeziumMySqlComponentConfiguration",
+      "defaultValue": false
     },
     {
       "name": "camel.component.debezium-mysql.signal-emit-failure-backoff-ms",
@@ -932,6 +959,13 @@
       "type": "java.lang.String",
       "description": "A comma-separated list of regular expressions that match the fully-qualified names of tables to be excluded from monitoring",
       "sourceType": "org.apache.camel.component.debezium.mysql.springboot.DebeziumMySqlComponentConfiguration"
+    },
+    {
+      "name": "camel.component.debezium-mysql.table-filter-excluded-cache-size",
+      "type": "java.lang.Integer",
+      "description": "The maximum number of excluded tables whose filter decision is cached. Beyond it the least recently used decisions are evicted and evaluated again when asked for. The default of 0 keeps every decision, which is fastest, but takes memory in proportion to the number of excluded tables on the server.",
+      "sourceType": "org.apache.camel.component.debezium.mysql.springboot.DebeziumMySqlComponentConfiguration",
+      "defaultValue": 0
     },
     {
       "name": "camel.component.debezium-mysql.table-ignore-builtin",

@@ -41,11 +41,18 @@
       "defaultValue": false
     },
     {
-      "name": "camel.component.debezium-mongodb.capture-mode",
+      "name": "camel.component.debezium-mongodb.capture-mode-post-image",
       "type": "java.lang.String",
-      "description": "The method used to capture changes from MongoDB server. Options include: 'change_streams' to capture changes via MongoDB Change Streams, update events do not contain full documents; 'change_streams_update_full' (the default) to capture changes via MongoDB Change Streams, update events contain full documents",
+      "description": "Controls how to retrieve the full document after an update. 'off' does not request the updated document; 'lookup' (the default) uses a separate lookup; 'post_image' requests MongoDB post-images when available; 'post_image_required' fails if a post-image is unavailable. Post-images require MongoDB 6.0 or newer and must be enabled on the collection. With regex filters and deployment or database capture scope, required images can be needed for events from excluded collections. When explicitly set, this property takes precedence over capture.mode and capture.mode.full.update.type.",
       "sourceType": "org.apache.camel.component.debezium.mongodb.springboot.DebeziumMongodbComponentConfiguration",
-      "defaultValue": "change_streams_update_full"
+      "defaultValue": "lookup"
+    },
+    {
+      "name": "camel.component.debezium-mongodb.capture-mode-pre-image",
+      "type": "java.lang.String",
+      "description": "Controls how to retrieve the document before a change. 'off' (the default) does not request pre-images; 'when_available' requests MongoDB pre-images when available; 'required' fails if a pre-image is unavailable. Pre-images require MongoDB 6.0 or newer and must be enabled on the collection. With regex filters and deployment or database capture scope, required images can be needed for events from excluded collections. When explicitly set, this property takes precedence over capture.mode.",
+      "sourceType": "org.apache.camel.component.debezium.mongodb.springboot.DebeziumMongodbComponentConfiguration",
+      "defaultValue": "off"
     },
     {
       "name": "camel.component.debezium-mongodb.capture-scope",
@@ -53,6 +60,19 @@
       "description": "The scope of captured changes. Options include: 'deployment' (the default) to capture changes from the entire MongoDB deployment; 'database' to capture changes from a specific MongoDB database'collection' to capture changes from a specific MongoDB collection",
       "sourceType": "org.apache.camel.component.debezium.mongodb.springboot.DebeziumMongodbComponentConfiguration",
       "defaultValue": "deployment"
+    },
+    {
+      "name": "camel.component.debezium-mongodb.capture-start-op-time",
+      "type": "java.lang.Long",
+      "description": "If no existing offset is detected, Debezium will start streaming from the given packed BSON timestamp. Cannot be used with capture.start.timestamp unless set to -1 (disabled).",
+      "sourceType": "org.apache.camel.component.debezium.mongodb.springboot.DebeziumMongodbComponentConfiguration",
+      "defaultValue": -1
+    },
+    {
+      "name": "camel.component.debezium-mongodb.capture-start-timestamp",
+      "type": "java.lang.String",
+      "description": "If no existing offset is detected, Debezium will start streaming from this timestamp. Accepts integer Unix seconds, ISO-8601 with a UTC offset and whole-second precision, or a BSON timestamp in Extended JSON format. Cannot be used with capture.start.op.time unless that property is set to -1 (disabled).",
+      "sourceType": "org.apache.camel.component.debezium.mongodb.springboot.DebeziumMongodbComponentConfiguration"
     },
     {
       "name": "camel.component.debezium-mongodb.capture-target",
@@ -92,10 +112,50 @@
       "sourceType": "org.apache.camel.component.debezium.mongodb.springboot.DebeziumMongodbComponentConfiguration"
     },
     {
+      "name": "camel.component.debezium-mongodb.cursor-buffer-max-bytes",
+      "type": "java.lang.Long",
+      "description": "The maximum approximate size in bytes of the change stream events that the connector prefetches from MongoDB and holds in memory before they are placed into the change event queue. The size of each event is estimated from its decoded documents. This limit applies in addition to 'cursor.buffer.max.events'. Defaults to 0, which means the feature is not enabled.",
+      "sourceType": "org.apache.camel.component.debezium.mongodb.springboot.DebeziumMongodbComponentConfiguration",
+      "defaultValue": 0
+    },
+    {
+      "name": "camel.component.debezium-mongodb.cursor-buffer-max-events",
+      "type": "java.lang.Integer",
+      "description": "The maximum number of change stream events that the connector prefetches from MongoDB and holds in memory before they are placed into the change event queue. Buffered events are fully decoded documents and are not counted by 'max.queue.size.in.bytes', so lowering this value limits memory usage when capturing large documents. If not set or set to '0', the value of 'max.batch.size' is used.",
+      "sourceType": "org.apache.camel.component.debezium.mongodb.springboot.DebeziumMongodbComponentConfiguration"
+    },
+    {
       "name": "camel.component.debezium-mongodb.cursor-max-await-time-ms",
       "type": "java.lang.Integer",
       "description": "The maximum processing time in milliseconds to wait for the oplog cursor to process a single poll request. The option is a int type.",
       "sourceType": "org.apache.camel.component.debezium.mongodb.springboot.DebeziumMongodbComponentConfiguration"
+    },
+    {
+      "name": "camel.component.debezium-mongodb.cursor-oversize-handling-mode",
+      "type": "java.lang.String",
+      "description": "The strategy used to handle change events for documents exceeding specified BSON size. Options include: 'fail' (the default) the connector fails if the total size of change event exceed the maximum BSON size'skip' any change events for documents exceeding the maximum size will be ignored'split' change events exceeding the maximum BSON size will be split using the $changeStreamSplitLargeEvent aggregation",
+      "sourceType": "org.apache.camel.component.debezium.mongodb.springboot.DebeziumMongodbComponentConfiguration",
+      "defaultValue": "fail"
+    },
+    {
+      "name": "camel.component.debezium-mongodb.cursor-oversize-skip-threshold",
+      "type": "java.lang.Integer",
+      "description": "The maximum allowed size of the stored document for which change events are processed. This includes both, the size before and after database operation, more specifically this limits the size of fullDocument and fullDocumentBeforeChange filed of MongoDB change events.",
+      "sourceType": "org.apache.camel.component.debezium.mongodb.springboot.DebeziumMongodbComponentConfiguration",
+      "defaultValue": 0
+    },
+    {
+      "name": "camel.component.debezium-mongodb.cursor-pipeline",
+      "type": "java.lang.String",
+      "description": "Applies processing to change events as part of the the standard MongoDB aggregation stream pipeline. A pipeline is a MongoDB aggregation pipeline composed of instructions to the database to filter or transform data. This can be used customize the data that the connector consumes. Note that this comes after the internal pipelines used to support the connector (e.g. filtering database and collection names).",
+      "sourceType": "org.apache.camel.component.debezium.mongodb.springboot.DebeziumMongodbComponentConfiguration"
+    },
+    {
+      "name": "camel.component.debezium-mongodb.cursor-pipeline-order",
+      "type": "java.lang.String",
+      "description": "The order used to construct the effective MongoDB aggregation stream pipeline Options include: 'internal_first' (the default) Internal stages defined by the connector are applied first; 'user_first' Stages defined by the 'cursor.pipeline' property are applied first; 'user_only' Stages defined by the 'cursor.pipeline' property will replace internal stages defined by the connector;",
+      "sourceType": "org.apache.camel.component.debezium.mongodb.springboot.DebeziumMongodbComponentConfiguration",
+      "defaultValue": "internal_first"
     },
     {
       "name": "camel.component.debezium-mongodb.custom-metric-tags",
@@ -108,7 +168,7 @@
       "type": "java.lang.String",
       "description": "Regular expression identifying configuration keys whose values should be masked. When set, this custom pattern replaces Debeziums default password masking pattern.",
       "sourceType": "org.apache.camel.component.debezium.mongodb.springboot.DebeziumMongodbComponentConfiguration",
-      "defaultValue": ".*secret$|.*password$|.*sasl\\.jaas\\.config$|.*basic\\.auth\\.user\\.info|.*registry\\.auth\\.client-secret|.*credentials\\.json$|.*connectionstring$|.*connection\\.string$"
+      "defaultValue": ".*secret$|.*password$|.*token$|.*sasl\\.jaas\\.config$|.*basic\\.auth\\.user\\.info|.*registry\\.auth\\.client-secret|.*credentials\\.json$|.*connectionstring$|.*connection\\.string$|.*authorization$"
     },
     {
       "name": "camel.component.debezium-mongodb.customizer.enabled",
@@ -186,6 +246,13 @@
       "type": "java.lang.String",
       "description": "A comma-separated list of the fully-qualified replacements of fields that should be used to rename fields in change event message values. Fully-qualified replacements for fields are of the form databaseName.collectionName.fieldName.nestedFieldName:newNestedFieldName, where databaseName and collectionName may contain the wildcard (*) which matches any characters, the colon character (:) is used to determine rename mapping of field.",
       "sourceType": "org.apache.camel.component.debezium.mongodb.springboot.DebeziumMongodbComponentConfiguration"
+    },
+    {
+      "name": "camel.component.debezium-mongodb.filters-match-mode",
+      "type": "java.lang.String",
+      "description": "The mode used by the aggregation pipeline to match events based on included\/excluded database and collection namesOptions include: 'regex' (the default) Database and collection includes\/excludes are evaluated as regular expressions; 'literal' Database and collection includes\/excludes are evaluated as comma-separated list of string literals;",
+      "sourceType": "org.apache.camel.component.debezium.mongodb.springboot.DebeziumMongodbComponentConfiguration",
+      "defaultValue": "regex"
     },
     {
       "name": "camel.component.debezium-mongodb.guardrail-collections-limit-action",
@@ -272,6 +339,13 @@
       "defaultValue": 0
     },
     {
+      "name": "camel.component.debezium-mongodb.mongodb-authentication-class",
+      "type": "java.lang.String",
+      "description": "This class must implement the 'MongoDbAuthProvider' interface and is called on each app boot to provide the MongoDB credentials from the provided config.",
+      "sourceType": "org.apache.camel.component.debezium.mongodb.springboot.DebeziumMongodbComponentConfiguration",
+      "defaultValue": "io.debezium.connector.mongodb.connection.DefaultMongoDbAuthProvider"
+    },
+    {
       "name": "camel.component.debezium-mongodb.mongodb-authsource",
       "type": "java.lang.String",
       "description": "Database containing user credentials.",
@@ -340,6 +414,44 @@
       "defaultValue": false
     },
     {
+      "name": "camel.component.debezium-mongodb.mongodb-ssl-keystore",
+      "type": "java.lang.String",
+      "description": "The location of the key store file. This is optional and can be used for two-way authentication between the client and the MongoDB Server.",
+      "sourceType": "org.apache.camel.component.debezium.mongodb.springboot.DebeziumMongodbComponentConfiguration"
+    },
+    {
+      "name": "camel.component.debezium-mongodb.mongodb-ssl-keystore-password",
+      "type": "java.lang.String",
+      "description": "The password for the key store file. This is optional and only needed if 'mongodb.ssl.keystore' is configured.",
+      "sourceType": "org.apache.camel.component.debezium.mongodb.springboot.DebeziumMongodbComponentConfiguration"
+    },
+    {
+      "name": "camel.component.debezium-mongodb.mongodb-ssl-keystore-type",
+      "type": "java.lang.String",
+      "description": "The type of key store file. This is optional and only needed if 'mongodb.ssl.keystore' is configured.",
+      "sourceType": "org.apache.camel.component.debezium.mongodb.springboot.DebeziumMongodbComponentConfiguration",
+      "defaultValue": "PKCS12"
+    },
+    {
+      "name": "camel.component.debezium-mongodb.mongodb-ssl-truststore",
+      "type": "java.lang.String",
+      "description": "The location of the trust store file for the server certificate verification.",
+      "sourceType": "org.apache.camel.component.debezium.mongodb.springboot.DebeziumMongodbComponentConfiguration"
+    },
+    {
+      "name": "camel.component.debezium-mongodb.mongodb-ssl-truststore-password",
+      "type": "java.lang.String",
+      "description": "The password for the trust store file. Used to check the integrity of the truststore, and unlock the truststore.",
+      "sourceType": "org.apache.camel.component.debezium.mongodb.springboot.DebeziumMongodbComponentConfiguration"
+    },
+    {
+      "name": "camel.component.debezium-mongodb.mongodb-ssl-truststore-type",
+      "type": "java.lang.String",
+      "description": "The type of trust store file. This is optional and only needed if 'mongodb.ssl.truststore' is configured.",
+      "sourceType": "org.apache.camel.component.debezium.mongodb.springboot.DebeziumMongodbComponentConfiguration",
+      "defaultValue": "PKCS12"
+    },
+    {
       "name": "camel.component.debezium-mongodb.mongodb-user",
       "type": "java.lang.String",
       "description": "Database user for connecting to MongoDB, if necessary.",
@@ -357,6 +469,12 @@
       "description": "When true, the SSRF guard permits notification URLs that resolve to loopback, site-local or link-local addresses (e.g. an in-cluster Service). Defaults to false so only public addresses are allowed.",
       "sourceType": "org.apache.camel.component.debezium.mongodb.springboot.DebeziumMongodbComponentConfiguration",
       "defaultValue": false
+    },
+    {
+      "name": "camel.component.debezium-mongodb.notification-http-authorization",
+      "type": "java.lang.String",
+      "description": "The complete value of the Authorization header sent with every HTTP notification request, e.g. 'Bearer {token}' or 'Basic {base64}'. Omitted when unset.",
+      "sourceType": "org.apache.camel.component.debezium.mongodb.springboot.DebeziumMongodbComponentConfiguration"
     },
     {
       "name": "camel.component.debezium-mongodb.notification-http-retries",
@@ -504,7 +622,7 @@
     {
       "name": "camel.component.debezium-mongodb.query-fetch-size",
       "type": "java.lang.Integer",
-      "description": "The maximum number of records that should be loaded into memory while streaming. A value of '0' uses the default JDBC fetch size.",
+      "description": "The maximum number of change stream documents returned in each batch from MongoDB. A value of '0' uses the server default batch size.",
       "sourceType": "org.apache.camel.component.debezium.mongodb.springboot.DebeziumMongodbComponentConfiguration",
       "defaultValue": 0
     },
@@ -547,6 +665,13 @@
       "type": "java.lang.String",
       "description": "The name of the data collection that is used to send signals\/commands to Debezium. For multi-partition mode connectors, multiple signal data collections can be specified as a comma-separated list. Signaling is disabled when not set.",
       "sourceType": "org.apache.camel.component.debezium.mongodb.springboot.DebeziumMongodbComponentConfiguration"
+    },
+    {
+      "name": "camel.component.debezium-mongodb.signal-data-collection-validation-enabled",
+      "type": "java.lang.Boolean",
+      "description": "Enables validation of 'signal.data.collection': existence, accepted shape, and (where applicable) column count and sizing.",
+      "sourceType": "org.apache.camel.component.debezium.mongodb.springboot.DebeziumMongodbComponentConfiguration",
+      "defaultValue": false
     },
     {
       "name": "camel.component.debezium-mongodb.signal-emit-failure-backoff-ms",
@@ -710,7 +835,7 @@
       "type": "java.lang.String",
       "description": "The name of the TopicNamingStrategy class that should be used to determine the topic name for data change, schema change, transaction, heartbeat event etc.",
       "sourceType": "org.apache.camel.component.debezium.mongodb.springboot.DebeziumMongodbComponentConfiguration",
-      "defaultValue": "io.debezium.schema.SchemaTopicNamingStrategy"
+      "defaultValue": "io.debezium.schema.DefaultTopicNamingStrategy"
     },
     {
       "name": "camel.component.debezium-mongodb.topic-prefix",

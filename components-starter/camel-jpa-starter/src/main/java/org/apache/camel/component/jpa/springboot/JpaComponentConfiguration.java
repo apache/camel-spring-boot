@@ -52,9 +52,10 @@ public class JpaComponentConfiguration
     private EntityManagerFactory entityManagerFactory;
     /**
      * Whether the EntityManager joins the current transaction
-     * (EntityManager.joinTransaction()) before each operation. Turn it off if
-     * this does not work with your JPA provider, for example with a
-     * RESOURCE_LOCAL persistence unit. This sets the default of all endpoints.
+     * (EntityManager.joinTransaction()) before each operation. Turn it off only
+     * together with sharedEntityManager=true, for example for a RESOURCE_LOCAL
+     * EntityManagerFactory that was not built by Spring: otherwise the
+     * EntityManager has no transaction. This sets the default of all endpoints.
      */
     private Boolean joinTransaction = true;
     /**

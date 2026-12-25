@@ -40,7 +40,7 @@ public class CamundaComponentConfiguration
      * as http://localhost:26500 (https:// for TLS). Ignored when clusterId is
      * set. By default the Camunda client sends its commands over the REST API
      * (restAddress) instead. With oAuthAPI, this address is also the audience
-     * of the token request.
+     * of the token request, unless oAuthAudience is set.
      */
     private String grpcAddress = "http://localhost:26500";
     /**
@@ -108,6 +108,12 @@ public class CamundaComponentConfiguration
      * clusterId is not set.
      */
     private String oAuthAPI;
+    /**
+     * The audience of the token request to oAuthAPI, such as the client id of
+     * the Camunda API in the identity provider. By default the grpcAddress.
+     * Only used together with oAuthAPI.
+     */
+    private String oAuthAudience;
     /**
      * The region of the Camunda 8 SaaS cluster, such as bru-2. Only used with
      * clusterId.
@@ -184,6 +190,14 @@ public class CamundaComponentConfiguration
 
     public void setOAuthAPI(String oAuthAPI) {
         this.oAuthAPI = oAuthAPI;
+    }
+
+    public String getOAuthAudience() {
+        return oAuthAudience;
+    }
+
+    public void setOAuthAudience(String oAuthAudience) {
+        this.oAuthAudience = oAuthAudience;
     }
 
     public String getRegion() {

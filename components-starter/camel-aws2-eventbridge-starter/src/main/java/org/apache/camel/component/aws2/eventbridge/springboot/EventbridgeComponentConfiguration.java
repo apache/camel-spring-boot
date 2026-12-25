@@ -62,8 +62,10 @@ public class EventbridgeComponentConfiguration
     /**
      * Whether the EventBridge client sends the requests to the URI of the
      * uriEndpointOverride option instead of the EventBridge endpoint of the
-     * region. The SQS client of the consumer then sends its requests to that
-     * URI too. It has no effect when uriEndpointOverride is not set.
+     * region. The SQS client of the consumer then sends its requests to the URI
+     * of the sqsUriEndpointOverride option, or to the URI of
+     * uriEndpointOverride when sqsUriEndpointOverride is not set. It has no
+     * effect when neither URI is set.
      */
     private Boolean overrideEndpoint = false;
     /**
@@ -85,7 +87,8 @@ public class EventbridgeComponentConfiguration
     /**
      * The URI that the EventBridge client sends the requests to, for example
      * http://localhost:4566 for a local emulator. The SQS client of the
-     * consumer uses it too, so it must serve SQS as well. It is used only when
+     * consumer uses it too, so it must serve SQS as well, unless the
+     * sqsUriEndpointOverride option is set. It is used only when
      * overrideEndpoint is true.
      */
     private String uriEndpointOverride;
@@ -156,6 +159,15 @@ public class EventbridgeComponentConfiguration
      */
     private Integer waitTimeSeconds = 20;
     /**
+     * The URI that the SQS client of the consumer sends the requests to,
+     * instead of the URI of the uriEndpointOverride option. Set it when the
+     * EventBridge endpoint does not serve SQS, for example with a private
+     * endpoint (VPC endpoint) of EventBridge, which needs the private endpoint
+     * of SQS for the SQS client. It is used only when overrideEndpoint is true.
+     * If not set, the SQS client uses the URI of uriEndpointOverride.
+     */
+    private String sqsUriEndpointOverride;
+    /**
      * Whether the producer should be started lazy (on the first message). By
      * starting lazy you can use this to allow CamelContext and routes to
      * startup in situations where a producer may otherwise fail during starting
@@ -181,8 +193,10 @@ public class EventbridgeComponentConfiguration
      * autowired when the registry has a single one. When this option is set,
      * the EventBridge client does not use the credentials, region, proxy,
      * endpoint override and trustAllCertificates options, but the consumer
-     * still uses them for its SQS client. The endpoint does not close a client
-     * that is set or autowired. The option is a
+     * still uses them for its SQS client. The SQS client takes the region and
+     * the credentials of this client when the region option and the credentials
+     * options are not set. The endpoint does not close a client that is set or
+     * autowired. The option is a
      * software.amazon.awssdk.services.eventbridge.EventBridgeClient type.
      */
     private EventBridgeClient eventbridgeClient;
@@ -391,6 +405,14 @@ public class EventbridgeComponentConfiguration
 
     public void setWaitTimeSeconds(Integer waitTimeSeconds) {
         this.waitTimeSeconds = waitTimeSeconds;
+    }
+
+    public String getSqsUriEndpointOverride() {
+        return sqsUriEndpointOverride;
+    }
+
+    public void setSqsUriEndpointOverride(String sqsUriEndpointOverride) {
+        this.sqsUriEndpointOverride = sqsUriEndpointOverride;
     }
 
     public Boolean getLazyStartProducer() {

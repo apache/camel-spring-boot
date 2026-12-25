@@ -189,6 +189,18 @@ public class DebeziumMySqlComponentConfiguration
      */
     private Integer binlogBufferSize = 0;
     /**
+     * When 'true', the streaming table schema is reconstructed on the fly from
+     * the column metadata carried by binlog TABLE_MAP events instead of from a
+     * persisted schema history topic. This is an opt-in mode that requires the
+     * source server to run with 'binlog_row_metadata=FULL' so that column
+     * names, types, charsets, enum/set values and the primary key are present
+     * in every TABLE_MAP event. When enabled, no external schema history topic
+     * is created or required. Each captured table must have a primary key
+     * available in the binlog metadata or a matching 'message.key.columns'
+     * configuration. Defaults to 'false'.
+     */
+    private Boolean binlogMetadataBasedSchema = false;
+    /**
      * The number of seconds to wait for a read from the binlog connection to
      * complete before the server times out. A value of 0 means use the MySQL
      * server default. May need to be increased in high-latency network
@@ -263,7 +275,7 @@ public class DebeziumMySqlComponentConfiguration
      * masked. When set, this custom pattern replaces Debeziums default password
      * masking pattern.
      */
-    private String customSanitizePattern = ".*secret$|.*password$|.*sasl\\.jaas\\.config$|.*basic\\.auth\\.user\\.info|.*registry\\.auth\\.client-secret|.*credentials\\.json$|.*connectionstring$|.*connection\\.string$";
+    private String customSanitizePattern = ".*secret$|.*password$|.*token$|.*sasl\\.jaas\\.config$|.*basic\\.auth\\.user\\.info|.*registry\\.auth\\.client-secret|.*credentials\\.json$|.*connectionstring$|.*connection\\.string$|.*authorization$";
     /**
      * A comma-separated list of regular expressions that match database names
      * to be excluded from monitoring
@@ -622,6 +634,12 @@ public class DebeziumMySqlComponentConfiguration
      */
     private Boolean notificationHttpAllowPrivateNetworks = false;
     /**
+     * The complete value of the Authorization header sent with every HTTP
+     * notification request, e.g. 'Bearer {token}' or 'Basic {base64}'. Omitted
+     * when unset.
+     */
+    private String notificationHttpAuthorization;
+    /**
      * Number of retries after the first failed HTTP notification delivery
      * attempt. Terminal notifications (COMPLETED/ABORTED/SKIPPED) are always
      * retried at least 3 times.
@@ -695,6 +713,13 @@ public class DebeziumMySqlComponentConfiguration
      */
     private Integer queryFetchSize = 0;
     /**
+     * Specify how REAL columns should be represented in change events,
+     * including: 'float' represents values using single-precision (32-bit)
+     * floating-point values; 'double' (the default) represents values using
+     * double-precision (64-bit) floating-point values.
+     */
+    private String realHandlingMode = "double";
+    /**
      * When a CREATE TABLE ... LIKE statement reference a table whose schema is
      * not in the internal cache(e.g., excluded by table filters), automatically
      * fetch the reference table's schema via SHOW CREATE TABLE and retry DDL
@@ -759,6 +784,11 @@ public class DebeziumMySqlComponentConfiguration
      * disabled when not set.
      */
     private String signalDataCollection;
+    /**
+     * Enables validation of 'signal.data.collection': existence, accepted
+     * shape, and (where applicable) column count and sizing.
+     */
+    private Boolean signalDataCollectionValidationEnabled = false;
     /**
      * Duration to sleep for after encountering an error emitting a window
      * event, given in milliseconds. Defaults to 10 seconds. The option is a
@@ -959,6 +989,14 @@ public class DebeziumMySqlComponentConfiguration
      * fully-qualified names of tables to be excluded from monitoring
      */
     private String tableExcludeList;
+    /**
+     * The maximum number of excluded tables whose filter decision is cached.
+     * Beyond it the least recently used decisions are evicted and evaluated
+     * again when asked for. The default of 0 keeps every decision, which is
+     * fastest, but takes memory in proportion to the number of excluded tables
+     * on the server.
+     */
+    private Integer tableFilterExcludedCacheSize = 0;
     /**
      * Flag specifying whether built-in tables should be ignored.
      */
@@ -1178,6 +1216,14 @@ public class DebeziumMySqlComponentConfiguration
 
     public void setBinlogBufferSize(Integer binlogBufferSize) {
         this.binlogBufferSize = binlogBufferSize;
+    }
+
+    public Boolean getBinlogMetadataBasedSchema() {
+        return binlogMetadataBasedSchema;
+    }
+
+    public void setBinlogMetadataBasedSchema(Boolean binlogMetadataBasedSchema) {
+        this.binlogMetadataBasedSchema = binlogMetadataBasedSchema;
     }
 
     public Long getBinlogNetReadTimeout() {
@@ -1725,6 +1771,15 @@ public class DebeziumMySqlComponentConfiguration
         this.notificationHttpAllowPrivateNetworks = notificationHttpAllowPrivateNetworks;
     }
 
+    public String getNotificationHttpAuthorization() {
+        return notificationHttpAuthorization;
+    }
+
+    public void setNotificationHttpAuthorization(
+            String notificationHttpAuthorization) {
+        this.notificationHttpAuthorization = notificationHttpAuthorization;
+    }
+
     public Integer getNotificationHttpRetries() {
         return notificationHttpRetries;
     }
@@ -1852,6 +1907,14 @@ public class DebeziumMySqlComponentConfiguration
         this.queryFetchSize = queryFetchSize;
     }
 
+    public String getRealHandlingMode() {
+        return realHandlingMode;
+    }
+
+    public void setRealHandlingMode(String realHandlingMode) {
+        this.realHandlingMode = realHandlingMode;
+    }
+
     public Boolean getResolveCreateTableLikeSchema() {
         return resolveCreateTableLikeSchema;
     }
@@ -1937,6 +2000,15 @@ public class DebeziumMySqlComponentConfiguration
 
     public void setSignalDataCollection(String signalDataCollection) {
         this.signalDataCollection = signalDataCollection;
+    }
+
+    public Boolean getSignalDataCollectionValidationEnabled() {
+        return signalDataCollectionValidationEnabled;
+    }
+
+    public void setSignalDataCollectionValidationEnabled(
+            Boolean signalDataCollectionValidationEnabled) {
+        this.signalDataCollectionValidationEnabled = signalDataCollectionValidationEnabled;
     }
 
     public Long getSignalEmitFailureBackoffMs() {
@@ -2172,6 +2244,15 @@ public class DebeziumMySqlComponentConfiguration
 
     public void setTableExcludeList(String tableExcludeList) {
         this.tableExcludeList = tableExcludeList;
+    }
+
+    public Integer getTableFilterExcludedCacheSize() {
+        return tableFilterExcludedCacheSize;
+    }
+
+    public void setTableFilterExcludedCacheSize(
+            Integer tableFilterExcludedCacheSize) {
+        this.tableFilterExcludedCacheSize = tableFilterExcludedCacheSize;
     }
 
     public Boolean getTableIgnoreBuiltin() {

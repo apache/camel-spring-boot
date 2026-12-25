@@ -19,7 +19,9 @@ package org.apache.camel.component.spring.batch.springboot;
 import org.apache.camel.spring.boot.ComponentConfigurationPropertiesCommon;
 import org.springframework.batch.core.configuration.JobRegistry;
 import org.springframework.batch.core.launch.JobLauncher;
+import org.springframework.batch.core.launch.JobOperator;
 import org.springframework.boot.context.properties.ConfigurationProperties;
+import org.springframework.boot.context.properties.DeprecatedConfigurationProperty;
 
 /**
  * Launch Spring Batch jobs, with the message headers as the job parameters.
@@ -37,12 +39,27 @@ public class SpringBatchComponentConfiguration
      */
     private Boolean enabled;
     /**
-     * The JobLauncher that runs the jobs of all endpoints, unless an endpoint
-     * sets its own. When not set, the component uses the single JobLauncher of
-     * the registry, or else the bean named jobLauncher. The option is a
-     * org.springframework.batch.core.launch.JobLauncher type.
+     * The JobLauncher that runs the jobs of all endpoints with JobLauncher.run,
+     * unless an endpoint sets its own jobOperator or jobLauncher, or the
+     * component sets a jobOperator. When not set, the component uses the single
+     * JobLauncher of the registry, or else the bean named jobLauncher (a
+     * JobOperator bean is also a JobLauncher). Deprecation note: Use
+     * jobOperator, JobLauncher is deprecated for removal in Spring Batch 6. The
+     * option is a org.springframework.batch.core.launch.JobLauncher type.
      */
+    @Deprecated
     private JobLauncher jobLauncher;
+    /**
+     * The JobOperator that starts the jobs of all endpoints with
+     * JobOperator.start, unless an endpoint sets its own jobOperator or
+     * jobLauncher. Only used when it is set: it is not autowired, and it is
+     * used instead of the jobLauncher of the component. Note that
+     * JobOperator.start of Spring Batch ignores the job parameters (the message
+     * headers) of a job that has a JobParametersIncrementer, and starts the
+     * next instance of that job instead. The option is a
+     * org.springframework.batch.core.launch.JobOperator type.
+     */
+    private JobOperator jobOperator;
     /**
      * The JobRegistry in which the endpoints look up the job by its name,
      * unless an endpoint sets its own. A job that is not in it, or every job
@@ -72,12 +89,23 @@ public class SpringBatchComponentConfiguration
      */
     private Boolean autowiredEnabled = true;
 
+    @Deprecated
+    @DeprecatedConfigurationProperty
     public JobLauncher getJobLauncher() {
         return jobLauncher;
     }
 
+    @Deprecated
     public void setJobLauncher(JobLauncher jobLauncher) {
         this.jobLauncher = jobLauncher;
+    }
+
+    public JobOperator getJobOperator() {
+        return jobOperator;
+    }
+
+    public void setJobOperator(JobOperator jobOperator) {
+        this.jobOperator = jobOperator;
     }
 
     public JobRegistry getJobRegistry() {

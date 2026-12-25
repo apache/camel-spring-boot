@@ -41,6 +41,7 @@ public class SpringBatchComponentConverter implements GenericConverter {
     public Set<ConvertiblePair> getConvertibleTypes() {
         Set<ConvertiblePair> answer = new LinkedHashSet<>();
         answer.add(new ConvertiblePair(String.class, org.springframework.batch.core.launch.JobLauncher.class));
+        answer.add(new ConvertiblePair(String.class, org.springframework.batch.core.launch.JobOperator.class));
         answer.add(new ConvertiblePair(String.class, org.springframework.batch.core.configuration.JobRegistry.class));
         return answer;
     }

@@ -88,7 +88,7 @@
       "type": "java.lang.String",
       "description": "Regular expression identifying configuration keys whose values should be masked. When set, this custom pattern replaces Debeziums default password masking pattern.",
       "sourceType": "org.apache.camel.component.debezium.postgres.springboot.DebeziumPostgresComponentConfiguration",
-      "defaultValue": ".*secret$|.*password$|.*sasl\\.jaas\\.config$|.*basic\\.auth\\.user\\.info|.*registry\\.auth\\.client-secret|.*credentials\\.json$|.*connectionstring$|.*connection\\.string$"
+      "defaultValue": ".*secret$|.*password$|.*token$|.*sasl\\.jaas\\.config$|.*basic\\.auth\\.user\\.info|.*registry\\.auth\\.client-secret|.*credentials\\.json$|.*connectionstring$|.*connection\\.string$|.*authorization$"
     },
     {
       "name": "camel.component.debezium-postgres.customizer.enabled",
@@ -144,6 +144,13 @@
       "description": "Time to wait for a query to execute, given in milliseconds. Defaults to 600 seconds (600,000 ms); zero means there is no limit. The option is a int type.",
       "sourceType": "org.apache.camel.component.debezium.postgres.springboot.DebeziumPostgresComponentConfiguration",
       "defaultValue": 600000
+    },
+    {
+      "name": "camel.component.debezium-postgres.database-shutdown-drain-timeout-ms",
+      "type": "java.lang.Long",
+      "description": "Maximum time in milliseconds that the connector keeps reading the replication stream after the database server terminates the connector's regular JDBC connection with SQLSTATE 57P01 (admin_shutdown), for example during a fast shutdown, so that delivered changes can be confirmed before the server stops. A value above the sum of the runtime's offset commit interval and status.update.interval.ms is a safe margin. Ignored when lsn.flush.mode is manual. The default value of 0 disables draining. The option is a long type.",
+      "sourceType": "org.apache.camel.component.debezium.postgres.springboot.DebeziumPostgresComponentConfiguration",
+      "defaultValue": 0
     },
     {
       "name": "camel.component.debezium-postgres.database-sslcert",
@@ -433,6 +440,12 @@
       "defaultValue": false
     },
     {
+      "name": "camel.component.debezium-postgres.notification-http-authorization",
+      "type": "java.lang.String",
+      "description": "The complete value of the Authorization header sent with every HTTP notification request, e.g. 'Bearer {token}' or 'Basic {base64}'. Omitted when unset.",
+      "sourceType": "org.apache.camel.component.debezium.postgres.springboot.DebeziumPostgresComponentConfiguration"
+    },
+    {
       "name": "camel.component.debezium-postgres.notification-http-retries",
       "type": "java.lang.Integer",
       "description": "Number of retries after the first failed HTTP notification delivery attempt. Terminal notifications (COMPLETED\/ABORTED\/SKIPPED) are always retried at least 3 times.",
@@ -674,6 +687,13 @@
       "type": "java.lang.String",
       "description": "The name of the data collection that is used to send signals\/commands to Debezium. For multi-partition mode connectors, multiple signal data collections can be specified as a comma-separated list. Signaling is disabled when not set.",
       "sourceType": "org.apache.camel.component.debezium.postgres.springboot.DebeziumPostgresComponentConfiguration"
+    },
+    {
+      "name": "camel.component.debezium-postgres.signal-data-collection-validation-enabled",
+      "type": "java.lang.Boolean",
+      "description": "Enables validation of 'signal.data.collection': existence, accepted shape, and (where applicable) column count and sizing.",
+      "sourceType": "org.apache.camel.component.debezium.postgres.springboot.DebeziumPostgresComponentConfiguration",
+      "defaultValue": false
     },
     {
       "name": "camel.component.debezium-postgres.signal-emit-failure-backoff-ms",
@@ -925,6 +945,13 @@
       "type": "java.lang.String",
       "description": "A comma-separated list of regular expressions that match the fully-qualified names of tables to be excluded from monitoring",
       "sourceType": "org.apache.camel.component.debezium.postgres.springboot.DebeziumPostgresComponentConfiguration"
+    },
+    {
+      "name": "camel.component.debezium-postgres.table-filter-excluded-cache-size",
+      "type": "java.lang.Integer",
+      "description": "The maximum number of excluded tables whose filter decision is cached. Beyond it the least recently used decisions are evicted and evaluated again when asked for. The default of 0 keeps every decision, which is fastest, but takes memory in proportion to the number of excluded tables on the server.",
+      "sourceType": "org.apache.camel.component.debezium.postgres.springboot.DebeziumPostgresComponentConfiguration",
+      "defaultValue": 0
     },
     {
       "name": "camel.component.debezium-postgres.table-ignore-builtin",

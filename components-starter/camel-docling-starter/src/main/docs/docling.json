@@ -163,7 +163,7 @@
     {
       "name": "camel.component.docling.content-in-body",
       "type": "java.lang.Boolean",
-      "description": "With the docling CLI, whether the message body is the content of the output file, which is then deleted. When false, the body is the path of the output file; when the CamelDoclingOutputFilePath header is set the file stays in that directory, otherwise it is moved next to the input file. When the body is a String, byte[] or InputStream (temp input), the conversion fails because the output would be placed in the temp input directory, which is deleted when the exchange completes. Use contentInBody=true or set the CamelDoclingOutputFilePath header instead. With the chunking operations, whether the body is the List of chunks instead of the ChunkDocumentResponse. The other docling-serve operations always return the content.",
+      "description": "With the docling CLI, whether the message body is the content of the output file, which is then deleted. When false, the body is the path of the output file; when the CamelDoclingOutputFilePath header is set the file stays in that directory, otherwise it is moved next to the input file. When the body is a String, byte[] or InputStream (temp input), the conversion fails because the output would be placed in the temp input directory, which is deleted when the exchange completes. Use contentInBody=true or set the CamelDoclingOutputFilePath header instead. CONVERT_TO_JSON, EXTRACT_STRUCTURED_DATA and EXTRACT_METADATA do not use it: they always read the JSON output and delete the file. With the chunking operations, whether the body is the List of chunks instead of the ChunkDocumentResponse. The other docling-serve operations always return the content.",
       "sourceType": "org.apache.camel.component.docling.springboot.DoclingComponentConfiguration",
       "defaultValue": false
     },
@@ -283,13 +283,6 @@
       "type": "java.lang.Boolean",
       "description": "Whether docling-serve extracts the images of the documents. When not set, the server default applies. Used by the docling-serve conversions only.",
       "sourceType": "org.apache.camel.component.docling.springboot.DoclingComponentConfiguration"
-    },
-    {
-      "name": "camel.component.docling.include-layout-info",
-      "type": "java.lang.Boolean",
-      "description": "Whether to pass --show-layout to the docling CLI, which draws the bounding boxes of the items on the page images. The docling CLI applies it only to the html_split_page output, which this component does not request. Not used with useDoclingServe.",
-      "sourceType": "org.apache.camel.component.docling.springboot.DoclingComponentConfiguration",
-      "defaultValue": false
     },
     {
       "name": "camel.component.docling.include-metadata-in-headers",
@@ -481,6 +474,15 @@
       "description": "Header name for API key authentication. Deprecation note: Not used: the docling-serve client always sends the API key in the X-Api-Key header",
       "sourceType": "org.apache.camel.component.docling.springboot.DoclingComponentConfiguration",
       "defaultValue": "X-Api-Key",
+      "deprecated": true,
+      "deprecation": {}
+    },
+    {
+      "name": "camel.component.docling.include-layout-info",
+      "type": "java.lang.Boolean",
+      "description": "Whether to pass --show-layout to the docling CLI, which draws the bounding boxes of the items on the page images. The docling CLI applies it only to the html_split_page output, which this component does not request. Not used with useDoclingServe. Deprecation note: No effect: the docling CLI draws the layout only for the html_split_page output, which this component does not request",
+      "sourceType": "org.apache.camel.component.docling.springboot.DoclingComponentConfiguration",
+      "defaultValue": false,
       "deprecated": true,
       "deprecation": {}
     },

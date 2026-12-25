@@ -60,7 +60,7 @@
     {
       "name": "camel.component.disruptor-vm.default-concurrent-consumers",
       "type": "java.lang.Integer",
-      "description": "The default of the endpoint option concurrentConsumers: the number of threads that process the exchanges of each consumer.",
+      "description": "The default of the endpoint option concurrentConsumers: the number of threads that process the exchanges of each consumer. A consumer with a value less than 1 fails to start.",
       "sourceType": "org.apache.camel.component.disruptor.vm.springboot.DisruptorVmComponentConfiguration",
       "defaultValue": 1
     },
@@ -134,7 +134,7 @@
     {
       "name": "camel.component.disruptor.default-concurrent-consumers",
       "type": "java.lang.Integer",
-      "description": "The default of the endpoint option concurrentConsumers: the number of threads that process the exchanges of each consumer.",
+      "description": "The default of the endpoint option concurrentConsumers: the number of threads that process the exchanges of each consumer. A consumer with a value less than 1 fails to start.",
       "sourceType": "org.apache.camel.component.disruptor.springboot.DisruptorComponentConfiguration",
       "defaultValue": 1
     },

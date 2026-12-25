@@ -75,8 +75,8 @@ public class QuartzComponentConfiguration
      * Whether to prefix the trigger name, which is also the name of the job,
      * with the id of the endpoint and an underscore, such as endpoint3_myTimer.
      * The endpoint id is generated in the order the endpoints are created in
-     * the JVM, so it can differ after a restart. Can also be set on the
-     * endpoint.
+     * the JVM, so it can differ after a restart. This is the default for the
+     * endpoints, and an endpoint can set the option for itself.
      */
     private Boolean prefixJobNameWithEndpointId = false;
     /**

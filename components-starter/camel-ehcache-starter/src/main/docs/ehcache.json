@@ -148,7 +148,7 @@
     {
       "name": "camel.component.ehcache.key-type",
       "type": "java.lang.String",
-      "description": "The fully qualified class name of the keys of the cache, such as java.lang.String. The producer converts the CamelEhcacheKey header to this type. When not set, the key type of the CacheConfiguration of the cache is used, else java.lang.Object. The cache is looked up with this type: it must be the key type of a cache that the CacheManager already has, or the producer or consumer fails to start.",
+      "description": "The fully qualified class name of the keys of the cache, such as java.lang.String. The producer converts the keys to the key type of the cache. When not set, the key type of the CacheConfiguration of the cache is used, else the key type of the cache that the CacheManager already has, else java.lang.Object. The cache is looked up with this type: it must be the key type of a cache that the CacheManager already has, or the producer or consumer fails to start.",
       "sourceType": "org.apache.camel.component.ehcache.springboot.EhcacheComponentConfiguration"
     },
     {
@@ -161,7 +161,7 @@
     {
       "name": "camel.component.ehcache.value-type",
       "type": "java.lang.String",
-      "description": "The fully qualified class name of the values of the cache, such as java.lang.String. The producer converts the message body to this type for PUT, PUT_IF_ABSENT and REPLACE. When not set, the value type of the CacheConfiguration of the cache is used, else java.lang.Object. The cache is looked up with this type: it must be the value type of a cache that the CacheManager already has, or the producer or consumer fails to start.",
+      "description": "The fully qualified class name of the values of the cache, such as java.lang.String. The producer converts the values (the message body or the CamelEhcacheValue header) to the value type of the cache. When not set, the value type of the CacheConfiguration of the cache is used, else the value type of the cache that the CacheManager already has, else java.lang.Object. The cache is looked up with this type: it must be the value type of a cache that the CacheManager already has, or the producer or consumer fails to start.",
       "sourceType": "org.apache.camel.component.ehcache.springboot.EhcacheComponentConfiguration"
     }
   ],

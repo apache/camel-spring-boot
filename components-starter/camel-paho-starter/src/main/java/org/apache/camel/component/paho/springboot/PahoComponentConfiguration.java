@@ -25,6 +25,7 @@ import org.apache.camel.component.paho.PahoPersistence;
 import org.apache.camel.spring.boot.ComponentConfigurationPropertiesCommon;
 import org.eclipse.paho.client.mqttv3.MqttClient;
 import org.springframework.boot.context.properties.ConfigurationProperties;
+import org.springframework.boot.context.properties.DeprecatedConfigurationProperty;
 
 /**
  * Send and receive messages to and from MQTT 3.1 and 3.1.1 brokers using the
@@ -250,11 +251,10 @@ public class PahoComponentConfiguration
     private Properties customWebSocketHeaders;
     /**
      * The time in seconds that the Paho client waits for its executor service
-     * to terminate when it shuts down. It has no effect: the Paho client
-     * version that this component uses never shuts down an executor service
-     * with it, and the clients that the component creates have no executor
-     * service.
+     * to terminate when it shuts down. Deprecation note: Not used: the Paho
+     * MQTT 3 client does not read this option, so setting it has no effect
      */
+    @Deprecated
     private Integer executorServiceTimeout = 1;
     /**
      * Whether the client verifies, in the TLS handshake of ssl:// and wss://
@@ -303,8 +303,7 @@ public class PahoComponentConfiguration
      */
     private HostnameVerifier sslHostnameVerifier;
     /**
-     * The user name for authentication with the MQTT broker. It is sent only
-     * when the password option is set too.
+     * The user name for authentication with the MQTT broker.
      */
     private String userName;
 
@@ -508,10 +507,13 @@ public class PahoComponentConfiguration
         this.customWebSocketHeaders = customWebSocketHeaders;
     }
 
+    @Deprecated
+    @DeprecatedConfigurationProperty
     public Integer getExecutorServiceTimeout() {
         return executorServiceTimeout;
     }
 
+    @Deprecated
     public void setExecutorServiceTimeout(Integer executorServiceTimeout) {
         this.executorServiceTimeout = executorServiceTimeout;
     }

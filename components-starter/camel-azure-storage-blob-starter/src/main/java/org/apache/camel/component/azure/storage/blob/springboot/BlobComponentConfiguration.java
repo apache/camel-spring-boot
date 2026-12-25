@@ -122,9 +122,9 @@ public class BlobComponentConfiguration
      * uploadBlockBlobChunked, commitAppendBlob, createPageBlob, uploadPageBlob,
      * resizePageBlob and clearPageBlob, and releases it afterwards, so that no
      * other client writes the blob in the meantime. No lease is acquired when
-     * the CamelAzureStorageBlobRequestCondition header holds a lease ID. The
-     * blob must exist. The CamelAzureStorageBlobLeaseBlob header replaces this
-     * option.
+     * the CamelAzureStorageBlobRequestCondition header holds a lease ID. A blob
+     * that does not exist yet is written without a lease. The
+     * CamelAzureStorageBlobLeaseBlob header replaces this option.
      */
     private Boolean leaseBlob = false;
     /**
@@ -309,7 +309,8 @@ public class BlobComponentConfiguration
     /**
      * Whether uploadBlockBlob, uploadBlockBlobChunked, commitAppendBlob and
      * uploadPageBlob close the input stream of the message body after the
-     * upload.
+     * upload. A stream that they open themselves, such as for a file body, is
+     * always closed.
      */
     private Boolean closeStreamAfterWrite = true;
     /**
@@ -375,8 +376,8 @@ public class BlobComponentConfiguration
     /**
      * The size in bytes of the page blob that createPageBlob creates, or that
      * resizePageBlob sets: a multiple of 512, up to 8 TiB. When the
-     * CamelAzureStorageBlobPageBlobRange header is set, the length of that
-     * range is the size instead. The CamelAzureStorageBlobPageBlobSize header
+     * CamelAzureStorageBlobPageBlobRange header is set, the end of that range
+     * plus 1 is the size instead. The CamelAzureStorageBlobPageBlobSize header
      * replaces this option.
      */
     private Long pageBlobSize = 512L;

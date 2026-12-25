@@ -228,7 +228,7 @@ public class DebeziumOracleComponentConfiguration
      * masked. When set, this custom pattern replaces Debeziums default password
      * masking pattern.
      */
-    private String customSanitizePattern = ".*secret$|.*password$|.*sasl\\.jaas\\.config$|.*basic\\.auth\\.user\\.info|.*registry\\.auth\\.client-secret|.*credentials\\.json$|.*connectionstring$|.*connection\\.string$";
+    private String customSanitizePattern = ".*secret$|.*password$|.*token$|.*sasl\\.jaas\\.config$|.*basic\\.auth\\.user\\.info|.*registry\\.auth\\.client-secret|.*credentials\\.json$|.*connectionstring$|.*connection\\.string$|.*authorization$";
     /**
      * The adapter to use when capturing changes from the database. Options
      * include: 'LogMiner': (the default) to capture changes using native Oracle
@@ -454,6 +454,24 @@ public class DebeziumOracleComponentConfiguration
      */
     private Long logMiningArchiveLogOnlyScnPollIntervalMs = 10000L;
     /**
+     * The size in bytes of the chunks in which the transaction buffer stores
+     * the redo SQL and other values of the consecutive events of a transaction.
+     * A full chunk is compressed as log.mining.buffer.compression specifies,
+     * and stored on the heap for the memory buffer type, or in the events cache
+     * for the Ehcache and Infinispan buffer types.
+     */
+    private Integer logMiningBufferChunkSize = 65536;
+    /**
+     * Specifies how the transaction buffer compresses a payload chunk once it
+     * is full. Compression reduces the space that a transaction's redo SQL
+     * occupies, on the heap or in the events cache, at the cost of compressing
+     * each chunk while mining and decompressing it when the transaction
+     * commits. lz4 - Chunks are compressed with LZ4. none - Chunks are not
+     * compressed, for use where space is plentiful or the stored data does not
+     * compress well.
+     */
+    private String logMiningBufferCompression = "lz4";
+    /**
      * Duration in milliseconds to retain deferred transaction metadata for
      * transactions that never emit a DML event. By default, deferred
      * transaction metadata is retained for 24 hours. This is independent of
@@ -472,7 +490,8 @@ public class DebeziumOracleComponentConfiguration
     /**
      * When set to true the underlying buffer cache is not retained when the
      * connector is stopped. When set to false (the default), the buffer cache
-     * is retained across restarts.
+     * is left in place when the connector stops, and the connector clears it
+     * when it starts again.
      */
     private Boolean logMiningBufferDropOnStop = false;
     /**
@@ -488,23 +507,15 @@ public class DebeziumOracleComponentConfiguration
      */
     private String logMiningBufferEhcacheGlobalConfig;
     /**
-     * Specifies the inner body the Ehcache 'cache' tag for the processed
-     * transaction cache, but should not include the 'key-type' nor the
-     * 'value-type' attributes as these are managed by Debezium.
+     * The most event slots by which the transaction buffer grows the per-event
+     * arrays of a transaction at a time. The arrays double until a step reaches
+     * this value and grow by this value from then on, which bounds the unused
+     * slots of a large transaction. Every buffer type keeps these arrays on the
+     * heap. The arrays are copied each time they grow, so a lower value copies
+     * the events of a large transaction more often. The value must be at least
+     * 1024.
      */
-    private String logMiningBufferEhcacheProcessedtransactionsConfig;
-    /**
-     * Specifies the inner body the Ehcache 'cache' tag for the schema changes
-     * cache, but should not include the 'key-type' nor the 'value-type'
-     * attributes as these are managed by Debezium.
-     */
-    private String logMiningBufferEhcacheSchemachangesConfig;
-    /**
-     * Specifies the inner body the Ehcache 'cache' tag for the transaction
-     * cache, but should not include the 'key-type' nor the 'value-type'
-     * attributes as these are managed by Debezium.
-     */
-    private String logMiningBufferEhcacheTransactionsConfig;
+    private Integer logMiningBufferGrowthMax = 65536;
     /**
      * Specifies the XML configuration for the Infinispan 'events' cache
      */
@@ -514,19 +525,6 @@ public class DebeziumOracleComponentConfiguration
      */
     private String logMiningBufferInfinispanCacheGlobal;
     /**
-     * Specifies the XML configuration for the Infinispan
-     * 'processed-transactions' cache
-     */
-    private String logMiningBufferInfinispanCacheProcessedTransactions;
-    /**
-     * Specifies the XML configuration for the Infinispan 'schema-changes' cache
-     */
-    private String logMiningBufferInfinispanCacheSchemaChanges;
-    /**
-     * Specifies the XML configuration for the Infinispan 'transactions' cache
-     */
-    private String logMiningBufferInfinispanCacheTransactions;
-    /**
      * Controls whether transaction start events are deferred when using
      * buffered LogMiner. When enabled, transaction start events are stored in a
      * lightweight metadata map. Transactions are only promoted to the
@@ -534,6 +532,18 @@ public class DebeziumOracleComponentConfiguration
      * pinned by transactions, allowing a block-by-block sliding window.
      */
     private Boolean logMiningBufferMemoryLegacyTransactionStart = false;
+    /**
+     * Controls whether each mining step re-reads buffered transactions from the
+     * start of the oldest in-flight transaction while the transaction buffer is
+     * not empty. When enabled (the default), changes that LogMiner returns
+     * after a mining step with a lower SCN than rows already read are captured.
+     * When disabled, the read position advances to the last processed SCN when
+     * 'lob.enabled' is false or when
+     * 'log.mining.buffer.deferred.transaction.start' is enabled, which reduces
+     * re-reads but can silently lose changes to tables with out-of-line LOB or
+     * XML columns.
+     */
+    private Boolean logMiningBufferRereadTransactions = true;
     /**
      * This controls whether the 'CLIENT_ID' column values are tracked. When set
      * to true (the default), the 'CLIENT_ID' values are buffered and provided
@@ -579,8 +589,10 @@ public class DebeziumOracleComponentConfiguration
     /**
      * The number of events a transaction can include before the transaction is
      * discarded. This is useful for managing buffer memory and/or space when
-     * dealing with very large transactions. Defaults to 0, meaning that no
-     * threshold is applied and transactions can have unlimited events.
+     * dealing with very large transactions. Changes undone by a rollback to a
+     * savepoint count toward the threshold until the transaction commits.
+     * Defaults to 0, meaning that no threshold is applied and transactions can
+     * have unlimited events.
      */
     private Long logMiningBufferTransactionEventsThreshold = 0L;
     /**
@@ -631,6 +643,12 @@ public class DebeziumOracleComponentConfiguration
      * replica.
      */
     private String logMiningPathDictionary;
+    /**
+     * The interval in milliseconds that the connector waits between each
+     * LogMiner mining pass. Increase this value to reduce how frequently the
+     * connector polls the database for changes. The option is a long type.
+     */
+    private Long logMiningPollIntervalMs = 1000L;
     /**
      * Specifies how the filter configuration is applied to the LogMiner
      * database query. none - The query does not apply any schema or table
@@ -752,6 +770,12 @@ public class DebeziumOracleComponentConfiguration
      * Service). Defaults to false so only public addresses are allowed.
      */
     private Boolean notificationHttpAllowPrivateNetworks = false;
+    /**
+     * The complete value of the Authorization header sent with every HTTP
+     * notification request, e.g. 'Bearer {token}' or 'Basic {base64}'. Omitted
+     * when unset.
+     */
+    private String notificationHttpAuthorization;
     /**
      * Number of retries after the first failed HTTP notification delivery
      * attempt. Terminal notifications (COMPLETED/ABORTED/SKIPPED) are always
@@ -918,6 +942,11 @@ public class DebeziumOracleComponentConfiguration
      * disabled when not set.
      */
     private String signalDataCollection;
+    /**
+     * Enables validation of 'signal.data.collection': existence, accepted
+     * shape, and (where applicable) column count and sizing.
+     */
+    private Boolean signalDataCollectionValidationEnabled = false;
     /**
      * Duration to sleep for after encountering an error emitting a window
      * event, given in milliseconds. Defaults to 10 seconds. The option is a
@@ -1104,6 +1133,14 @@ public class DebeziumOracleComponentConfiguration
      * fully-qualified names of tables to be excluded from monitoring
      */
     private String tableExcludeList;
+    /**
+     * The maximum number of excluded tables whose filter decision is cached.
+     * Beyond it the least recently used decisions are evicted and evaluated
+     * again when asked for. The default of 0 keeps every decision, which is
+     * fastest, but takes memory in proportion to the number of excluded tables
+     * on the server.
+     */
+    private Integer tableFilterExcludedCacheSize = 0;
     /**
      * The tables for which changes are to be captured
      */
@@ -1676,6 +1713,22 @@ public class DebeziumOracleComponentConfiguration
         this.logMiningArchiveLogOnlyScnPollIntervalMs = logMiningArchiveLogOnlyScnPollIntervalMs;
     }
 
+    public Integer getLogMiningBufferChunkSize() {
+        return logMiningBufferChunkSize;
+    }
+
+    public void setLogMiningBufferChunkSize(Integer logMiningBufferChunkSize) {
+        this.logMiningBufferChunkSize = logMiningBufferChunkSize;
+    }
+
+    public String getLogMiningBufferCompression() {
+        return logMiningBufferCompression;
+    }
+
+    public void setLogMiningBufferCompression(String logMiningBufferCompression) {
+        this.logMiningBufferCompression = logMiningBufferCompression;
+    }
+
     public Long getLogMiningBufferDeferredTransactionRetentionMs() {
         return logMiningBufferDeferredTransactionRetentionMs;
     }
@@ -1720,31 +1773,12 @@ public class DebeziumOracleComponentConfiguration
         this.logMiningBufferEhcacheGlobalConfig = logMiningBufferEhcacheGlobalConfig;
     }
 
-    public String getLogMiningBufferEhcacheProcessedtransactionsConfig() {
-        return logMiningBufferEhcacheProcessedtransactionsConfig;
+    public Integer getLogMiningBufferGrowthMax() {
+        return logMiningBufferGrowthMax;
     }
 
-    public void setLogMiningBufferEhcacheProcessedtransactionsConfig(
-            String logMiningBufferEhcacheProcessedtransactionsConfig) {
-        this.logMiningBufferEhcacheProcessedtransactionsConfig = logMiningBufferEhcacheProcessedtransactionsConfig;
-    }
-
-    public String getLogMiningBufferEhcacheSchemachangesConfig() {
-        return logMiningBufferEhcacheSchemachangesConfig;
-    }
-
-    public void setLogMiningBufferEhcacheSchemachangesConfig(
-            String logMiningBufferEhcacheSchemachangesConfig) {
-        this.logMiningBufferEhcacheSchemachangesConfig = logMiningBufferEhcacheSchemachangesConfig;
-    }
-
-    public String getLogMiningBufferEhcacheTransactionsConfig() {
-        return logMiningBufferEhcacheTransactionsConfig;
-    }
-
-    public void setLogMiningBufferEhcacheTransactionsConfig(
-            String logMiningBufferEhcacheTransactionsConfig) {
-        this.logMiningBufferEhcacheTransactionsConfig = logMiningBufferEhcacheTransactionsConfig;
+    public void setLogMiningBufferGrowthMax(Integer logMiningBufferGrowthMax) {
+        this.logMiningBufferGrowthMax = logMiningBufferGrowthMax;
     }
 
     public String getLogMiningBufferInfinispanCacheEvents() {
@@ -1765,33 +1799,6 @@ public class DebeziumOracleComponentConfiguration
         this.logMiningBufferInfinispanCacheGlobal = logMiningBufferInfinispanCacheGlobal;
     }
 
-    public String getLogMiningBufferInfinispanCacheProcessedTransactions() {
-        return logMiningBufferInfinispanCacheProcessedTransactions;
-    }
-
-    public void setLogMiningBufferInfinispanCacheProcessedTransactions(
-            String logMiningBufferInfinispanCacheProcessedTransactions) {
-        this.logMiningBufferInfinispanCacheProcessedTransactions = logMiningBufferInfinispanCacheProcessedTransactions;
-    }
-
-    public String getLogMiningBufferInfinispanCacheSchemaChanges() {
-        return logMiningBufferInfinispanCacheSchemaChanges;
-    }
-
-    public void setLogMiningBufferInfinispanCacheSchemaChanges(
-            String logMiningBufferInfinispanCacheSchemaChanges) {
-        this.logMiningBufferInfinispanCacheSchemaChanges = logMiningBufferInfinispanCacheSchemaChanges;
-    }
-
-    public String getLogMiningBufferInfinispanCacheTransactions() {
-        return logMiningBufferInfinispanCacheTransactions;
-    }
-
-    public void setLogMiningBufferInfinispanCacheTransactions(
-            String logMiningBufferInfinispanCacheTransactions) {
-        this.logMiningBufferInfinispanCacheTransactions = logMiningBufferInfinispanCacheTransactions;
-    }
-
     public Boolean getLogMiningBufferMemoryLegacyTransactionStart() {
         return logMiningBufferMemoryLegacyTransactionStart;
     }
@@ -1799,6 +1806,15 @@ public class DebeziumOracleComponentConfiguration
     public void setLogMiningBufferMemoryLegacyTransactionStart(
             Boolean logMiningBufferMemoryLegacyTransactionStart) {
         this.logMiningBufferMemoryLegacyTransactionStart = logMiningBufferMemoryLegacyTransactionStart;
+    }
+
+    public Boolean getLogMiningBufferRereadTransactions() {
+        return logMiningBufferRereadTransactions;
+    }
+
+    public void setLogMiningBufferRereadTransactions(
+            Boolean logMiningBufferRereadTransactions) {
+        this.logMiningBufferRereadTransactions = logMiningBufferRereadTransactions;
     }
 
     public Boolean getLogMiningBufferTrackClientId() {
@@ -1918,6 +1934,14 @@ public class DebeziumOracleComponentConfiguration
 
     public void setLogMiningPathDictionary(String logMiningPathDictionary) {
         this.logMiningPathDictionary = logMiningPathDictionary;
+    }
+
+    public Long getLogMiningPollIntervalMs() {
+        return logMiningPollIntervalMs;
+    }
+
+    public void setLogMiningPollIntervalMs(Long logMiningPollIntervalMs) {
+        this.logMiningPollIntervalMs = logMiningPollIntervalMs;
     }
 
     public String getLogMiningQueryFilterMode() {
@@ -2069,6 +2093,15 @@ public class DebeziumOracleComponentConfiguration
     public void setNotificationHttpAllowPrivateNetworks(
             Boolean notificationHttpAllowPrivateNetworks) {
         this.notificationHttpAllowPrivateNetworks = notificationHttpAllowPrivateNetworks;
+    }
+
+    public String getNotificationHttpAuthorization() {
+        return notificationHttpAuthorization;
+    }
+
+    public void setNotificationHttpAuthorization(
+            String notificationHttpAuthorization) {
+        this.notificationHttpAuthorization = notificationHttpAuthorization;
     }
 
     public Integer getNotificationHttpRetries() {
@@ -2340,6 +2373,15 @@ public class DebeziumOracleComponentConfiguration
         this.signalDataCollection = signalDataCollection;
     }
 
+    public Boolean getSignalDataCollectionValidationEnabled() {
+        return signalDataCollectionValidationEnabled;
+    }
+
+    public void setSignalDataCollectionValidationEnabled(
+            Boolean signalDataCollectionValidationEnabled) {
+        this.signalDataCollectionValidationEnabled = signalDataCollectionValidationEnabled;
+    }
+
     public Long getSignalEmitFailureBackoffMs() {
         return signalEmitFailureBackoffMs;
     }
@@ -2556,6 +2598,15 @@ public class DebeziumOracleComponentConfiguration
 
     public void setTableExcludeList(String tableExcludeList) {
         this.tableExcludeList = tableExcludeList;
+    }
+
+    public Integer getTableFilterExcludedCacheSize() {
+        return tableFilterExcludedCacheSize;
+    }
+
+    public void setTableFilterExcludedCacheSize(
+            Integer tableFilterExcludedCacheSize) {
+        this.tableFilterExcludedCacheSize = tableFilterExcludedCacheSize;
     }
 
     public String getTableIncludeList() {

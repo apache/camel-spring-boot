@@ -27,6 +27,7 @@ import org.apache.camel.spring.boot.ComponentConfigurationPropertiesCommon;
 import org.eclipse.paho.mqttv5.client.MqttClient;
 import org.eclipse.paho.mqttv5.common.packet.MqttProperties;
 import org.springframework.boot.context.properties.ConfigurationProperties;
+import org.springframework.boot.context.properties.DeprecatedConfigurationProperty;
 
 /**
  * Send and receive messages to and from MQTT 5 brokers using the Eclipse Paho
@@ -182,11 +183,9 @@ public class PahoMqtt5ComponentConfiguration
      * The MQTT 5 properties of the will message (an
      * org.eclipse.paho.mqttv5.common.packet.MqttProperties), such as the Will
      * Delay Interval, the Message Expiry Interval, the Content Type or user
-     * properties. They are not sent to the broker: the component sets them on
-     * the will message, while the Paho client sends only the will properties of
-     * its connection options, so the broker publishes the will message without
-     * them. The option is a
-     * org.eclipse.paho.mqttv5.common.packet.MqttProperties type.
+     * properties. They are sent with the will message when the client connects,
+     * so they apply only when willTopic and willPayload are set too. The option
+     * is a org.eclipse.paho.mqttv5.common.packet.MqttProperties type.
      */
     private MqttProperties willMqttProperties;
     /**
@@ -280,9 +279,10 @@ public class PahoMqtt5ComponentConfiguration
     private Map<String, String> customWebSocketHeaders;
     /**
      * The time in seconds that the Paho client waits for its executor service
-     * to terminate when it shuts down. It has no effect: the Paho client
-     * version that this component uses does not read it.
+     * to terminate when it shuts down. Deprecation note: Not used: the Paho
+     * MQTT 5 client does not read this option, so setting it has no effect
      */
+    @Deprecated
     private Integer executorServiceTimeout = 1;
     /**
      * Whether the client verifies, in the TLS handshake of ssl:// and wss://
@@ -544,10 +544,13 @@ public class PahoMqtt5ComponentConfiguration
         this.customWebSocketHeaders = customWebSocketHeaders;
     }
 
+    @Deprecated
+    @DeprecatedConfigurationProperty
     public Integer getExecutorServiceTimeout() {
         return executorServiceTimeout;
     }
 
+    @Deprecated
     public void setExecutorServiceTimeout(Integer executorServiceTimeout) {
         this.executorServiceTimeout = executorServiceTimeout;
     }

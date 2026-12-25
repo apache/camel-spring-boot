@@ -124,7 +124,11 @@ public class StubComponentConfiguration
      * The pattern that selects which stub endpoints shadow is applied to. It is
      * matched against the whole endpoint URI including the stub: prefix, as an
      * exact URI, a wildcard with a trailing * (such as stub:kafka*), or a
-     * regular expression. If not set, shadow applies to all stub endpoints.
+     * regular expression. Several patterns can be separated by comma. A pattern
+     * can also be the name of the stubbed component, optionally with a
+     * component: prefix (such as kafka, component:kafka or jms*), which matches
+     * every stub endpoint of that component. If not set, shadow applies to all
+     * stub endpoints.
      */
     private String shadowPattern;
 

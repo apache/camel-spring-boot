@@ -88,6 +88,13 @@
       "sourceType": "org.apache.camel.dataformat.flatpack.springboot.FlatpackDataFormatConfiguration"
     },
     {
+      "name": "camel.dataformat.flatpack.fail-on-error",
+      "type": "java.lang.Boolean",
+      "description": "Whether unmarshal fails when FlatPack reports a parse error or a line that it leaves out, such as a delimited line with an odd number of text qualifiers. By default, lines that cannot be parsed are left out of the result. The lines that allowShortLines pads and ignoreExtraColumns truncates are not errors.",
+      "sourceType": "org.apache.camel.dataformat.flatpack.springboot.FlatpackDataFormatConfiguration",
+      "defaultValue": false
+    },
+    {
       "name": "camel.dataformat.flatpack.fixed",
       "type": "java.lang.Boolean",
       "description": "Delimited or fixed. Is by default false = delimited.",

@@ -118,7 +118,11 @@ public class OpenFeatureComponentConfiguration
      * flags (a leading # is optional). When not set, a FeatureProvider bean
      * named flags is used when there is one, and otherwise the endpoint creates
      * a flagd provider from flags, flagsResource or host. The flagd options do
-     * not apply to a provider bean.
+     * not apply to a provider bean. A provider bean, also the bean named flags,
+     * belongs to the application: Camel does not shut it down when the
+     * component stops. Because of a limitation of the OpenFeature SDK, the
+     * events of a provider bean (such as configuration changed or stale) are
+     * not forwarded to the OpenFeature API.
      */
     private String provider;
     /**

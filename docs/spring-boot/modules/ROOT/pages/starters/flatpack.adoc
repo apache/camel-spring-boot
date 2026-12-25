@@ -24,7 +24,7 @@ Please refer to the above links for usage and configuration details.
 
 == Spring Boot Auto-Configuration
 
-The starter supports 13 options, which are listed below.
+The starter supports 14 options, which are listed below.
 
 [width="100%",cols="2,5,^1,2",options="header"]
 |===
@@ -37,6 +37,7 @@ The starter supports 13 options, which are listed below.
 | camel.dataformat.flatpack.definition | The flatpack pzmap configuration file. Can be omitted in simpler situations, but its preferred to use the pzmap. |  | String
 | camel.dataformat.flatpack.delimiter | The delimiter char (could be ; , or similar). | , | String
 | camel.dataformat.flatpack.enabled | Whether to enable auto configuration of the flatpack data format. This is enabled by default. |  | Boolean
+| camel.dataformat.flatpack.fail-on-error | Whether unmarshal fails when FlatPack reports a parse error or a line that it leaves out, such as a delimited line with an odd number of text qualifiers. By default, lines that cannot be parsed are left out of the result. The lines that allowShortLines pads and ignoreExtraColumns truncates are not errors. | false | Boolean
 | camel.dataformat.flatpack.fixed | Delimited or fixed. Is by default false = delimited. | false | Boolean
 | camel.dataformat.flatpack.ignore-extra-columns | Allows for lines to be longer than expected and ignores the extra characters. | false | Boolean
 | camel.dataformat.flatpack.ignore-first-record | Whether the first line is ignored for delimited files (for the column headers). Is by default true. | true | Boolean

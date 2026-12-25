@@ -56,9 +56,11 @@ public class DoclingComponentConfiguration
      * conversion fails because the output would be placed in the temp input
      * directory, which is deleted when the exchange completes. Use
      * contentInBody=true or set the CamelDoclingOutputFilePath header instead.
-     * With the chunking operations, whether the body is the List of chunks
-     * instead of the ChunkDocumentResponse. The other docling-serve operations
-     * always return the content.
+     * CONVERT_TO_JSON, EXTRACT_STRUCTURED_DATA and EXTRACT_METADATA do not use
+     * it: they always read the JSON output and delete the file. With the
+     * chunking operations, whether the body is the List of chunks instead of
+     * the ChunkDocumentResponse. The other docling-serve operations always
+     * return the content.
      */
     private Boolean contentInBody = false;
     /**
@@ -77,8 +79,11 @@ public class DoclingComponentConfiguration
      * Whether to pass --show-layout to the docling CLI, which draws the
      * bounding boxes of the items on the page images. The docling CLI applies
      * it only to the html_split_page output, which this component does not
-     * request. Not used with useDoclingServe.
+     * request. Not used with useDoclingServe. Deprecation note: No effect: the
+     * docling CLI draws the layout only for the html_split_page output, which
+     * this component does not request
      */
+    @Deprecated
     private Boolean includeLayoutInfo = false;
     /**
      * Language code for OCR processing. With the docling CLI, en is used when
@@ -579,10 +584,13 @@ public class DoclingComponentConfiguration
         this.enableOCR = enableOCR;
     }
 
+    @Deprecated
+    @DeprecatedConfigurationProperty
     public Boolean getIncludeLayoutInfo() {
         return includeLayoutInfo;
     }
 
+    @Deprecated
     public void setIncludeLayoutInfo(Boolean includeLayoutInfo) {
         this.includeLayoutInfo = includeLayoutInfo;
     }

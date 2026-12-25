@@ -64,6 +64,14 @@ public class FlatpackDataFormatConfiguration
      */
     private Boolean ignoreExtraColumns = false;
     /**
+     * Whether unmarshal fails when FlatPack reports a parse error or a line
+     * that it leaves out, such as a delimited line with an odd number of text
+     * qualifiers. By default, lines that cannot be parsed are left out of the
+     * result. The lines that allowShortLines pads and ignoreExtraColumns
+     * truncates are not errors.
+     */
+    private Boolean failOnError = false;
+    /**
      * If the text is qualified with a character. Uses quote character by
      * default.
      */
@@ -120,6 +128,14 @@ public class FlatpackDataFormatConfiguration
 
     public void setIgnoreExtraColumns(Boolean ignoreExtraColumns) {
         this.ignoreExtraColumns = ignoreExtraColumns;
+    }
+
+    public Boolean getFailOnError() {
+        return failOnError;
+    }
+
+    public void setFailOnError(Boolean failOnError) {
+        this.failOnError = failOnError;
     }
 
     public String getTextQualifier() {

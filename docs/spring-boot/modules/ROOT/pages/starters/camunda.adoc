@@ -23,7 +23,7 @@ Please refer to the above links for usage and configuration details.
 
 == Spring Boot Auto-Configuration
 
-The starter supports 11 options, which are listed below.
+The starter supports 12 options, which are listed below.
 
 [width="100%",cols="2,5,^1,2",options="header"]
 |===
@@ -34,9 +34,10 @@ The starter supports 11 options, which are listed below.
 | camel.component.camunda.client-secret | The OAuth client secret of clientId. |  | String
 | camel.component.camunda.cluster-id | The cluster ID of a Camunda 8 SaaS cluster. When set, the component connects to Camunda SaaS in the given region with clientId and clientSecret, and ignores grpcAddress, restAddress and oAuthAPI. |  | String
 | camel.component.camunda.enabled | Whether to enable auto configuration of the camunda component. This is enabled by default. |  | Boolean
-| camel.component.camunda.grpc-address | The gRPC address of the Camunda gateway of a self-managed cluster, such as http://localhost:26500 (https:// for TLS). Ignored when clusterId is set. By default the Camunda client sends its commands over the REST API (restAddress) instead. With oAuthAPI, this address is also the audience of the token request. | http://localhost:26500 | String
+| camel.component.camunda.grpc-address | The gRPC address of the Camunda gateway of a self-managed cluster, such as http://localhost:26500 (https:// for TLS). Ignored when clusterId is set. By default the Camunda client sends its commands over the REST API (restAddress) instead. With oAuthAPI, this address is also the audience of the token request, unless oAuthAudience is set. | http://localhost:26500 | String
 | camel.component.camunda.lazy-start-producer | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel's routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | Boolean
 | camel.component.camunda.o-auth-a-p-i | The URL of the token endpoint of the OAuth authorization server of a self-managed cluster, such as the token URL of the Keycloak realm. The client gets access tokens from it with the client credentials grant of clientId and clientSecret. Only used when clientId is also set and clusterId is not set. |  | String
+| camel.component.camunda.o-auth-audience | The audience of the token request to oAuthAPI, such as the client id of the Camunda API in the identity provider. By default the grpcAddress. Only used together with oAuthAPI. |  | String
 | camel.component.camunda.region | The region of the Camunda 8 SaaS cluster, such as bru-2. Only used with clusterId. | bru-2 | String
 | camel.component.camunda.rest-address | The REST API address of a self-managed cluster, such as http://localhost:8080 (https:// for TLS). Ignored when clusterId is set. By default the Camunda client sends its commands, and the job activation of the worker, over the REST API. | http://localhost:8080 | String
 |===
