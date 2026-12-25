@@ -50,7 +50,7 @@ public class JasyptDefaultAlgorithmTest {
 
     private final ApplicationContextRunner runner = new ApplicationContextRunner()
             .withConfiguration(AutoConfigurations.of(JasyptEncryptedPropertiesAutoconfiguration.class))
-            .withPropertyValues("camel.component.jasypt.password=" + MASTER_PASSWORD);
+            .withPropertyValues("camel.security.jasypt.password=" + MASTER_PASSWORD);
 
     @Test
     public void defaultAlgorithmRequiresAndGetsAnInitializationVector() {
@@ -75,7 +75,7 @@ public class JasyptDefaultAlgorithmTest {
 
     @Test
     public void legacyAlgorithmCanBePinnedExplicitly() {
-        runner.withPropertyValues("camel.component.jasypt.algorithm=" + LEGACY_ALGORITHM).run(context -> {
+        runner.withPropertyValues("camel.security.jasypt.algorithm=" + LEGACY_ALGORITHM).run(context -> {
             EnvironmentStringPBEConfig config = context.getBean(EnvironmentStringPBEConfig.class);
             assertThat(config.getAlgorithm()).isEqualTo(LEGACY_ALGORITHM);
             assertThat(config.getIvGenerator()).isInstanceOf(NoIvGenerator.class);

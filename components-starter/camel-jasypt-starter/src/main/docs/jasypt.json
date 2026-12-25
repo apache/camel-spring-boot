@@ -1,67 +1,67 @@
 {
   "groups": [
     {
-      "name": "camel.component.jasypt",
+      "name": "camel.security.jasypt",
       "type": "org.apache.camel.component.jasypt.springboot.JasyptEncryptedPropertiesConfiguration",
       "sourceType": "org.apache.camel.component.jasypt.springboot.JasyptEncryptedPropertiesConfiguration"
     }
   ],
   "properties": [
     {
-      "name": "camel.component.jasypt.algorithm",
+      "name": "camel.security.jasypt.algorithm",
       "type": "java.lang.String",
       "description": "The algorithm to be used for decryption. Default: PBEWITHHMACSHA256ANDAES_256. This algorithm requires an initialization vector, which is generated automatically unless ivGeneratorClassName is set explicitly. Values encrypted with a different algorithm can only be decrypted by setting this option to that algorithm, for example PBEWithMD5AndDES.",
       "sourceType": "org.apache.camel.component.jasypt.springboot.JasyptEncryptedPropertiesConfiguration",
       "defaultValue": "PBEWITHHMACSHA256ANDAES_256"
     },
     {
-      "name": "camel.component.jasypt.early-decryption-enabled",
+      "name": "camel.security.jasypt.early-decryption-enabled",
       "type": "java.lang.Boolean",
       "description": "Enable the early properties decryption during Spring Start Up. Enabling this feature, encrypted properties can be decrypted before the Spring Boot AutoConfiguration kicks in, for example, server.port=ENC(oBpQDDUvFY0c4WNAG0o4LIS5bWqmlxYlUUDTW2iXJIAZFYvM+3vOredaMcVfL4xW) will be decrypted to 8082, and the application will start using that port.",
       "sourceType": "org.apache.camel.component.jasypt.springboot.JasyptEncryptedPropertiesConfiguration",
       "defaultValue": false
     },
     {
-      "name": "camel.component.jasypt.enabled",
+      "name": "camel.security.jasypt.enabled",
       "type": "java.lang.Boolean",
       "description": "Enable the component",
       "sourceType": "org.apache.camel.component.jasypt.springboot.JasyptEncryptedPropertiesConfiguration",
       "defaultValue": false
     },
     {
-      "name": "camel.component.jasypt.iv-generator-class-name",
+      "name": "camel.security.jasypt.iv-generator-class-name",
       "type": "java.lang.String",
       "description": "The initialization vector (IV) generator applied in decryption operations. Default: org.jasypt.iv.",
       "sourceType": "org.apache.camel.component.jasypt.springboot.JasyptEncryptedPropertiesConfiguration"
     },
     {
-      "name": "camel.component.jasypt.password",
+      "name": "camel.security.jasypt.password",
       "type": "java.lang.String",
       "description": "The master password used by Jasypt for decrypting the values. This option supports prefixes which influence the master password lookup behaviour: sysenv: means to lookup the OS system environment with the given key. sys: means to lookup a JVM system property. The master password should be supplied through one of those prefixes, or from an external secret store, and should not be stored alongside the encrypted values it protects.",
       "sourceType": "org.apache.camel.component.jasypt.springboot.JasyptEncryptedPropertiesConfiguration"
     },
     {
-      "name": "camel.component.jasypt.provider-name",
+      "name": "camel.security.jasypt.provider-name",
       "type": "java.lang.String",
       "description": "The class name of the security provider to be used for obtaining the encryption algorithm.",
       "sourceType": "org.apache.camel.component.jasypt.springboot.JasyptEncryptedPropertiesConfiguration"
     },
     {
-      "name": "camel.component.jasypt.random-iv-generator-algorithm",
+      "name": "camel.security.jasypt.random-iv-generator-algorithm",
       "type": "java.lang.String",
       "description": "The algorithm for the random iv generator",
       "sourceType": "org.apache.camel.component.jasypt.springboot.JasyptEncryptedPropertiesConfiguration",
       "defaultValue": "SHA1PRNG"
     },
     {
-      "name": "camel.component.jasypt.random-salt-generator-algorithm",
+      "name": "camel.security.jasypt.random-salt-generator-algorithm",
       "type": "java.lang.String",
       "description": "The algorithm for the salt generator",
       "sourceType": "org.apache.camel.component.jasypt.springboot.JasyptEncryptedPropertiesConfiguration",
       "defaultValue": "SHA1PRNG"
     },
     {
-      "name": "camel.component.jasypt.salt-generator-class-name",
+      "name": "camel.security.jasypt.salt-generator-class-name",
       "type": "java.lang.String",
       "description": "The salt generator applied in decryption operations. Default: org.jasypt.salt.RandomSaltGenerator",
       "sourceType": "org.apache.camel.component.jasypt.springboot.JasyptEncryptedPropertiesConfiguration",
