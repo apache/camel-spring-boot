@@ -29,7 +29,7 @@ import org.apache.camel.test.spring.junit6.CamelSpringBootTest;
 @CamelSpringBootTest
 @DirtiesContext
 @SpringBootApplication
-@SpringBootTest(properties = { "camel.component.jasypt.enabled = false" }, classes = {
+@SpringBootTest(properties = { "camel.security.jasypt.enabled = false" }, classes = {
         EncryptedPropertiesCustomConfigurationBeansTest.TestConfiguration.class })
 public class EncryptedPropertiesDisabledTest extends EncryptedPropertiesTestBase {
 

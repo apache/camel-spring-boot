@@ -18,10 +18,10 @@ package org.apache.camel.component.jasypt.springboot;
 
 import org.springframework.boot.context.properties.ConfigurationProperties;
 
-@ConfigurationProperties(prefix = "camel.component.jasypt")
+@ConfigurationProperties(prefix = "camel.security.jasypt")
 public class JasyptEncryptedPropertiesConfiguration {
 
-    static final String PREFIX = "camel.component.jasypt";
+    static final String PREFIX = "camel.security.jasypt";
 
     /**
      * Enable the component

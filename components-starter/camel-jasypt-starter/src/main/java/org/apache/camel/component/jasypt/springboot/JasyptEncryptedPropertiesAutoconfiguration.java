@@ -53,7 +53,7 @@ import static org.springframework.core.ResolvableType.forClass;
 import static org.springframework.core.annotation.AnnotationUtils.findAnnotation;
 
 @AutoConfiguration(before = CamelAutoConfiguration.class)
-@ConditionalOnProperty(name = "camel.component.jasypt.enabled", matchIfMissing = true)
+@ConditionalOnProperty(name = "camel.security.jasypt.enabled", matchIfMissing = true)
 public class JasyptEncryptedPropertiesAutoconfiguration {
 
     @Bean

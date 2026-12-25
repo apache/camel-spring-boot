@@ -26,6 +26,6 @@ import org.springframework.test.annotation.DirtiesContext;
 @SpringBootApplication
 @SpringBootTest(
         classes = { EncryptedPropertiesTest.TestConfiguration.class },
-        properties = { "camel.component.jasypt.early-decryption-enabled=true" })
+        properties = { "camel.security.jasypt.early-decryption-enabled=true" })
 public class EarlyEncryptedPropertiesTest extends EncryptedPropertiesTest {
 }
