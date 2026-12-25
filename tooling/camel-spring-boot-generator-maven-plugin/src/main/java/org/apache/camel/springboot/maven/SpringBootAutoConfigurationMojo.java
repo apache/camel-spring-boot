@@ -249,6 +249,9 @@ public class SpringBootAutoConfigurationMojo extends AbstractSpringBootGenerator
                 } else if ("integer".equals(option.getType()) || "java.lang.Integer".equals(option.getJavaType())
                         || "boolean".equals(option.getType()) || "java.lang.Boolean".equals(option.getJavaType())) {
                     prop.getField().setLiteralInitializer(option.getDefaultValue().toString());
+                } else if (isByteOrShort(option.getJavaType())) {
+                    // a numeric literal is assignable to byte/short and Byte/Short (also when the option has enums)
+                    prop.getField().setLiteralInitializer(option.getDefaultValue().toString());
                 } else if (!isBlank(option.getEnums())) {
                     String enumShortName = type.substring(type.lastIndexOf(".") + 1);
                     prop.getField().setLiteralInitializer(enumShortName + "." + resolveEnumConstant(type, option.getDefaultValue().toString()));
@@ -360,6 +363,9 @@ public class SpringBootAutoConfigurationMojo extends AbstractSpringBootGenerator
                     prop.getField().setLiteralInitializer(value);
                 } else if ("integer".equals(option.getType()) || "java.lang.Integer".equals(option.getJavaType())
                         || "boolean".equals(option.getType()) || "java.lang.Boolean".equals(option.getJavaType())) {
+                    prop.getField().setLiteralInitializer(option.getDefaultValue().toString());
+                } else if (isByteOrShort(option.getJavaType())) {
+                    // a numeric literal is assignable to byte/short and Byte/Short (also when the option has enums)
                     prop.getField().setLiteralInitializer(option.getDefaultValue().toString());
                 } else if (!isBlank(option.getEnums())) {
                     String enumShortName = type.substring(type.lastIndexOf(".") + 1);
@@ -722,6 +728,9 @@ public class SpringBootAutoConfigurationMojo extends AbstractSpringBootGenerator
                 } else if ("integer".equals(option.getType()) || "java.lang.Integer".equals(option.getJavaType()) || "int".equals(option.getJavaType())
                         || "boolean".equals(option.getType()) || "java.lang.Boolean".equals(option.getJavaType()) || "boolean".equals(option.getJavaType())) {
                     prop.getField().setLiteralInitializer(option.getDefaultValue().toString());
+                } else if (isByteOrShort(option.getJavaType())) {
+                    // a numeric literal is assignable to byte/short and Byte/Short (also when the option has enums)
+                    prop.getField().setLiteralInitializer(option.getDefaultValue().toString());
                 } else if (!isBlank(option.getEnums())) {
                     String enumShortName = type.substring(type.lastIndexOf(".") + 1);
                     prop.getField().setLiteralInitializer(enumShortName + "." + resolveEnumConstant(type, option.getDefaultValue().toString()));
@@ -837,6 +846,11 @@ public class SpringBootAutoConfigurationMojo extends AbstractSpringBootGenerator
         } catch (ClassNotFoundException e) {
             throw new MojoFailureException("Unable to load type", e);
         }
+    }
+
+    private static boolean isByteOrShort(String javaType) {
+        return "byte".equals(javaType) || "java.lang.Byte".equals(javaType)
+                || "short".equals(javaType) || "java.lang.Short".equals(javaType);
     }
 
     /**
@@ -1226,6 +1240,9 @@ public class SpringBootAutoConfigurationMojo extends AbstractSpringBootGenerator
                 } else if ("integer".equals(option.getType()) || "java.lang.Integer".equals(option.getJavaType())
                         || "boolean".equals(option.getType()) || "java.lang.Boolean".equals(option.getJavaType())) {
                     prop.getField().setLiteralInitializer(defaultValue.toString());
+                } else if (isByteOrShort(option.getJavaType())) {
+                    // a numeric literal is assignable to byte/short and Byte/Short (also when the option has enums)
+                    prop.getField().setLiteralInitializer(option.getDefaultValue().toString());
                 } else if (!isBlank(option.getEnums())) {
                     String enumShortName = type.substring(type.lastIndexOf(".") + 1);
                     prop.getField().setLiteralInitializer(enumShortName + "." + resolveEnumConstant(type, defaultValue.toString()));
@@ -1355,6 +1372,9 @@ public class SpringBootAutoConfigurationMojo extends AbstractSpringBootGenerator
                     prop.getField().setLiteralInitializer(value);
                 } else if ("integer".equals(option.getType()) || "java.lang.Integer".equals(option.getJavaType())
                         || "boolean".equals(option.getType()) || "java.lang.Boolean".equals(option.getJavaType())) {
+                    prop.getField().setLiteralInitializer(option.getDefaultValue().toString());
+                } else if (isByteOrShort(option.getJavaType())) {
+                    // a numeric literal is assignable to byte/short and Byte/Short (also when the option has enums)
                     prop.getField().setLiteralInitializer(option.getDefaultValue().toString());
                 } else if (!isBlank(option.getEnums())) {
                     String enumShortName = type.substring(type.lastIndexOf(".") + 1);

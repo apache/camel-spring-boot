@@ -30,7 +30,8 @@
       "name": "camel.component.smpp.alphabet",
       "type": "java.lang.Byte",
       "description": "The alphabet in which the producer encodes and splits the text of the short message for SubmitSm, SubmitMulti and ReplaceSm: 0 (the SMSC default alphabet) encodes it in the charset of the encoding option, 8 (UCS2) in UTF-16BE, and 4 (8-bit) sends a byte array body as it is. It does not set the data_coding that is sent, which comes from the dataCoding option. The CamelSmppAlphabet header replaces it; the default is 0.",
-      "sourceType": "org.apache.camel.component.smpp.springboot.SmppComponentConfiguration"
+      "sourceType": "org.apache.camel.component.smpp.springboot.SmppComponentConfiguration",
+      "defaultValue": 0
     },
     {
       "name": "camel.component.smpp.autowired-enabled",
@@ -61,7 +62,8 @@
       "name": "camel.component.smpp.data-coding",
       "type": "java.lang.Byte",
       "description": "The data_coding that the producer sends with SubmitSm, SubmitMulti and DataSm, as defined in section 5.2.19 of the SMPP 3.4 specification, for example 0 for the SMSC default alphabet, 3 for Latin 1, 4 for 8-bit binary data and 8 for UCS2. An 8-bit value sends a byte array body as it is; the alphabet and encoding options, not this option, select how a text body is encoded. The CamelSmppDataCoding and CamelSmppAlphabet headers replace it; the default is 0.",
-      "sourceType": "org.apache.camel.component.smpp.springboot.SmppComponentConfiguration"
+      "sourceType": "org.apache.camel.component.smpp.springboot.SmppComponentConfiguration",
+      "defaultValue": 0
     },
     {
       "name": "camel.component.smpp.dest-addr",
@@ -74,13 +76,15 @@
       "name": "camel.component.smpp.dest-addr-npi",
       "type": "java.lang.Byte",
       "description": "The numbering plan indicator (NPI) of the destination address that the producer sends with SubmitSm, SubmitMulti, CancelSm and DataSm, with the values of the sourceAddrNpi option. The CamelSmppDestAddrNpi header replaces it; the default is 0.",
-      "sourceType": "org.apache.camel.component.smpp.springboot.SmppComponentConfiguration"
+      "sourceType": "org.apache.camel.component.smpp.springboot.SmppComponentConfiguration",
+      "defaultValue": 0
     },
     {
       "name": "camel.component.smpp.dest-addr-ton",
       "type": "java.lang.Byte",
       "description": "The type of number (TON) of the destination address that the producer sends with SubmitSm, SubmitMulti, CancelSm and DataSm, with the values of the sourceAddrTon option. The CamelSmppDestAddrTon header replaces it; the default is 0.",
-      "sourceType": "org.apache.camel.component.smpp.springboot.SmppComponentConfiguration"
+      "sourceType": "org.apache.camel.component.smpp.springboot.SmppComponentConfiguration",
+      "defaultValue": 0
     },
     {
       "name": "camel.component.smpp.enabled",
@@ -179,7 +183,8 @@
       "name": "camel.component.smpp.numbering-plan-indicator",
       "type": "java.lang.Byte",
       "description": "The numbering plan indicator (NPI) that the producer sends in the addr_npi field of its bind request, with the values of the sourceAddrNpi option. The consumer binds with 0 (unknown). The default is 0.",
-      "sourceType": "org.apache.camel.component.smpp.springboot.SmppComponentConfiguration"
+      "sourceType": "org.apache.camel.component.smpp.springboot.SmppComponentConfiguration",
+      "defaultValue": 0
     },
     {
       "name": "camel.component.smpp.password",
@@ -205,13 +210,15 @@
       "name": "camel.component.smpp.priority-flag",
       "type": "java.lang.Byte",
       "description": "The priority_flag that the producer sends with SubmitSm and SubmitMulti, from 0 (lowest) to 3 (highest). The CamelSmppPriorityFlag header replaces it; the default is 1.",
-      "sourceType": "org.apache.camel.component.smpp.springboot.SmppComponentConfiguration"
+      "sourceType": "org.apache.camel.component.smpp.springboot.SmppComponentConfiguration",
+      "defaultValue": 1
     },
     {
       "name": "camel.component.smpp.protocol-id",
       "type": "java.lang.Byte",
       "description": "The protocol_id that the producer sends with SubmitSm and SubmitMulti, which for GSM is set as defined in GSM 03.40. The CamelSmppProtocolId header replaces it; the default is 0.",
-      "sourceType": "org.apache.camel.component.smpp.springboot.SmppComponentConfiguration"
+      "sourceType": "org.apache.camel.component.smpp.springboot.SmppComponentConfiguration",
+      "defaultValue": 0
     },
     {
       "name": "camel.component.smpp.proxy-headers",
@@ -230,13 +237,15 @@
       "name": "camel.component.smpp.registered-delivery",
       "type": "java.lang.Byte",
       "description": "The registered_delivery that the producer sends with SubmitSm, SubmitMulti, ReplaceSm and DataSm: 0 requests no delivery receipt, 1 a delivery receipt for success and for failure, and 2 a delivery receipt for failure only. The CamelSmppRegisteredDelivery header replaces it; the default is 1.",
-      "sourceType": "org.apache.camel.component.smpp.springboot.SmppComponentConfiguration"
+      "sourceType": "org.apache.camel.component.smpp.springboot.SmppComponentConfiguration",
+      "defaultValue": 1
     },
     {
       "name": "camel.component.smpp.replace-if-present-flag",
       "type": "java.lang.Byte",
       "description": "The replace_if_present_flag that the producer sends with SubmitSm and SubmitMulti: 1 asks the SMSC to replace a message that is still pending delivery and has the same source address, destination address and service type, 0 does not. The CamelSmppReplaceIfPresentFlag header replaces it; the default is 0.",
-      "sourceType": "org.apache.camel.component.smpp.springboot.SmppComponentConfiguration"
+      "sourceType": "org.apache.camel.component.smpp.springboot.SmppComponentConfiguration",
+      "defaultValue": 0
     },
     {
       "name": "camel.component.smpp.service-type",
@@ -268,13 +277,15 @@
       "name": "camel.component.smpp.source-addr-npi",
       "type": "java.lang.Byte",
       "description": "The numbering plan indicator (NPI) of the source address that the producer sends with every command: 0 unknown, 1 ISDN (E.163\/E.164), 2 data (X.121), 3 telex (F.69), 6 land mobile (E.212), 8 national, 9 private, 10 ERMES, 13 Internet (IP) or 18 WAP client id. The CamelSmppSourceAddrNpi header replaces it; the default is 0.",
-      "sourceType": "org.apache.camel.component.smpp.springboot.SmppComponentConfiguration"
+      "sourceType": "org.apache.camel.component.smpp.springboot.SmppComponentConfiguration",
+      "defaultValue": 0
     },
     {
       "name": "camel.component.smpp.source-addr-ton",
       "type": "java.lang.Byte",
       "description": "The type of number (TON) of the source address that the producer sends with every command: 0 unknown, 1 international, 2 national, 3 network specific, 4 subscriber number, 5 alphanumeric or 6 abbreviated. The CamelSmppSourceAddrTon header replaces it; the default is 0.",
-      "sourceType": "org.apache.camel.component.smpp.springboot.SmppComponentConfiguration"
+      "sourceType": "org.apache.camel.component.smpp.springboot.SmppComponentConfiguration",
+      "defaultValue": 0
     },
     {
       "name": "camel.component.smpp.splitting-policy",
@@ -313,7 +324,8 @@
       "name": "camel.component.smpp.type-of-number",
       "type": "java.lang.Byte",
       "description": "The type of number (TON) that the producer sends in the addr_ton field of its bind request, with the values of the sourceAddrTon option. The consumer binds with 0 (unknown). The default is 0.",
-      "sourceType": "org.apache.camel.component.smpp.springboot.SmppComponentConfiguration"
+      "sourceType": "org.apache.camel.component.smpp.springboot.SmppComponentConfiguration",
+      "defaultValue": 0
     },
     {
       "name": "camel.component.smpp.use-global-ssl-context-parameters",

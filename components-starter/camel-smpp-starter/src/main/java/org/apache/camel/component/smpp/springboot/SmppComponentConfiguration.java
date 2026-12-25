@@ -62,15 +62,6 @@ public class SmppComponentConfiguration
      */
     private Long reconnectDelay = 5000L;
     /**
-     * What the producer does with a SubmitSm or SubmitMulti whose body does not
-     * fit in one short message: ALLOW sends it in several segments, TRUNCATE
-     * sends only its first part, and REJECT fails the exchange with an
-     * SmppException caused by a NegativeResponseException with status 1. Some
-     * carriers drop the segments after the first, which TRUNCATE does not send.
-     * The CamelSmppSplittingPolicy header replaces it.
-     */
-    private SmppSplittingPolicy splittingPolicy = SmppSplittingPolicy.ALLOW;
-    /**
      * The system_type of the bind request, which tells the SMSC the type of
      * ESME (External Short Message Entity) that binds. SMPP 3.4 allows at most
      * 13 octets, the NULL terminator included. Empty by default.
@@ -110,14 +101,14 @@ public class SmppComponentConfiguration
      * values of the sourceAddrNpi option. The CamelSmppDestAddrNpi header
      * replaces it; the default is 0.
      */
-    private Byte destAddrNpi;
+    private Byte destAddrNpi = 0;
     /**
      * The type of number (TON) of the destination address that the producer
      * sends with SubmitSm, SubmitMulti, CancelSm and DataSm, with the values of
      * the sourceAddrTon option. The CamelSmppDestAddrTon header replaces it;
      * the default is 0.
      */
-    private Byte destAddrTon;
+    private Byte destAddrTon = 0;
     /**
      * Whether the producer connects to the SMSC when it sends its first
      * exchange instead of when it starts, so that the route can start while the
@@ -151,19 +142,19 @@ public class SmppComponentConfiguration
      * addr_npi field of its bind request, with the values of the sourceAddrNpi
      * option. The consumer binds with 0 (unknown). The default is 0.
      */
-    private Byte numberingPlanIndicator;
+    private Byte numberingPlanIndicator = 0;
     /**
      * The priority_flag that the producer sends with SubmitSm and SubmitMulti,
      * from 0 (lowest) to 3 (highest). The CamelSmppPriorityFlag header replaces
      * it; the default is 1.
      */
-    private Byte priorityFlag;
+    private Byte priorityFlag = 1;
     /**
      * The protocol_id that the producer sends with SubmitSm and SubmitMulti,
      * which for GSM is set as defined in GSM 03.40. The CamelSmppProtocolId
      * header replaces it; the default is 0.
      */
-    private Byte protocolId;
+    private Byte protocolId = 0;
     /**
      * The registered_delivery that the producer sends with SubmitSm,
      * SubmitMulti, ReplaceSm and DataSm: 0 requests no delivery receipt, 1 a
@@ -171,7 +162,7 @@ public class SmppComponentConfiguration
      * for failure only. The CamelSmppRegisteredDelivery header replaces it; the
      * default is 1.
      */
-    private Byte registeredDelivery;
+    private Byte registeredDelivery = 1;
     /**
      * The replace_if_present_flag that the producer sends with SubmitSm and
      * SubmitMulti: 1 asks the SMSC to replace a message that is still pending
@@ -179,7 +170,7 @@ public class SmppComponentConfiguration
      * type, 0 does not. The CamelSmppReplaceIfPresentFlag header replaces it;
      * the default is 0.
      */
-    private Byte replaceIfPresentFlag;
+    private Byte replaceIfPresentFlag = 0;
     /**
      * The service_type that the producer sends with SubmitSm, SubmitMulti,
      * CancelSm and DataSm: the SMS application service of the message, such as
@@ -203,20 +194,29 @@ public class SmppComponentConfiguration
      * private, 10 ERMES, 13 Internet (IP) or 18 WAP client id. The
      * CamelSmppSourceAddrNpi header replaces it; the default is 0.
      */
-    private Byte sourceAddrNpi;
+    private Byte sourceAddrNpi = 0;
     /**
      * The type of number (TON) of the source address that the producer sends
      * with every command: 0 unknown, 1 international, 2 national, 3 network
      * specific, 4 subscriber number, 5 alphanumeric or 6 abbreviated. The
      * CamelSmppSourceAddrTon header replaces it; the default is 0.
      */
-    private Byte sourceAddrTon;
+    private Byte sourceAddrTon = 0;
+    /**
+     * What the producer does with a SubmitSm or SubmitMulti whose body does not
+     * fit in one short message: ALLOW sends it in several segments, TRUNCATE
+     * sends only its first part, and REJECT fails the exchange with an
+     * SmppException caused by a NegativeResponseException with status 1. Some
+     * carriers drop the segments after the first, which TRUNCATE does not send.
+     * The CamelSmppSplittingPolicy header replaces it.
+     */
+    private SmppSplittingPolicy splittingPolicy = SmppSplittingPolicy.ALLOW;
     /**
      * The type of number (TON) that the producer sends in the addr_ton field of
      * its bind request, with the values of the sourceAddrTon option. The
      * consumer binds with 0 (unknown). The default is 0.
      */
-    private Byte typeOfNumber;
+    private Byte typeOfNumber = 0;
     /**
      * Whether autowiring is enabled. This is used for automatic autowiring
      * options (the option must be marked as autowired) by looking up in the
@@ -286,7 +286,7 @@ public class SmppComponentConfiguration
      * dataCoding option. The CamelSmppAlphabet header replaces it; the default
      * is 0.
      */
-    private Byte alphabet;
+    private Byte alphabet = 0;
     /**
      * The data_coding that the producer sends with SubmitSm, SubmitMulti and
      * DataSm, as defined in section 5.2.19 of the SMPP 3.4 specification, for
@@ -296,7 +296,7 @@ public class SmppComponentConfiguration
      * body is encoded. The CamelSmppDataCoding and CamelSmppAlphabet headers
      * replace it; the default is 0.
      */
-    private Byte dataCoding;
+    private Byte dataCoding = 0;
     /**
      * The charset in which the producer encodes the text of the short message
      * for SubmitSm, SubmitMulti and ReplaceSm, unless the alphabet is UCS2, and
@@ -396,14 +396,6 @@ public class SmppComponentConfiguration
 
     public void setReconnectDelay(Long reconnectDelay) {
         this.reconnectDelay = reconnectDelay;
-    }
-
-    public SmppSplittingPolicy getSplittingPolicy() {
-        return splittingPolicy;
-    }
-
-    public void setSplittingPolicy(SmppSplittingPolicy splittingPolicy) {
-        this.splittingPolicy = splittingPolicy;
     }
 
     public String getSystemType() {
@@ -548,6 +540,14 @@ public class SmppComponentConfiguration
 
     public void setSourceAddrTon(Byte sourceAddrTon) {
         this.sourceAddrTon = sourceAddrTon;
+    }
+
+    public SmppSplittingPolicy getSplittingPolicy() {
+        return splittingPolicy;
+    }
+
+    public void setSplittingPolicy(SmppSplittingPolicy splittingPolicy) {
+        this.splittingPolicy = splittingPolicy;
     }
 
     public Byte getTypeOfNumber() {
