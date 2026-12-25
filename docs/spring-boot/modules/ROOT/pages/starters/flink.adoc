@@ -3,7 +3,7 @@
 = Flink
 :artifactid: camel-flink-starter
 
-Run Apache Flink DataStream and DataSet jobs, passing the message body to a callback that builds the job.
+Run Apache Flink DataStream jobs, passing the message body to a callback that builds the job.
 
 == What's inside
 
@@ -23,7 +23,7 @@ Please refer to the above links for usage and configuration details.
 
 == Spring Boot Auto-Configuration
 
-The starter supports 6 options, which are listed below.
+The starter supports 5 options, which are listed below.
 
 [width="100%",cols="2,5,^1,2",options="header"]
 |===
@@ -33,5 +33,4 @@ The starter supports 6 options, which are listed below.
 | camel.component.flink.data-stream-callback | The callback that flink endpoints of the datastream type use when they set no dataStreamCallback. The option is a org.apache.camel.component.flink.DataStreamCallback type. |  | DataStreamCallback
 | camel.component.flink.enabled | Whether to enable auto configuration of the flink component. This is enabled by default. |  | Boolean
 | camel.component.flink.lazy-start-producer | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel's routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | Boolean
-| camel.component.flink.data-set-callback | The callback that flink endpoints of the dataset type use when they set no dataSetCallback. The DataSet API is deprecated in Apache Flink. The option is a org.apache.camel.component.flink.DataSetCallback type. |  | DataSetCallback
 |===

@@ -40,7 +40,6 @@ public class FlinkComponentConverter implements GenericConverter {
 
     public Set<ConvertiblePair> getConvertibleTypes() {
         Set<ConvertiblePair> answer = new LinkedHashSet<>();
-        answer.add(new ConvertiblePair(String.class, org.apache.camel.component.flink.DataSetCallback.class));
         answer.add(new ConvertiblePair(String.class, org.apache.flink.streaming.api.datastream.DataStream.class));
         answer.add(new ConvertiblePair(String.class, org.apache.camel.component.flink.DataStreamCallback.class));
         return answer;
