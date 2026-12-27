@@ -62,14 +62,18 @@ public class WeaviateVectorDbComponentConfiguration
      */
     private String grpcHost;
     /**
-     * The port of the gRPC endpoint of Weaviate. Not used when the client
+     * The port of the gRPC endpoint of Weaviate. If not set, the port is 443
+     * with the https scheme and 50051 otherwise. Not used when the client
      * option is set.
      */
-    private Integer grpcPort = 50051;
+    private Integer grpcPort;
     /**
      * The host name or IP address of the Weaviate server, with an optional port
-     * for the HTTP (REST) connection, such as localhost:8080, without a scheme.
-     * The port is 8080 if not given. Not used when the client option is set.
+     * for the HTTP (REST) connection and an optional scheme, such as
+     * localhost:8080, [::1]:8080 or https://localhost:8443. A scheme in the
+     * host wins over the scheme option. Without a port, the port is 443 with
+     * the https scheme and 8080 otherwise. Not used when the client option is
+     * set.
      */
     private String host;
     /**
@@ -85,9 +89,9 @@ public class WeaviateVectorDbComponentConfiguration
     private Boolean lazyStartProducer = false;
     /**
      * The scheme of the connection to Weaviate: http, or https to use TLS for
-     * both the HTTP (REST) and the gRPC connection. With https, the ports stay
-     * 8080 and 50051 unless set in the host and grpcPort options. Not used when
-     * the client option is set.
+     * both the HTTP (REST) and the gRPC connection. With https, both ports are
+     * 443 unless set in the host and grpcPort options. Not used when the client
+     * option is set.
      */
     private String scheme = "http";
     /**

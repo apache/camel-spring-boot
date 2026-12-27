@@ -139,7 +139,7 @@
     {
       "name": "camel.component.google-vertexai.top-p",
       "type": "java.lang.Float",
-      "description": "The top-P value of nucleus sampling: tokens are selected from the most to the least probable until the sum of their probabilities equals this value. Lower values give less random responses. It is set in the GenerateContentConfig of generateText, generateChat, generateChatStreaming, generateCode and generateMultimodal, where the CamelGoogleVertexAITopP header overrides it, and in the request that rawPredict and streamRawPredict build from a plain text prompt for publisher anthropic or meta.",
+      "description": "The top-P value of nucleus sampling: tokens are selected from the most to the least probable until the sum of their probabilities equals this value. Lower values give less random responses. It is set in the GenerateContentConfig of generateText, generateChat, generateChatStreaming, generateCode and generateMultimodal, where the CamelGoogleVertexAITopP header overrides it, and in the request that rawPredict and streamRawPredict build from a plain text prompt for publisher anthropic or meta. Not set by default, so the model uses its own default (the newer Claude models do not accept both temperature and top-P).",
       "sourceType": "org.apache.camel.component.google.vertexai.springboot.GoogleVertexAIComponentConfiguration"
     }
   ],

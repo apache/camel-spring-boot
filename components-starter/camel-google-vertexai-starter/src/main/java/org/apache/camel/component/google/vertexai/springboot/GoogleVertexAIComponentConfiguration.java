@@ -152,7 +152,9 @@ public class GoogleVertexAIComponentConfiguration
      * generateChatStreaming, generateCode and generateMultimodal, where the
      * CamelGoogleVertexAITopP header overrides it, and in the request that
      * rawPredict and streamRawPredict build from a plain text prompt for
-     * publisher anthropic or meta.
+     * publisher anthropic or meta. Not set by default, so the model uses its
+     * own default (the newer Claude models do not accept both temperature and
+     * top-P).
      */
     private Float topP;
     /**
