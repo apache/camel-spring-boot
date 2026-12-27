@@ -419,12 +419,12 @@ public class CamelAutoConfiguration {
     }
 
     static void configureStartupRecorder(CamelContext camelContext, CamelConfigurationProperties config) {
-        if ("false".equals(config.getMain().getStartupRecorder())) {
+        String recorder = config.getMain().getStartupRecorder();
+        if ("false".equals(recorder) || "off".equals(recorder)) {
             camelContext.getCamelContextExtension().getStartupStepRecorder().setEnabled(false);
-        } else if ("logging".equals(config.getMain().getStartupRecorder())) {
+        } else if ("logging".equals(recorder)) {
             camelContext.getCamelContextExtension().setStartupStepRecorder(new LoggingStartupStepRecorder());
-        } else if ("java-flight-recorder".equals(config.getMain().getStartupRecorder())
-                   || config.getMain().getStartupRecorder() == null) {
+        } else if ("java-flight-recorder".equals(recorder) || "jfr".equals(recorder) || recorder == null) {
             // try to auto discover camel-jfr to use
             StartupStepRecorder fr = camelContext.getCamelContextExtension().getBootstrapFactoryFinder()
                     .newInstance(StartupStepRecorder.FACTORY, StartupStepRecorder.class).orElse(null);
