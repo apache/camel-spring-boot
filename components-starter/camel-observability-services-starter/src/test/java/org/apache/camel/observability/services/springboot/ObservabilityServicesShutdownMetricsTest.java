@@ -37,8 +37,9 @@ import org.springframework.context.ConfigurableApplicationContext;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 /**
- * The names of the JVM and CPU meters depend on management.observations.conventions, and the default of
- * camel.metrics.log-metrics-on-shutdown-filters must select them in both cases.
+ * The names of the JVM and CPU meters depend on management.observations.conventions. The default of
+ * camel.metrics.log-metrics-on-shutdown-filters has the Micrometer names, as in the other runtimes. The docs have the
+ * filter for the OpenTelemetry names.
  */
 @ExtendWith(OutputCaptureExtension.class)
 public class ObservabilityServicesShutdownMetricsTest {
@@ -57,19 +58,13 @@ public class ObservabilityServicesShutdownMetricsTest {
     }
 
     @Test
-    public void defaultFilterSelectsTheOpenTelemetryNames(CapturedOutput output) {
-        runAndStop(new OpenTelemetryJvmCpuLoadMeterConvention(), OPEN_TELEMETRY);
+    public void documentedFilterSelectsTheOpenTelemetryNames(CapturedOutput output) {
+        runAndStop(new OpenTelemetryJvmCpuLoadMeterConvention(), OPEN_TELEMETRY,
+                "--camel.metrics.log-metrics-on-shutdown-filters=app.info,camel.exchanges.*,"
+                        + "jvm.cpu.recent_utilization,jvm.memory.limit,jvm.memory.used");
 
         assertEquals(Set.of("jvm_cpu_recent_utilization", "jvm_memory_limit_bytes", "jvm_memory_used_bytes"),
                 loggedOnShutdown(output));
-    }
-
-    @Test
-    public void filterOfTheUserWins(CapturedOutput output) {
-        runAndStop(new OpenTelemetryJvmCpuLoadMeterConvention(), OPEN_TELEMETRY,
-                "--camel.metrics.log-metrics-on-shutdown-filters=jvm.memory.committed");
-
-        assertEquals(Set.of("jvm_memory_committed_bytes"), loggedOnShutdown(output));
     }
 
     private static void runAndStop(JvmCpuLoadMeterConvention cpuLoad, String... args) {
@@ -77,9 +72,12 @@ public class ObservabilityServicesShutdownMetricsTest {
                 = new SpringApplicationBuilder(ObservabilityServicesTestApplication.class)
                         .web(WebApplicationType.NONE)
                         .run(args)) {
-            // Micrometer registers the CPU load only where the JVM exposes it. This stands in for it on other hosts,
-            // and changes nothing when the meter is already there.
-            Gauge.builder(cpuLoad.getName(), () -> 0.5).register(context.getBean(MeterRegistry.class));
+            MeterRegistry registry = context.getBean(MeterRegistry.class);
+            // Micrometer registers the CPU load only where the JVM exposes it. On other hosts this gauge stands in for
+            // it, and then the test only checks that the filter has its name.
+            if (registry.find(cpuLoad.getName()).gauge() == null) {
+                Gauge.builder(cpuLoad.getName(), () -> 0.5).register(registry);
+            }
         }
     }
 

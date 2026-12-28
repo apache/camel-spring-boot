@@ -44,8 +44,7 @@ public class ObservabilityServicesEnvironmentPostProcessorTest {
         assertEquals("health,prometheus", environment.getProperty("management.endpoints.web.exposure.include"));
         assertEquals("metrics", environment.getProperty("management.endpoints.web.path-mapping.prometheus"));
         assertEquals("true", environment.getProperty("camel.metrics.log-metrics-on-shutdown"));
-        assertEquals("app.info,camel.exchanges.*,process.cpu.usage,jvm.cpu.recent_utilization,"
-                + "jvm.memory.max,jvm.memory.limit,jvm.memory.used",
+        assertEquals("app.info,camel.exchanges.*,process.cpu.usage,jvm.memory.max,jvm.memory.used",
                 environment.getProperty("camel.metrics.log-metrics-on-shutdown-filters"));
         assertEquals("prometheus",
                 environment.getProperty("camel.metrics.log-metrics-on-shutdown-format"));
