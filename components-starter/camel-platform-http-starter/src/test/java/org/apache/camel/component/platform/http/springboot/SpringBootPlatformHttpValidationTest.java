@@ -33,6 +33,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.autoconfigure.EnableAutoConfiguration;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.firewall.HttpFirewall;
+import org.springframework.security.web.firewall.StrictHttpFirewall;
 import org.springframework.boot.resttestclient.autoconfigure.AutoConfigureRestTestClient;
 import org.springframework.test.web.servlet.client.RestTestClient;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -40,7 +42,9 @@ import org.springframework.core.env.Environment;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Set;
 
 import static io.restassured.RestAssured.given;
 import static org.hamcrest.Matchers.emptyString;
@@ -78,6 +82,13 @@ public class SpringBootPlatformHttpValidationTest {
             return http.build();
         }
 
+        @Bean
+        public HttpFirewall httpFirewall() {
+            // the default firewall of Spring Security answers a QUERY with 400
+            StrictHttpFirewall firewall = new StrictHttpFirewall();
+            firewall.setUnsafeAllowAnyHttpMethod(true);
+            return firewall;
+        }
 
         @Bean
         public RouteBuilder springBootPlatformHttpRestDSLRouteBuilder() {
@@ -138,35 +149,43 @@ public class SpringBootPlatformHttpValidationTest {
                 .body(is("Hello Camel Platform HTTP Vert.x"));
     }
 
+    private static Set<String> supportedMethods() {
+        Set<String> methods = new LinkedHashSet<>();
+        for (Method method : Method.values()) {
+            // TRACE and CONNECT are not supported OOB in tomcat
+            if (method != Method.TRACE && method != Method.CONNECT) {
+                methods.add(method.name());
+            }
+        }
+        // Spring MVC maps QUERY, whether or not it is a Method of Camel
+        methods.add("QUERY");
+        return methods;
+    }
+
     @Test
     public void requestBodyAllowed() {
-        for (Method method : Method.values()) {
-            if (method == Method.TRACE || method == Method.CONNECT) {
-                // These methods are not supported OOB in tomcat
-                continue;
-            }
-
+        for (String method : supportedMethods()) {
             ValidatableResponse validatableResponse = given()
                     .contentType(ContentType.JSON)
                     .when()
                     .body("{\"method\": \"" + method + "\"}")
-                    .request(method.name(), "/echo")
+                    .request(method, "/echo")
                     .then()
                     .statusCode(200);
 
             Matcher<String> expectedBody;
-            if (method.equals(Method.HEAD)) {
+            if (method.equals("HEAD")) {
                 // HEAD response body is ignored
                 validatableResponse.body(emptyString());
             } else {
-                validatableResponse.body("method", equalTo(method.name()));
+                validatableResponse.body("method", equalTo(method));
             }
         }
     }
 
     @Test
     public void requestBodyAllowedFormUrlEncoded() {
-        final List<Method> methodsWithBodyAllowed = List.of(Method.POST, Method.PUT, Method.PATCH, Method.DELETE);
+        final List<String> methodsWithBodyAllowed = List.of("POST", "PUT", "PATCH", "DELETE", "QUERY");
 
         given()
                 .when()
@@ -177,18 +196,13 @@ public class SpringBootPlatformHttpValidationTest {
                 .statusCode(200)
                 .body(equalTo("Hello PUT"));
 
-        for (Method method : Method.values()) {
-            if (method == Method.TRACE || method == Method.CONNECT) {
-                // These methods are not supported OOB in tomcat
-                continue;
-            }
-
+        for (String method : supportedMethods()) {
             if (methodsWithBodyAllowed.contains(method)) {
                 given()
                         .when()
                         .contentType(ContentType.URLENC)
                         .body("method=" + method + "&test=value")
-                        .request(method.name(), "/test")
+                        .request(method, "/test")
                         .then()
                         .statusCode(200)
                         .body(equalTo("Hello " + method));
@@ -197,7 +211,7 @@ public class SpringBootPlatformHttpValidationTest {
                         .when()
                         .contentType(ContentType.URLENC)
                         .body(method)
-                        .request(method.name(), "/test")
+                        .request(method, "/test")
                         .then()
                         .statusCode(500);
             }

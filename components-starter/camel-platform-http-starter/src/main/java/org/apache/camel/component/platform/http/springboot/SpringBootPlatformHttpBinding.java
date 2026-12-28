@@ -18,6 +18,7 @@ package org.apache.camel.component.platform.http.springboot;
 
 import jakarta.activation.DataHandler;
 import jakarta.servlet.ServletContext;
+import jakarta.servlet.ServletException;
 import jakarta.servlet.ServletOutputStream;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
@@ -32,7 +33,6 @@ import org.apache.camel.attachment.AttachmentMessage;
 import org.apache.camel.attachment.CamelFileDataSource;
 import org.apache.camel.attachment.DefaultAttachmentMessage;
 import org.apache.camel.component.platform.http.PlatformHttpEndpoint;
-import org.apache.camel.component.platform.http.spi.Method;
 import org.apache.camel.converter.stream.CachedOutputStream;
 import org.apache.camel.http.base.HttpHelper;
 import org.apache.camel.http.common.DefaultHttpBinding;
@@ -44,8 +44,11 @@ import org.apache.camel.util.IOHelper;
 import org.apache.camel.util.URISupport;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.http.InvalidMediaTypeException;
+import org.springframework.http.MediaType;
 import org.springframework.http.server.PathContainer;
 import org.springframework.http.server.RequestPath;
+import org.springframework.web.filter.FormContentFilter;
 import org.springframework.web.multipart.MultipartHttpServletRequest;
 import org.springframework.web.multipart.support.StandardMultipartHttpServletRequest;
 import org.springframework.web.util.ServletRequestPathUtils;
@@ -64,8 +67,8 @@ import java.nio.file.Paths;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
-import java.util.Objects;
 import java.util.UUID;
+import java.util.concurrent.atomic.AtomicReference;
 
 public class SpringBootPlatformHttpBinding extends DefaultHttpBinding {
     private static final Logger LOG = LoggerFactory.getLogger(SpringBootPlatformHttpBinding.class);
@@ -73,10 +76,10 @@ public class SpringBootPlatformHttpBinding extends DefaultHttpBinding {
     private boolean streaming;
     private boolean deleteUploadedFilesOnEnd = true;
     private static final String CONTENT_TYPE_FORM_URLENCODED = "application/x-www-form-urlencoded";
-    private static final List<Method> METHODS_WITH_BODY_ALLOWED = List.of(Method.POST,
-            Method.PUT, Method.PATCH, Method.DELETE);
-    private static final List<Method> METHODS_WITH_REQUEST_ALREADY_READ = List.of(Method.PUT,
-            Method.PATCH, Method.DELETE);
+    // names instead of Camel's Method enum, as Spring MVC also maps methods that the enum does not have (QUERY)
+    private static final List<String> METHODS_WITH_BODY_ALLOWED = List.of("POST", "PUT", "PATCH", "DELETE");
+    private static final List<String> METHODS_WITH_REQUEST_ALREADY_READ = List.of("PUT", "PATCH", "DELETE");
+    private static final FormReader FORM_READER = new FormReader();
 
     protected void populateRequestParameters(HttpServletRequest request, Message message) {
         super.populateRequestParameters(request, message);
@@ -279,7 +282,9 @@ public class SpringBootPlatformHttpBinding extends DefaultHttpBinding {
     public Object parseBody(HttpServletRequest request, Message message) throws IOException {
         if (request instanceof StandardMultipartHttpServletRequest ||
                 // In case of Spring FormContentFilter
-                requestAlreadyRead(request)) {
+                requestAlreadyRead(request) ||
+                // read in readRequest
+                isQueryForm(request) && isPopulateBodyWithForm(message)) {
             return null;
         }
 
@@ -288,6 +293,12 @@ public class SpringBootPlatformHttpBinding extends DefaultHttpBinding {
             return null;
         }
 
+        Object body = readRequestBody(request, message, len);
+        // a form of a QUERY is still there only when FormContentFilter is disabled
+        return isQueryForm(request) && isEmpty(body) ? null : body;
+    }
+
+    private Object readRequestBody(HttpServletRequest request, Message message, int len) throws IOException {
         if (streaming) {
             // use CachedOutputStream for disk-spoolable large payload support (like Vert.x streaming)
             return super.parseBody(request, message);
@@ -305,18 +316,27 @@ public class SpringBootPlatformHttpBinding extends DefaultHttpBinding {
 
     @Override
     public void readRequest(HttpServletRequest request, Message message) {
-        super.readRequest(request, message);
+        if (isQueryForm(request) && isPopulateBodyWithForm(message)) {
+            // like a PUT or a PATCH: the fields of the form are in the parameterMap
+            HttpServletRequest form = FORM_READER.read(request);
+            super.readRequest(form, message);
+            message.setBody(form.getParameterMap());
+        } else {
+            super.readRequest(request, message);
+            populateMultiFormData(request, message);
+        }
+    }
 
-        populateMultiFormData(request, message);
+    private static boolean isPopulateBodyWithForm(Message message) {
+        return ((PlatformHttpEndpoint) message.getExchange().getFromEndpoint()).isPopulateBodyWithForm();
     }
 
     private static void populateMultiFormData(HttpServletRequest request, Message message) {
-        if (((PlatformHttpEndpoint) message.getExchange().getFromEndpoint()).isPopulateBodyWithForm() &&
-                METHODS_WITH_BODY_ALLOWED.contains(Method.valueOf(request.getMethod())) &&
+        if (isPopulateBodyWithForm(message) &&
+                METHODS_WITH_BODY_ALLOWED.contains(request.getMethod()) &&
                 (message.getBody() instanceof StreamCache || message.getBody() instanceof byte[] ||
                         (message.getBody() == null && !"POST".equals(request.getMethod()))) &&
-                request.getContentType() != null &&
-                request.getContentType().contains(CONTENT_TYPE_FORM_URLENCODED)) {
+                isForm(request)) {
             // FormContentFilter is NOT executed for POST requests
             if ("POST".equals(request.getMethod())) {
                 String body = message.getBody(String.class);
@@ -334,10 +354,29 @@ public class SpringBootPlatformHttpBinding extends DefaultHttpBinding {
         }
     }
 
-    private boolean requestAlreadyRead(HttpServletRequest request) {
-        return Objects.nonNull(request.getContentType()) &&
-                request.getContentType().contains(CONTENT_TYPE_FORM_URLENCODED) &&
-                METHODS_WITH_REQUEST_ALREADY_READ.contains(Method.valueOf(request.getMethod()));
+    private static boolean requestAlreadyRead(HttpServletRequest request) {
+        return isForm(request) && METHODS_WITH_REQUEST_ALREADY_READ.contains(request.getMethod());
+    }
+
+    private static boolean isQueryForm(HttpServletRequest request) {
+        if (!"QUERY".equals(request.getMethod())) {
+            return false;
+        }
+        try {
+            // the same check as in FormContentFilter
+            return MediaType.APPLICATION_FORM_URLENCODED.includes(MediaType.parseMediaType(request.getContentType()));
+        } catch (InvalidMediaTypeException e) {
+            return false;
+        }
+    }
+
+    private static boolean isForm(HttpServletRequest request) {
+        return request.getContentType() != null && request.getContentType().contains(CONTENT_TYPE_FORM_URLENCODED);
+    }
+
+    private static boolean isEmpty(Object body) {
+        return body instanceof byte[] bytes && bytes.length == 0
+                || body instanceof StreamCache cache && cache.length() == 0;
     }
 
     @Override
@@ -460,5 +499,26 @@ public class SpringBootPlatformHttpBinding extends DefaultHttpBinding {
         }
         // skip context-path
         return uri.substring(contextPath.length());
+    }
+
+    /**
+     * Reads a form as Spring's FormContentFilter does, which can be disabled in the application. A form that the filter
+     * has already read is left as it is.
+     */
+    private static class FormReader extends FormContentFilter {
+
+        /**
+         * @return the request with the fields of the form as parameters
+         */
+        HttpServletRequest read(HttpServletRequest request) {
+            AtomicReference<HttpServletRequest> answer = new AtomicReference<>();
+            try {
+                // the filter only passes the response on to the chain
+                doFilterInternal(request, null, (req, res) -> answer.set((HttpServletRequest) req));
+            } catch (IOException | ServletException e) {
+                throw new RuntimeCamelException("Cannot read the form of the request", e);
+            }
+            return answer.get();
+        }
     }
 }
