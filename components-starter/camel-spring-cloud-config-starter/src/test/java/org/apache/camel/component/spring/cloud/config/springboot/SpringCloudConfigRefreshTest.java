@@ -20,6 +20,7 @@ import java.io.IOException;
 import java.net.InetAddress;
 import java.net.InetSocketAddress;
 import java.nio.charset.StandardCharsets;
+import java.util.Base64;
 import java.util.concurrent.TimeUnit;
 
 import com.sun.net.httpserver.HttpServer;
@@ -47,11 +48,18 @@ public class SpringCloudConfigRefreshTest {
 
     private HttpServer configServer;
     private volatile String greeting = "before";
+    private volatile String expectedAuthorization;
 
     @BeforeEach
     void startConfigServer() throws IOException {
         configServer = HttpServer.create(new InetSocketAddress(InetAddress.getLoopbackAddress(), 0), 0);
         configServer.createContext("/", exchange -> {
+            if (expectedAuthorization != null
+                    && !expectedAuthorization.equals(exchange.getRequestHeaders().getFirst("Authorization"))) {
+                exchange.sendResponseHeaders(401, -1);
+                exchange.close();
+                return;
+            }
             // the values of another application or profile must not be used
             boolean expected = exchange.getRequestURI().getPath().startsWith("/orders/prod");
             byte[] body = """
@@ -73,10 +81,26 @@ public class SpringCloudConfigRefreshTest {
 
     @Test
     void routesUseTheChangedValueWhenRefreshIsEnabled() {
-        try (ConfigurableApplicationContext context = run("--spring.application.name=orders",
-                "--spring.profiles.active=prod", "--camel.main.name=my-camel",
-                "--camel.vault.spring-config.refresh-enabled=true",
-                "--camel.vault.spring-config.refresh-period=200")) {
+        assertRoutesUseTheChangedValue("--camel.vault.spring-config.uris=" + serverUri());
+    }
+
+    @Test
+    void serverAndCredentialsOfSpringBootAreUsed() {
+        expectedAuthorization = "Basic "
+                + Base64.getEncoder().encodeToString("jack:pw".getBytes(StandardCharsets.UTF_8));
+
+        assertRoutesUseTheChangedValue("--spring.config.import=configserver:" + serverUri(),
+                "--spring.cloud.config.username=jack", "--spring.cloud.config.password=pw");
+    }
+
+    @Test
+    void nextUriIsUsedWhenAServerCannotBeReached() {
+        // nothing listens on port 1
+        assertRoutesUseTheChangedValue("--camel.vault.spring-config.uris=http://127.0.0.1:1," + serverUri());
+    }
+
+    private void assertRoutesUseTheChangedValue(String... args) {
+        try (ConfigurableApplicationContext context = run(args)) {
             ProducerTemplate template = context.getBean(ProducerTemplate.class);
             assertEquals("before", context.getEnvironment().getProperty("greeting"));
             assertEquals("before", template.requestBody("direct:start", null, String.class));
@@ -92,11 +116,16 @@ public class SpringCloudConfigRefreshTest {
     }
 
     private ConfigurableApplicationContext run(String... args) {
-        InetSocketAddress address = configServer.getAddress();
         return new SpringApplicationBuilder(TestConfiguration.class).web(WebApplicationType.NONE)
-                .properties("camel.vault.spring-config.uris=http://" + address.getAddress().getHostAddress() + ":"
-                        + address.getPort())
+                .properties("spring.application.name=orders", "spring.profiles.active=prod", "camel.main.name=my-camel",
+                        "camel.vault.spring-config.refresh-enabled=true",
+                        "camel.vault.spring-config.refresh-period=200")
                 .run(args);
+    }
+
+    private String serverUri() {
+        InetSocketAddress address = configServer.getAddress();
+        return "http://" + address.getAddress().getHostAddress() + ":" + address.getPort();
     }
 
     @Configuration(proxyBeanMethods = false)
