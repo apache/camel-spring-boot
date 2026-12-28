@@ -42,6 +42,16 @@ Spring Boot does not create `applicationTaskExecutor` and the starter uses that 
 Boot's `ThreadPoolTaskExecutorBuilder` or `SimpleAsyncTaskExecutorBuilder`, which add the decorator, or set a
 `ContextPropagatingTaskDecorator` on it.
 
+=== Failed routes in the HTTP server metrics and traces
+
+With the HTTP server observations of Spring Boot, for example with `spring-boot-starter-actuator`, a route that fails
+with a 5xx response has its exception on the observation of the request, as a Spring MVC controller has. The `error` and
+`exception` keys of the `http.server.requests` metric are the name of the exception class, and the server span is marked
+as failed. This does not depend on the `muteException` option, which is only about the response.
+
+Camel does not record an exception that the route handles, a failure whose response has another status, or a client that
+closes the connection.
+
 == Spring Boot Auto-Configuration
 
 === Forwarded headers of a proxy

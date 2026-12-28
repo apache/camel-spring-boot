@@ -26,6 +26,7 @@ import jakarta.servlet.ServletException;
 import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.HttpServletResponseWrapper;
 
 import org.apache.camel.Exchange;
 import org.apache.camel.ExchangePattern;
@@ -43,6 +44,9 @@ import org.apache.camel.support.DefaultConsumer;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.web.bind.annotation.ResponseBody;
+import org.springframework.web.filter.ServerHttpObservationFilter;
+import org.springframework.web.util.DisconnectedClientHelper;
+import org.springframework.web.util.WebUtils;
 
 public class SpringBootPlatformHttpConsumer extends DefaultConsumer implements PlatformHttpConsumer, Suspendable, SuspendableService {
 
@@ -114,7 +118,8 @@ public class SpringBootPlatformHttpConsumer extends DefaultConsumer implements P
      * Returns an empty CompletableFuture as per documentation https://spring.io/guides/gs/async-method
      */
     @ResponseBody
-    public CompletableFuture<Void> service(HttpServletRequest request, HttpServletResponse response) {
+    public CompletableFuture<Void> service(HttpServletRequest request, HttpServletResponse servletResponse) {
+        HttpServletResponse response = ObservedResponse.of(request, servletResponse);
         return CompletableFuture.runAsync(() -> {
             LOG.trace("Service: {}", request);
             try {
@@ -128,6 +133,10 @@ public class SpringBootPlatformHttpConsumer extends DefaultConsumer implements P
                     }
                 } catch (Exception e1) {
                     // ignore
+                }
+                // a failure of the route does not get here, so a lost connection is the one to the client
+                if (!DisconnectedClientHelper.isClientDisconnectedException(e)) {
+                    recordFailure(response, e instanceof ServletException && e.getCause() != null ? e.getCause() : e);
                 }
             }
         }, executor);
@@ -179,6 +188,8 @@ public class SpringBootPlatformHttpConsumer extends DefaultConsumer implements P
     }
 
     protected void afterProcess(HttpServletResponse response, Exchange exchange) throws Exception {
+        // read it now, as the exchange is released before the response has its final status
+        Throwable failure = exchange.getException();
         boolean writeFailure = false;
         boolean asyncCompleted = false;
         try {
@@ -193,6 +204,9 @@ public class SpringBootPlatformHttpConsumer extends DefaultConsumer implements P
                 LOG.debug("Async request already completed, response not usable: {}", e.getMessage());
             } else {
                 writeFailure = true;
+                if (failure == null) {
+                    failure = e;
+                }
                 handleFailure(exchange, e);
             }
         } finally {
@@ -206,7 +220,17 @@ public class SpringBootPlatformHttpConsumer extends DefaultConsumer implements P
         } catch (Exception e) {
             // ignore
         }
+        if (failure != null && !asyncCompleted) {
+            recordFailure(response, failure);
+        }
+    }
 
+    private static void recordFailure(HttpServletResponse response, Throwable failure) {
+        ObservedResponse observedResponse = WebUtils.getNativeResponse(response, ObservedResponse.class);
+        // a route that writes to the response itself can fail because the client is gone
+        if (observedResponse != null && !isAsyncRequestNotUsable(failure)) {
+            observedResponse.recordFailure(failure);
+        }
     }
 
     static boolean isAsyncRequestNotUsable(Throwable e) {
@@ -230,6 +254,50 @@ public class SpringBootPlatformHttpConsumer extends DefaultConsumer implements P
             }
             exchange.setProperty(Exchange.EXCEPTION_CAUGHT, failure);
             exchange.setException(failure);
+        }
+    }
+
+    /**
+     * The response to a request that has an HTTP server observation. It records a failure on that observation, as Spring
+     * MVC does for an exception that it turns into a 5xx response.
+     */
+    private static final class ObservedResponse extends HttpServletResponseWrapper {
+
+        private final HttpServletRequest request;
+        private final Object observation;
+
+        private ObservedResponse(HttpServletRequest request, HttpServletResponse response, Object observation) {
+            super(response);
+            this.request = request;
+            this.observation = observation;
+        }
+
+        /**
+         * Returns the response itself when the request has no observation.
+         */
+        static HttpServletResponse of(HttpServletRequest request, HttpServletResponse response) {
+            Object observation = currentObservation(request);
+            return observation == null ? response : new ObservedResponse(request, response, observation);
+        }
+
+        /**
+         * The observation filter reads the failure when the async request completes, so this must be called before the
+         * future of the request completes.
+         */
+        void recordFailure(Throwable failure) {
+            try {
+                // after an async timeout, the container can already use the request object for another request
+                if (getStatus() / 100 == 5 && currentObservation(request) == observation) {
+                    ServerHttpObservationFilter.recordHandledException(request, failure);
+                }
+            } catch (Exception e) {
+                // the container does not allow access to the request after an async timeout
+                LOG.debug("Cannot record the failure on the HTTP server observation: {}", e.getMessage(), e);
+            }
+        }
+
+        private static Object currentObservation(HttpServletRequest request) {
+            return ServerHttpObservationFilter.findObservationContext(request).orElse(null);
         }
     }
 
