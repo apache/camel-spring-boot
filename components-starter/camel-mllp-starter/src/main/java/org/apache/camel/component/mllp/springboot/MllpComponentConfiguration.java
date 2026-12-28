@@ -41,16 +41,6 @@ public class MllpComponentConfiguration
      */
     private Boolean enabled;
     /**
-     * Whether the consumer generates the HL7 acknowledgement it sends back: AA
-     * when the exchange completes, AE when it fails, or the type set in the
-     * CamelMllpAcknowledgementType exchange property. An acknowledgement that
-     * the route sets in the CamelMllpAcknowledgement or
-     * CamelMllpAcknowledgementString exchange property is sent instead. The
-     * CamelMllpAutoAcknowledge exchange property overrides this option for one
-     * exchange.
-     */
-    private Boolean autoAck = true;
-    /**
      * The charset of an HL7 message that has no MSH-18. The consumer decodes,
      * and the producer encodes, a message in the charset named in MSH-18 of the
      * message, and in this charset when the message has no MSH-18, or MSH-18
@@ -65,12 +55,6 @@ public class MllpComponentConfiguration
      */
     private MllpConfiguration configuration;
     /**
-     * Whether the consumer sets the CamelMllp headers from the fields of the
-     * MSH segment of the received message, such as CamelMllpMessageType from
-     * MSH-9.
-     */
-    private Boolean hl7Headers = true;
-    /**
      * Whether an MLLP frame must end with END_OF_BLOCK (0x1c) followed by
      * END_OF_DATA (a carriage return, 0x0d), as the MLLP standard specifies.
      * Some systems do not send the final END_OF_DATA byte: disable this option
@@ -78,14 +62,6 @@ public class MllpComponentConfiguration
      * the consumer receives and the acknowledgements the producer receives.
      */
     private Boolean requireEndOfData = true;
-    /**
-     * Whether the consumer sets the body to a String, decoded in the charset
-     * named in MSH-18 of the message, or in charsetName when the message has no
-     * MSH-18 or MSH-18 names a charset that is not supported. When disabled,
-     * the body is the byte array as received, and the CamelCharsetName exchange
-     * property holds that charset.
-     */
-    private Boolean stringPayload = true;
     /**
      * Whether to validate the HL7 payloads received (an MSH segment first, a
      * segment delimiter at the end, no MLLP framing bytes inside). The consumer
@@ -102,6 +78,16 @@ public class MllpComponentConfiguration
      * idle thread of the consumer is kept.
      */
     private Integer acceptTimeout = 60000;
+    /**
+     * Whether the consumer generates the HL7 acknowledgement it sends back: AA
+     * when the exchange completes, AE when it fails, or the type set in the
+     * CamelMllpAcknowledgementType exchange property. An acknowledgement that
+     * the route sets in the CamelMllpAcknowledgement or
+     * CamelMllpAcknowledgementString exchange property is sent instead. The
+     * CamelMllpAutoAcknowledge exchange property overrides this option for one
+     * exchange.
+     */
+    private Boolean autoAck = true;
     /**
      * The backlog of the server socket of the consumer: the maximum length of
      * the queue of incoming connections that are not accepted yet. A connection
@@ -130,6 +116,12 @@ public class MllpComponentConfiguration
      */
     private Boolean bridgeErrorHandler = true;
     /**
+     * Whether the consumer sets the CamelMllp headers from the fields of the
+     * MSH segment of the received message, such as CamelMllpMessageType from
+     * MSH-9.
+     */
+    private Boolean hl7Headers = true;
+    /**
      * Whether the consumer starts without waiting for its server socket to be
      * bound. When enabled, the consumer binds the port in a background thread,
      * retrying until bindTimeout, and the route starts even when the port is
@@ -144,18 +136,13 @@ public class MllpComponentConfiguration
      */
     private Integer maxConcurrentConsumers = 5;
     /**
-     * Whether to enable the SO_REUSEADDR socket option, on the server socket of
-     * the consumer and on the socket of the producer.
+     * Whether the consumer sets the body to a String, decoded in the charset
+     * named in MSH-18 of the message, or in charsetName when the message has no
+     * MSH-18 or MSH-18 names a charset that is not supported. When disabled,
+     * the body is the byte array as received, and the CamelCharsetName exchange
+     * property holds that charset.
      */
-    private Boolean reuseAddress = false;
-    /**
-     * The exchange pattern of the endpoint. The consumer always creates InOut
-     * exchanges: with autoAck disabled, InOnly sends no acknowledgement when
-     * the route sets none, while InOut reports a missing acknowledgement as an
-     * error. With InOnly, the producer sends the message without waiting for an
-     * acknowledgement.
-     */
-    private ExchangePattern exchangePattern = ExchangePattern.InOut;
+    private Boolean stringPayload = true;
     /**
      * The timeout, in milliseconds, for the producer to establish the TCP
      * connection. 0 means no timeout.
@@ -169,11 +156,6 @@ public class MllpComponentConfiguration
      */
     private MllpIdleTimeoutStrategy idleTimeoutStrategy = MllpIdleTimeoutStrategy.RESET;
     /**
-     * Whether to enable the SO_KEEPALIVE socket option on the TCP connections
-     * of the producer and of the consumer.
-     */
-    private Boolean keepAlive = true;
-    /**
      * Whether the producer should be started lazy (on the first message). By
      * starting lazy you can use this to allow CamelContext and routes to
      * startup in situations where a producer may otherwise fail during starting
@@ -184,11 +166,6 @@ public class MllpComponentConfiguration
      * and prolong the total processing time of the processing.
      */
     private Boolean lazyStartProducer = false;
-    /**
-     * Whether to enable the TCP_NODELAY socket option (which disables Nagle's
-     * algorithm) on the TCP connections of the producer and of the consumer.
-     */
-    private Boolean tcpNoDelay = true;
     /**
      * Whether autowiring is enabled. This is used for automatic autowiring
      * options (the option must be marked as autowired) by looking up in the
@@ -204,6 +181,19 @@ public class MllpComponentConfiguration
      * not supported.
      */
     private String defaultCharset = "ISO-8859-1";
+    /**
+     * The exchange pattern of the endpoint. The consumer always creates InOut
+     * exchanges: with autoAck disabled, InOnly sends no acknowledgement when
+     * the route sets none, while InOut reports a missing acknowledgement as an
+     * error. With InOnly, the producer sends the message without waiting for an
+     * acknowledgement.
+     */
+    private ExchangePattern exchangePattern = ExchangePattern.InOut;
+    /**
+     * Whether to enable the SO_KEEPALIVE socket option on the TCP connections
+     * of the producer and of the consumer.
+     */
+    private Boolean keepAlive = true;
     /**
      * Whether to log PHI (protected health information): the content of the HL7
      * messages and acknowledgements in log entries and exception messages.
@@ -247,12 +237,22 @@ public class MllpComponentConfiguration
      */
     private Integer receiveTimeout = 15000;
     /**
+     * Whether to enable the SO_REUSEADDR socket option, on the server socket of
+     * the consumer and on the socket of the producer.
+     */
+    private Boolean reuseAddress = false;
+    /**
      * The SO_SNDBUF socket option, in bytes: the size of the send buffer of the
      * operating system for the TCP connections of the producer and of the
      * consumer. The operating system takes it as a hint. A value of 0 or less
      * keeps the default of the operating system.
      */
     private Integer sendBufferSize = 8192;
+    /**
+     * Whether to enable the TCP_NODELAY socket option (which disables Nagle's
+     * algorithm) on the TCP connections of the producer and of the consumer.
+     */
+    private Boolean tcpNoDelay = true;
     /**
      * Whether the producer checks that the certificate of the server matches
      * the host it connects to, when SSL/TLS is used. When disabled, any
@@ -284,14 +284,6 @@ public class MllpComponentConfiguration
      */
     private Integer idleTimeout;
 
-    public Boolean getAutoAck() {
-        return autoAck;
-    }
-
-    public void setAutoAck(Boolean autoAck) {
-        this.autoAck = autoAck;
-    }
-
     public String getCharsetName() {
         return charsetName;
     }
@@ -308,28 +300,12 @@ public class MllpComponentConfiguration
         this.configuration = configuration;
     }
 
-    public Boolean getHl7Headers() {
-        return hl7Headers;
-    }
-
-    public void setHl7Headers(Boolean hl7Headers) {
-        this.hl7Headers = hl7Headers;
-    }
-
     public Boolean getRequireEndOfData() {
         return requireEndOfData;
     }
 
     public void setRequireEndOfData(Boolean requireEndOfData) {
         this.requireEndOfData = requireEndOfData;
-    }
-
-    public Boolean getStringPayload() {
-        return stringPayload;
-    }
-
-    public void setStringPayload(Boolean stringPayload) {
-        this.stringPayload = stringPayload;
     }
 
     public Boolean getValidatePayload() {
@@ -346,6 +322,14 @@ public class MllpComponentConfiguration
 
     public void setAcceptTimeout(Integer acceptTimeout) {
         this.acceptTimeout = acceptTimeout;
+    }
+
+    public Boolean getAutoAck() {
+        return autoAck;
+    }
+
+    public void setAutoAck(Boolean autoAck) {
+        this.autoAck = autoAck;
     }
 
     public Integer getBacklog() {
@@ -380,6 +364,14 @@ public class MllpComponentConfiguration
         this.bridgeErrorHandler = bridgeErrorHandler;
     }
 
+    public Boolean getHl7Headers() {
+        return hl7Headers;
+    }
+
+    public void setHl7Headers(Boolean hl7Headers) {
+        this.hl7Headers = hl7Headers;
+    }
+
     public Boolean getLenientBind() {
         return lenientBind;
     }
@@ -396,20 +388,12 @@ public class MllpComponentConfiguration
         this.maxConcurrentConsumers = maxConcurrentConsumers;
     }
 
-    public Boolean getReuseAddress() {
-        return reuseAddress;
+    public Boolean getStringPayload() {
+        return stringPayload;
     }
 
-    public void setReuseAddress(Boolean reuseAddress) {
-        this.reuseAddress = reuseAddress;
-    }
-
-    public ExchangePattern getExchangePattern() {
-        return exchangePattern;
-    }
-
-    public void setExchangePattern(ExchangePattern exchangePattern) {
-        this.exchangePattern = exchangePattern;
+    public void setStringPayload(Boolean stringPayload) {
+        this.stringPayload = stringPayload;
     }
 
     public Integer getConnectTimeout() {
@@ -429,28 +413,12 @@ public class MllpComponentConfiguration
         this.idleTimeoutStrategy = idleTimeoutStrategy;
     }
 
-    public Boolean getKeepAlive() {
-        return keepAlive;
-    }
-
-    public void setKeepAlive(Boolean keepAlive) {
-        this.keepAlive = keepAlive;
-    }
-
     public Boolean getLazyStartProducer() {
         return lazyStartProducer;
     }
 
     public void setLazyStartProducer(Boolean lazyStartProducer) {
         this.lazyStartProducer = lazyStartProducer;
-    }
-
-    public Boolean getTcpNoDelay() {
-        return tcpNoDelay;
-    }
-
-    public void setTcpNoDelay(Boolean tcpNoDelay) {
-        this.tcpNoDelay = tcpNoDelay;
     }
 
     public Boolean getAutowiredEnabled() {
@@ -467,6 +435,22 @@ public class MllpComponentConfiguration
 
     public void setDefaultCharset(String defaultCharset) {
         this.defaultCharset = defaultCharset;
+    }
+
+    public ExchangePattern getExchangePattern() {
+        return exchangePattern;
+    }
+
+    public void setExchangePattern(ExchangePattern exchangePattern) {
+        this.exchangePattern = exchangePattern;
+    }
+
+    public Boolean getKeepAlive() {
+        return keepAlive;
+    }
+
+    public void setKeepAlive(Boolean keepAlive) {
+        this.keepAlive = keepAlive;
     }
 
     public Boolean getLogPhi() {
@@ -525,12 +509,28 @@ public class MllpComponentConfiguration
         this.receiveTimeout = receiveTimeout;
     }
 
+    public Boolean getReuseAddress() {
+        return reuseAddress;
+    }
+
+    public void setReuseAddress(Boolean reuseAddress) {
+        this.reuseAddress = reuseAddress;
+    }
+
     public Integer getSendBufferSize() {
         return sendBufferSize;
     }
 
     public void setSendBufferSize(Integer sendBufferSize) {
         this.sendBufferSize = sendBufferSize;
+    }
+
+    public Boolean getTcpNoDelay() {
+        return tcpNoDelay;
+    }
+
+    public void setTcpNoDelay(Boolean tcpNoDelay) {
+        this.tcpNoDelay = tcpNoDelay;
     }
 
     public Boolean getHostnameVerification() {
