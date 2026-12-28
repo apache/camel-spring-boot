@@ -29,6 +29,7 @@ import org.apache.camel.NoTypeConversionAvailableException;
 import org.apache.camel.RuntimeCamelException;
 import org.apache.camel.StreamCache;
 import org.apache.camel.TypeConverter;
+import org.apache.camel.attachment.AttachmentHelper;
 import org.apache.camel.attachment.AttachmentMessage;
 import org.apache.camel.attachment.CamelFileDataSource;
 import org.apache.camel.attachment.DefaultAttachmentMessage;
@@ -49,6 +50,7 @@ import org.springframework.http.MediaType;
 import org.springframework.http.server.PathContainer;
 import org.springframework.http.server.RequestPath;
 import org.springframework.web.filter.FormContentFilter;
+import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.multipart.MultipartHttpServletRequest;
 import org.springframework.web.multipart.support.StandardMultipartHttpServletRequest;
 import org.springframework.web.util.ServletRequestPathUtils;
@@ -149,35 +151,40 @@ public class SpringBootPlatformHttpBinding extends DefaultHttpBinding {
         // check if there is multipart files, if so will put it into DataHandler
         if (request instanceof MultipartHttpServletRequest multipartHttpServletRequest) {
             File tmpFolder = (File) request.getServletContext().getAttribute(ServletContext.TEMPDIR);
-            boolean isSingleAttachment = multipartHttpServletRequest.getFileMap() != null &&
-                    multipartHttpServletRequest.getFileMap().keySet().size() == 1;
-            message.setHeader(Exchange.ATTACHMENTS_SIZE, multipartHttpServletRequest.getFileMap().keySet().size());
+            // several files can have the same field name, such as the files of <input type="file" multiple>
+            List<MultipartFile> multipartFiles = multipartHttpServletRequest.getMultiFileMap().values().stream()
+                    .flatMap(List::stream).toList();
+            boolean isSingleAttachment = multipartFiles.size() == 1;
+            int size = 0;
+            AttachmentMessage am = new DefaultAttachmentMessage(message);
             // the uploads are copied out of the servlet container and are therefore owned by Camel, they are
             // deleted again when the exchange is done being routed (unless deleteUploadedFilesOnEnd is turned off)
             final List<Path> uploadedTmpFiles = new ArrayList<>();
-            multipartHttpServletRequest.getFileMap().forEach((name, multipartFile) -> {
+            for (MultipartFile multipartFile : multipartFiles) {
                 try {
-                    if (name != null) {
-                        name = name.replaceAll("[\n\r\t]", "_");
-                    }
+                    String name = multipartFile.getName().replaceAll("[\n\r\t]", "_");
+                    String fileName = multipartFile.getOriginalFilename();
 
                     // the whitelist is evaluated against the submitted file name - the value that is
                     // propagated downstream - and before the upload is written to the servlet temp
                     // directory, so a rejected file never reaches disk
-                    if (!isFileNameExtAccepted(multipartFile.getOriginalFilename())) {
+                    if (!isFileNameExtAccepted(fileName)) {
                         LOG.debug(
                                 "Cannot add file as attachment: {} because the file is not accepted according to fileNameExtWhitelist: {}",
                                 name, getFileNameExtWhitelist());
-                        return;
+                        continue;
                     }
 
                     Path uploadedTmpFile = Paths.get(tmpFolder.getPath(), UUID.randomUUID().toString());
                     multipartFile.transferTo(uploadedTmpFile);
                     uploadedTmpFiles.add(uploadedTmpFile);
 
-                    AttachmentMessage am = new DefaultAttachmentMessage(message);
                     File uploadedFile = uploadedTmpFile.toFile();
-                    am.addAttachment(name, new DataHandler(new CamelFileDataSource(uploadedFile, name)));
+                    // a file input with no file chosen has an empty file name
+                    String dataName = fileName != null && !fileName.isEmpty() ? fileName : name;
+                    am.addAttachment(AttachmentHelper.uniqueAttachmentName(am, name),
+                            new DataHandler(new CamelFileDataSource(uploadedFile, dataName)));
+                    size++;
 
                     // populate body in case there is only one attachment
                     if (isSingleAttachment) {
@@ -186,7 +193,7 @@ public class SpringBootPlatformHttpBinding extends DefaultHttpBinding {
                         // FILE_NAME is a Camel control header consumed by file/ftp producers; the raw
                         // client-supplied multipart filename may contain path segments, so reduce it to a
                         // leaf name (CAMEL-24293)
-                        message.setHeader(Exchange.FILE_NAME, FileUtil.stripPath(multipartFile.getOriginalFilename()));
+                        message.setHeader(Exchange.FILE_NAME, FileUtil.stripPath(fileName));
                         if (multipartFile.getContentType() != null) {
                             message.setHeader(Exchange.FILE_CONTENT_TYPE, multipartFile.getContentType());
                         }
@@ -195,7 +202,8 @@ public class SpringBootPlatformHttpBinding extends DefaultHttpBinding {
                 } catch (IOException e) {
                     throw new RuntimeException(e);
                 }
-            });
+            }
+            message.setHeader(Exchange.ATTACHMENTS_SIZE, size);
 
             if (deleteUploadedFilesOnEnd && !uploadedTmpFiles.isEmpty()) {
                 registerUploadedFilesCleanup(message, uploadedTmpFiles);

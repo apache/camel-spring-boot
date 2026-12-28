@@ -52,6 +52,11 @@ at `/test/greeting/{name}` - `camel.rest.context-path` is not applied to it.
 
 == File uploads
 
+The attachments are keyed by the form field name. When several files have the same field name, such as those of
+`<input type="file" name="files" multiple>`, the first one is the attachment `files`, and the next ones are `files[1]`,
+`files[2]` and so on. The `CamelAttachmentsSize` header is the number of attachments. `DataHandler.getName()` is the file
+name that the client sent. As the client chooses it, do not use it as a file path without a check.
+
 Every accepted multipart file upload is copied out of the servlet container into the servlet temporary directory
 (`jakarta.servlet.ServletContext#TEMPDIR`), so that it can still be read after the HTTP request has completed. The
 copy is what the route sees: it is the `jakarta.activation.DataSource` of the attachment and, when the request carries
