@@ -2,4 +2,6 @@ Spring Boot auto-configuration for Camel OpenTelemetry2.
 
 This starter integrates Camel with https://opentelemetry.io[OpenTelemetry] to provide distributed tracing for Camel routes. It is the newer replacement for `camel-opentelemetry-starter` with improved trace context propagation and better alignment with OpenTelemetry semantic conventions.
 
-Use the `@CamelOpenTelemetry2` annotation on your Spring Boot main class or configuration to enable.
+The tracing of the routes is enabled as soon as the starter is on the classpath. Set
+`camel.opentelemetry2.enabled=false` to turn it off. The `@CamelOpenTelemetry2` annotation is optional: it imports the
+same auto-configuration, for an application that does not use the auto-configuration of Spring Boot.
