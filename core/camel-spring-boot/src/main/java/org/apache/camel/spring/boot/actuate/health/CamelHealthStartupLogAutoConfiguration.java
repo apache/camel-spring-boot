@@ -94,7 +94,11 @@ public class CamelHealthStartupLogAutoConfiguration {
             } else {
                 return;
             }
-            String path = normalize(prefix) + normalize(endpoints.getPath(EndpointId.of("health")));
+            String healthPath = endpoints.getPath(EndpointId.of("health"));
+            if (healthPath == null) {
+                return;
+            }
+            String path = normalize(prefix) + normalize(healthPath.replaceAll("/{2,}", "/"));
             LOG.info("Health service enabled on port {} with path {}", port, path.isEmpty() ? "/" : path);
         }
 
