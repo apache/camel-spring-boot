@@ -35,6 +35,36 @@ configuration:
 | `management.endpoint.health.group.ready.show-details` | `always` | See <<Health detail exposure>>.
 |===
 
+=== Exporting the spans
+
+The starter creates the spans of the routes, but does not export them: that needs a configured OpenTelemetry SDK, or the
+OpenTelemetry Java agent. Add `spring-boot-starter-opentelemetry`, and the spans of Camel go through the SDK that Spring
+Boot creates and manages:
+
+[source,xml]
+----
+<dependency>
+    <groupId>org.springframework.boot</groupId>
+    <artifactId>spring-boot-starter-opentelemetry</artifactId>
+</dependency>
+----
+
+[source,properties]
+----
+# Spring Boot samples 10% of the traces by default
+management.tracing.sampling.probability = 1.0
+# shared by traces, metrics and logs; without an endpoint the spans are not exported
+management.opentelemetry.otlp.endpoint = http://localhost:4318
+# run the platform-http routes in the trace of the HTTP request
+spring.task.execution.propagate-context = true
+# metrics are scraped at /observe/metrics, do not send them with OTLP as well
+management.otlp.metrics.export.enabled = false
+----
+
+The settings of one signal, such as `management.opentelemetry.tracing.export.otlp.endpoint`, win over the shared
+`management.opentelemetry.otlp.*` settings. An executor bean of the application does not propagate the context by
+itself. See xref:starters/opentelemetry2.adoc#_usage[camel-opentelemetry2-starter] for the details of both.
+
 === Health detail exposure
 
 `/observe/health` uses `when-authorized`, the setting that shows the individual health indicators to an

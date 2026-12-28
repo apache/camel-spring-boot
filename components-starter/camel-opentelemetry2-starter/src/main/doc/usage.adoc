@@ -1,0 +1,76 @@
+=== Exporting the spans with Spring Boot
+
+The starter creates the spans of the routes, but does not export them: that needs a configured OpenTelemetry SDK, or the
+OpenTelemetry Java agent. With `spring-boot-starter-opentelemetry`, Spring Boot creates and manages the SDK. Camel uses
+its `Tracer` and `ContextPropagators` beans, so the spans of Camel and those of Spring go through the same sampler,
+processors and exporter:
+
+[source,xml]
+----
+<dependency>
+    <groupId>org.springframework.boot</groupId>
+    <artifactId>spring-boot-starter-opentelemetry</artifactId>
+</dependency>
+----
+
+[source,properties]
+----
+# the service.name of the spans
+spring.application.name=my-app
+# Spring Boot samples 10% of the traces by default
+management.tracing.sampling.probability=1.0
+# without an endpoint the spans are not exported
+management.opentelemetry.otlp.endpoint=http://localhost:4318
+# optional
+management.opentelemetry.otlp.headers.Authorization=Bearer my-token
+management.opentelemetry.otlp.compression=gzip
+----
+
+The `management.opentelemetry.otlp.*` settings are shared by traces, metrics and logs. Over HTTP, Spring Boot appends
+the path of the signal to the endpoint, such as `/v1/traces`. The settings of one signal win over the shared ones:
+
+* `management.opentelemetry.tracing.export.otlp.endpoint` is used for the traces as it is, so it needs the full path,
+such as `http://localhost:4318/v1/traces`
+* `management.opentelemetry.tracing.export.otlp.compression` replaces the shared compression
+* `management.opentelemetry.tracing.export.otlp.headers.*` are added to the shared headers, and win for the same name
+
+See https://docs.spring.io/spring-boot/reference/actuator/observability.html#actuator.observability.opentelemetry[OpenTelemetry Support]
+in the Spring Boot documentation for all the options.
+
+NOTE: `spring-boot-starter-opentelemetry` also exports the Micrometer metrics with OTLP, to `http://localhost:4318` if no
+endpoint is set. Set `management.otlp.metrics.export.enabled=false` if you do not want that.
+
+=== HTTP requests and the spans of the routes
+
+With xref:starters/platform-http.adoc[platform-http], an HTTP request gives two server spans: one from Spring MVC, and
+one from the Camel route. The route runs on a thread of a task executor, and by default that thread does not have the
+context of the request. So the route starts a trace of its own, unless the caller sends its trace context, for example
+in a `traceparent` header. To have both spans in the same trace, enable the context propagation of Spring Boot:
+
+[source,properties]
+----
+spring.task.execution.propagate-context=true
+----
+
+[width="100%",cols="2,2,4",options="header"]
+|===
+| `propagate-context` | Caller sends its trace context | Trace of the route
+| `false` (default) | no | A new trace, separate from the one of the Spring MVC span
+| `false` (default) | yes | The trace of the caller, as for the Spring MVC span
+| `true` | no | The trace of the Spring MVC span, which is the parent of the route span
+| `true` | yes | The trace of the caller, as for the Spring MVC span
+|===
+
+A `traceparent` header that is not valid is ignored, as if the caller did not send it.
+
+The property applies to the executors that Spring Boot builds. An executor bean of the application replaces
+`applicationTaskExecutor`, and does not propagate the context by itself: build it with the `ThreadPoolTaskExecutorBuilder`
+or `SimpleAsyncTaskExecutorBuilder` bean of Spring Boot, or set a `ContextPropagatingTaskDecorator` on it:
+
+[source,java]
+----
+@Bean
+ThreadPoolTaskExecutor routeExecutor(ThreadPoolTaskExecutorBuilder builder) {
+    return builder.threadNamePrefix("route-").build();
+}
+----
