@@ -145,6 +145,11 @@
       "sourceType": "org.apache.camel.spring.boot.vault.KubernetesConfigMapVaultConfigurationProperties"
     },
     {
+      "name": "camel.vault.spring-config",
+      "type": "org.apache.camel.spring.boot.vault.SpringCloudConfigVaultConfigurationProperties",
+      "sourceType": "org.apache.camel.spring.boot.vault.SpringCloudConfigVaultConfigurationProperties"
+    },
+    {
       "name": "management.endpoint.camel",
       "type": "org.apache.camel.spring.boot.actuate.console.CamelDevConsoleEndpoint",
       "sourceType": "org.apache.camel.spring.boot.actuate.console.CamelDevConsoleEndpoint"
@@ -2260,6 +2265,58 @@
       "description": "Define if we want to refresh the configmaps on update",
       "sourceType": "org.apache.camel.spring.boot.vault.KubernetesConfigMapVaultConfigurationProperties",
       "defaultValue": false
+    },
+    {
+      "name": "camel.vault.spring-config.label",
+      "type": "java.lang.String",
+      "description": "The label of the configuration to read, such as a git branch. When not set, the default label of the Config Server.",
+      "sourceType": "org.apache.camel.spring.boot.vault.SpringCloudConfigVaultConfigurationProperties"
+    },
+    {
+      "name": "camel.vault.spring-config.password",
+      "type": "java.lang.String",
+      "description": "The password for the HTTP basic authentication to the Spring Cloud Config Server.",
+      "sourceType": "org.apache.camel.spring.boot.vault.SpringCloudConfigVaultConfigurationProperties"
+    },
+    {
+      "name": "camel.vault.spring-config.profile",
+      "type": "java.lang.String",
+      "description": "The profile of the configuration to read. When not set, the active profiles of Spring Boot. Camel reads the configuration of the application in spring.application.name.",
+      "sourceType": "org.apache.camel.spring.boot.vault.SpringCloudConfigVaultConfigurationProperties"
+    },
+    {
+      "name": "camel.vault.spring-config.refresh-enabled",
+      "type": "java.lang.Boolean",
+      "description": "Whether to reload the CamelContext when a property that the spring-config: property placeholders have read changes on the Spring Cloud Config Server, which Camel checks every refreshPeriod.",
+      "sourceType": "org.apache.camel.spring.boot.vault.SpringCloudConfigVaultConfigurationProperties",
+      "defaultValue": false
+    },
+    {
+      "name": "camel.vault.spring-config.refresh-period",
+      "type": "java.lang.Long",
+      "description": "The period (millis) between the checks of the Spring Cloud Config Server for changed properties.",
+      "sourceType": "org.apache.camel.spring.boot.vault.SpringCloudConfigVaultConfigurationProperties",
+      "defaultValue": 30000
+    },
+    {
+      "name": "camel.vault.spring-config.token",
+      "type": "java.lang.String",
+      "description": "The token that Camel sends to the Spring Cloud Config Server in the X-Config-Token header, which the server passes on to its backend, such as HashiCorp Vault.",
+      "sourceType": "org.apache.camel.spring.boot.vault.SpringCloudConfigVaultConfigurationProperties"
+    },
+    {
+      "name": "camel.vault.spring-config.uris",
+      "type": "java.lang.String",
+      "description": "Comma separated list of Spring Config Server URIs",
+      "sourceType": "org.apache.camel.spring.boot.vault.SpringCloudConfigVaultConfigurationProperties",
+      "defaultValue": "http:\/\/localhost:8888"
+    },
+    {
+      "name": "camel.vault.spring-config.username",
+      "type": "java.lang.String",
+      "description": "The user name for the HTTP basic authentication to the Spring Cloud Config Server, used when password is set.",
+      "sourceType": "org.apache.camel.spring.boot.vault.SpringCloudConfigVaultConfigurationProperties",
+      "defaultValue": "user"
     },
     {
       "name": "management.endpoint.camel.access",
