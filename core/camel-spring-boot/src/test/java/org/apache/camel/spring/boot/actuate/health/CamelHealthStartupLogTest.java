@@ -25,6 +25,8 @@ import org.apache.camel.spring.boot.actuate.health.CamelHealthStartupLogAutoConf
 import org.junit.jupiter.api.Test;
 import org.slf4j.LoggerFactory;
 import org.springframework.boot.WebApplicationType;
+import org.springframework.boot.actuate.endpoint.EndpointFilter;
+import org.springframework.boot.actuate.endpoint.web.ExposableWebEndpoint;
 import org.springframework.boot.autoconfigure.AutoConfigurations;
 import org.springframework.boot.autoconfigure.EnableAutoConfiguration;
 import org.springframework.boot.builder.SpringApplicationBuilder;
@@ -32,6 +34,7 @@ import org.springframework.boot.test.context.FilteredClassLoader;
 import org.springframework.boot.test.context.runner.ApplicationContextRunner;
 import org.springframework.boot.web.server.context.WebServerInitializedEvent;
 import org.springframework.context.ConfigurableApplicationContext;
+import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -44,6 +47,16 @@ public class CamelHealthStartupLogTest {
     @Configuration
     @EnableAutoConfiguration
     public static class App {
+    }
+
+    @Configuration
+    @EnableAutoConfiguration
+    public static class HealthFilteredApp {
+
+        @Bean
+        EndpointFilter<ExposableWebEndpoint> excludeHealth() {
+            return endpoint -> !"health".equals(endpoint.getEndpointId().toLowerCaseString());
+        }
     }
 
     @Test
@@ -88,6 +101,22 @@ public class CamelHealthStartupLogTest {
                         .containsExactly("Health service enabled on port "
                                          + ctx.getEnvironment().getProperty("local.server.port")
                                          + " with path /actuator/status"));
+    }
+
+    @Test
+    void logsPathMappingWithLeadingSlash() {
+        run(new String[] { "server.port=0", "management.endpoints.web.path-mapping.health=/status" },
+                (ctx, messages) -> assertThat(messages)
+                        .containsExactly("Health service enabled on port "
+                                         + ctx.getEnvironment().getProperty("local.server.port")
+                                         + " with path /actuator/status"));
+    }
+
+    @Test
+    void doesNotFailWhenHealthIsNotAWebEndpoint() {
+        // PathMappedEndpoints#getPath returns null when an EndpointFilter excludes health
+        run(HealthFilteredApp.class, WebApplicationType.SERVLET, new String[] { "server.port=0" },
+                (ctx, messages) -> assertThat(messages).isEmpty());
     }
 
     @Test
@@ -145,12 +174,16 @@ public class CamelHealthStartupLogTest {
     }
 
     private static void run(WebApplicationType type, String[] properties, Verifier verifier) {
+        run(App.class, type, properties, verifier);
+    }
+
+    private static void run(Class<?> app, WebApplicationType type, String[] properties, Verifier verifier) {
         Logger logger = (Logger) LoggerFactory.getLogger(HealthStartupLogListener.class);
         ListAppender<ILoggingEvent> appender = new ListAppender<>();
         appender.start();
         // the appender is attached from an initializer, that is after Spring Boot has initialized the logging system,
         // so it sees the whole startup
-        try (ConfigurableApplicationContext ctx = new SpringApplicationBuilder(App.class)
+        try (ConfigurableApplicationContext ctx = new SpringApplicationBuilder(app)
                 .web(type)
                 .properties(properties)
                 .initializers(c -> logger.addAppender(appender))
