@@ -1,0 +1,23 @@
+=== Forwarded headers of a proxy
+
+Behind a proxy, `CamelHttpUrl` has the scheme and the host with which the proxy calls the application. With the
+`framework` strategy of Spring Boot it has the ones that the client used, taken from the headers that the proxy sets:
+
+[source,properties]
+----
+server.request.header.forwarded.strategy=framework
+----
+
+This reads the `+X-Forwarded-*+` headers, except `X-Forwarded-Prefix`. Two more properties are for proxies that set other
+headers:
+
+* `server.request.header.forwarded.use-prefix=true` also reads `X-Forwarded-Prefix`, the path prefix that the proxy
+  removed. It takes the place of `server.servlet.context-path` in `CamelHttpUrl` and `CamelHttpUri`.
+* `server.request.header.forwarded.naming=rfc-7239` reads the scheme and the host from the `Forwarded` header (RFC 7239)
+  instead.
+
+`CamelHttpPath` and the path parameters are the same with and without these properties. The route does not get the
+forwarded headers as message headers, as Spring removes them from the request.
+
+IMPORTANT: Enable this only behind a proxy that removes the `Forwarded` header and all the `+X-Forwarded-*+` headers of
+the client, and sets its own. Otherwise a client can set the address that your routes see.
