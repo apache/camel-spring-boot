@@ -134,6 +134,18 @@ public class SpringBootPlatformHttpQueryMethodTest {
         assertEquals(405, send("POST", "/query-only", "application/json", BodyPublishers.ofString(JSON)).statusCode());
     }
 
+    @ParameterizedTest
+    @ValueSource(strings = { "/any-consumes", "/query-consumes" })
+    void consumes(String path) throws Exception {
+        assertResponse(200, "text " + JSON + ", header null",
+                query(path, "application/json", BodyPublishers.ofString(JSON)));
+
+        assertUnsupportedMediaType(query(path, "text/plain", BodyPublishers.ofString(JSON)));
+        assertUnsupportedMediaType(query(path, "application/x-www-form-urlencoded", BodyPublishers.ofString(FORM)));
+        assertUnsupportedMediaType(query(path, null, BodyPublishers.ofString(JSON)));
+        assertUnsupportedMediaType(query(path, null, chunked(JSON)));
+    }
+
     /**
      * The message body for a form when populateBodyWithForm is false: the filter has read the form, and the fields are
      * only in the message headers.
@@ -151,19 +163,26 @@ public class SpringBootPlatformHttpQueryMethodTest {
         assertEquals(body, response.body());
     }
 
+    private static void assertUnsupportedMediaType(HttpResponse<String> response) {
+        assertEquals(415, response.statusCode());
+        // Spring MVC tells the client which content types a QUERY can have
+        assertEquals("application/json", response.headers().firstValue("Accept-Query").orElse(null));
+    }
+
     private HttpResponse<String> query(String path, String contentType, BodyPublisher body) throws Exception {
         return send("QUERY", path, contentType, body);
     }
 
     private HttpResponse<String> send(String method, String path, String contentType, BodyPublisher body) throws Exception {
-        HttpRequest request = HttpRequest.newBuilder()
+        HttpRequest.Builder request = HttpRequest.newBuilder()
                 .uri(URI.create("http://localhost:" + env.getRequiredProperty("local.server.port") + path))
                 .version(HttpClient.Version.HTTP_1_1)
-                .header("Content-Type", contentType)
-                .method(method, body)
-                .build();
+                .method(method, body);
+        if (contentType != null) {
+            request.header("Content-Type", contentType);
+        }
         try (HttpClient client = HttpClient.newHttpClient()) {
-            return client.send(request, BodyHandlers.ofString());
+            return client.send(request.build(), BodyHandlers.ofString());
         }
     }
 
@@ -198,7 +217,10 @@ public class SpringBootPlatformHttpQueryMethodTest {
                     from("platform-http:/headers/{id}")
                             .setBody(simple("id ${header.id}, name ${header.name}, CamelFileName ${header.CamelFileName}"))
                             .removeHeaders("*");
+                    from("platform-http:/any-consumes?consumes=application/json").process(this::describeBody);
                     from("platform-http:/query-only?httpMethodRestrict=QUERY").process(this::describeBody);
+                    from("platform-http:/query-consumes?httpMethodRestrict=QUERY&consumes=application/json")
+                            .process(this::describeBody);
                     from("platform-http:/get-only?httpMethodRestrict=GET").process(this::describeBody);
                 }
 
