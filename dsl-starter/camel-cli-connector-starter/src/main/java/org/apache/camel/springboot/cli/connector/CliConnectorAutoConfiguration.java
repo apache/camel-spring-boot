@@ -31,7 +31,9 @@ import org.springframework.boot.autoconfigure.AutoConfigureBefore;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
+import org.springframework.boot.ssl.SslBundle;
 import org.springframework.boot.ssl.SslBundles;
+import org.springframework.context.ApplicationContext;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Conditional;
 import org.springframework.context.annotation.Configuration;
@@ -111,17 +113,28 @@ public class CliConnectorAutoConfiguration {
         @Bean
         @ConditionalOnMissingBean(CliWebSocketClient.class)
         public CliWebSocketClient cliWebSocketClient(
-                CliConnectorConfiguration config, ObjectProvider<SslBundles> sslBundles) {
-            String bundle = config.getWebsocket().getSslBundle();
-            if (bundle == null || bundle.isBlank()) {
+                CliConnectorConfiguration config, ObjectProvider<SslBundles> sslBundles, ApplicationContext context) {
+            String name = config.getWebsocket().getSslBundle();
+            if (name == null || name.isBlank()) {
                 return new SpringCliWebSocketClient();
             }
             SslBundles bundles = sslBundles.getIfAvailable();
             if (bundles == null) {
                 throw new IllegalStateException(
-                        "camel.cli.websocket.ssl-bundle=" + bundle + " but there are no SSL bundles (spring.ssl.bundle)");
+                        "camel.cli.websocket.ssl-bundle=" + name + " but there are no SSL bundles (spring.ssl.bundle)");
             }
-            return new SpringCliWebSocketClient(bundles.getBundle(bundle).createSslContext());
+            SslBundle bundle = bundles.getBundle(name);
+            if (!OnSpringWebSocketClientCondition.isSslContextUsed(context.getClassLoader())) {
+                if ("websocket".equalsIgnoreCase(config.getTransport())) {
+                    LOG.warn("camel.cli.websocket.ssl-bundle={} is ignored: the Jetty WebSocket client does not use it, and"
+                             + " trusts the JVM default trust store",
+                            name);
+                }
+                // do not check options that have no effect
+                return new SpringCliWebSocketClient(bundle.createSslContext());
+            }
+            return new SpringCliWebSocketClient(
+                    SslBundleOptions.of(name, bundle, bundle::createSslContext).apply(bundle.createSslContext()));
         }
     }
 }

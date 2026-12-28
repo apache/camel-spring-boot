@@ -34,6 +34,8 @@ class OnSpringWebSocketClientCondition extends SpringBootCondition {
 
     static final String CLIENT_CLASS = "org.springframework.web.socket.client.standard.StandardWebSocketClient";
     static final String PROVIDER_CLASS = "jakarta.websocket.ContainerProvider";
+    // does not use the SSLContext of the ClientEndpointConfig (Jetty 12.1), as Tomcat, Undertow and Tyrus do
+    private static final String JETTY_PACKAGE = "org.eclipse.jetty.";
 
     @Override
     public ConditionOutcome getMatchOutcome(ConditionContext context, AnnotatedTypeMetadata metadata) {
@@ -53,6 +55,26 @@ class OnSpringWebSocketClientCondition extends SpringBootCondition {
         return missing(classLoader) == null;
     }
 
+    /**
+     * Whether the Jakarta WebSocket implementation connects with the SSLContext that the Spring WebSocket client has.
+     */
+    static boolean isSslContextUsed(ClassLoader classLoader) {
+        try {
+            Class<?> provider = findProvider(classLoader);
+            return provider == null || !provider.getName().startsWith(JETTY_PACKAGE);
+        } catch (ClassNotFoundException | ServiceConfigurationError | LinkageError e) {
+            return true;
+        }
+    }
+
+    /**
+     * The provider that ContainerProvider.getWebSocketContainer() uses, looked up without creating it, or null.
+     */
+    private static Class<?> findProvider(ClassLoader classLoader) throws ClassNotFoundException {
+        Class<?> provider = ClassUtils.forName(PROVIDER_CLASS, classLoader);
+        return ServiceLoader.load(provider, classLoader).stream().findFirst().map(ServiceLoader.Provider::type).orElse(null);
+    }
+
     private static String missing(ClassLoader classLoader) {
         if (!ClassUtils.isPresent(CLIENT_CLASS, classLoader)) {
             return "spring-websocket not found";
@@ -60,10 +82,8 @@ class OnSpringWebSocketClientCondition extends SpringBootCondition {
         if (!ClassUtils.isPresent(PROVIDER_CLASS, classLoader)) {
             return "Jakarta WebSocket API not found";
         }
-        // as ContainerProvider.getWebSocketContainer() looks it up, without creating it
         try {
-            Class<?> provider = ClassUtils.forName(PROVIDER_CLASS, classLoader);
-            if (ServiceLoader.load(provider, classLoader).stream().findFirst().isEmpty()) {
+            if (findProvider(classLoader) == null) {
                 return "no Jakarta WebSocket implementation (" + PROVIDER_CLASS + " service) found";
             }
         } catch (ClassNotFoundException | ServiceConfigurationError | LinkageError e) {

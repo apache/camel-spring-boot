@@ -38,11 +38,15 @@ import jakarta.websocket.server.ServerContainer;
 import jakarta.websocket.server.ServerEndpointConfig;
 
 import org.apache.catalina.Context;
+import org.apache.catalina.connector.Connector;
 import org.apache.catalina.startup.Tomcat;
 import org.apache.camel.util.json.JsonObject;
 import org.apache.camel.util.json.Jsoner;
 import org.apache.tomcat.util.descriptor.web.FilterDef;
 import org.apache.tomcat.util.descriptor.web.FilterMap;
+import org.apache.tomcat.util.net.SSLHostConfig;
+import org.apache.tomcat.util.net.SSLHostConfigCertificate;
+import org.apache.tomcat.util.net.SSLSupport;
 import org.apache.tomcat.websocket.server.WsSci;
 import org.springframework.util.FileSystemUtils;
 
@@ -61,16 +65,32 @@ class ToolServer implements AutoCloseable {
      * When set, sent to every connection once open.
      */
     volatile String greeting;
+    /**
+     * The TLS protocol and cipher of the last handshake.
+     */
+    volatile String negotiated;
     int port;
     private Path baseDir;
     private Tomcat tomcat;
+    private String[] tlsProtocols;
+
+    /**
+     * Listens on wss:// with these protocols, and the certificate of localhost.p12.
+     */
+    ToolServer tls(String... protocols) {
+        this.tlsProtocols = protocols;
+        return this;
+    }
 
     ToolServer start() throws Exception {
         tomcat = new Tomcat();
         baseDir = Files.createTempDirectory("tool-server");
         tomcat.setBaseDir(baseDir.toString());
         tomcat.setPort(0);
-        tomcat.getConnector();
+        Connector connector = tomcat.getConnector();
+        if (tlsProtocols != null) {
+            configureTls(connector);
+        }
         Context ctx = tomcat.addContext("", null);
         Tomcat.addServlet(ctx, "default", new HttpServlet() {
         });
@@ -79,6 +99,8 @@ class ToolServer implements AutoCloseable {
         FilterDef auth = new FilterDef();
         auth.setFilterName("auth");
         auth.setFilter((request, response, chain) -> {
+            negotiated = request.getAttribute(SSLSupport.SECURE_PROTOCOL_KEY) + " "
+                         + request.getAttribute(SSLSupport.CIPHER_SUITE_KEY);
             String header = ((HttpServletRequest) request).getHeader("Authorization");
             if (requiredToken != null && !("Bearer " + requiredToken).equals(header)) {
                 ((HttpServletResponse) response).sendError(401);
@@ -115,8 +137,21 @@ class ToolServer implements AutoCloseable {
         return this;
     }
 
+    private void configureTls(Connector connector) {
+        SSLHostConfig host = new SSLHostConfig();
+        host.setProtocols(String.join("+", tlsProtocols));
+        SSLHostConfigCertificate certificate = new SSLHostConfigCertificate(host, SSLHostConfigCertificate.Type.UNDEFINED);
+        certificate.setCertificateKeystoreFile(ToolServer.class.getResource("/localhost.p12").toString());
+        certificate.setCertificateKeystorePassword("changeit");
+        host.addCertificate(certificate);
+        connector.setSecure(true);
+        connector.setScheme("https");
+        connector.setProperty("SSLEnabled", "true");
+        connector.addSslHostConfig(host);
+    }
+
     String url() {
-        return "ws://127.0.0.1:" + port + "/connect?executionId=it-1";
+        return (tlsProtocols != null ? "wss" : "ws") + "://127.0.0.1:" + port + "/connect?executionId=it-1";
     }
 
     void send(JsonObject frame) throws IOException {
