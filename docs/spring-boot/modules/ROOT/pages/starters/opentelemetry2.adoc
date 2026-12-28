@@ -88,9 +88,10 @@ spring.task.execution.propagate-context=true
 
 A `traceparent` header that is not valid is ignored, as if the caller did not send it.
 
-The property applies to the executors that Spring Boot builds. An executor bean of the application replaces
-`applicationTaskExecutor`, and does not propagate the context by itself: build it with the `ThreadPoolTaskExecutorBuilder`
-or `SimpleAsyncTaskExecutorBuilder` bean of Spring Boot, or set a `ContextPropagatingTaskDecorator` on it:
+The property applies to the executors that Spring Boot builds. By default (`spring.task.execution.mode=auto`), an executor
+bean of the application replaces `applicationTaskExecutor`, and does not propagate the context by itself: build it with
+the `ThreadPoolTaskExecutorBuilder` or `SimpleAsyncTaskExecutorBuilder` bean of Spring Boot, or set a
+`ContextPropagatingTaskDecorator` on it:
 
 [source,java]
 ----
@@ -99,6 +100,10 @@ ThreadPoolTaskExecutor routeExecutor(ThreadPoolTaskExecutorBuilder builder) {
     return builder.threadNamePrefix("route-").build();
 }
 ----
+
+The name of the bean does not matter: `platform-http` uses the `DelegatingSecurityContextAsyncTaskExecutor` of Spring
+Security if there is one, or else the first `ThreadPoolTaskExecutor` or `SimpleAsyncTaskExecutor` bean. With virtual
+threads enabled, it uses a `SimpleAsyncTaskExecutor` before a `ThreadPoolTaskExecutor`.
 
 == Spring Boot Auto-Configuration
 

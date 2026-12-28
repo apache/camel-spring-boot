@@ -16,12 +16,11 @@
  */
 package org.apache.camel.opentelemetry2.starter;
 
-import java.util.Set;
-
 import io.opentelemetry.api.trace.SpanId;
 import org.junit.jupiter.api.Test;
 import org.springframework.test.context.TestPropertySource;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -48,7 +47,7 @@ class OpenTelemetry2ContextPropagationTest extends OpenTelemetry2TestSupport {
         assertEquals(REMOTE_SPAN_ID, springServerSpan().getParentSpanId());
         assertEquals(REMOTE_TRACE_ID, camelServerSpan().getTraceId());
         // The parent is the span of the caller now, and the span of Spring MVC if CAMEL-28946 changes that
-        assertTrue(Set.of(REMOTE_SPAN_ID, springServerSpan().getSpanId()).contains(camelServerSpan().getParentSpanId()));
+        assertThat(camelServerSpan().getParentSpanId()).isIn(REMOTE_SPAN_ID, springServerSpan().getSpanId());
     }
 
     @Test
