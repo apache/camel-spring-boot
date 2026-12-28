@@ -10,6 +10,8 @@ The HTTP starter provides Spring Boot auto-configuration for the Camel HTTP comp
 
 This starter supports Spring Boot SSL Bundles (3.1+) for configuring SSL/TLS on HTTP connections by using the configured Bundle.
 
+The bundle is set on the `http` and `https` components, for all their endpoints that have no `sslContextParameters` of their own. These endpoints use HTTPS, also when the URI starts with `http`. A `clientConnectionManager` that is set on the component has a TLS configuration of its own, so the bundle is not used then: the starter logs a warning. The application does not start when there is no bundle with the configured name.
+
 === Configuration
 
 [source,yaml]

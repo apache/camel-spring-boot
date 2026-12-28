@@ -28,13 +28,16 @@ import org.apache.camel.support.jsse.SSLContextParameters;
 import org.apache.hc.client5.http.io.HttpClientConnectionManager;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnBean;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnClass;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
+import org.springframework.boot.autoconfigure.ssl.SslAutoConfiguration;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.boot.ssl.SslBundle;
 import org.springframework.boot.ssl.SslBundles;
+import org.springframework.context.annotation.Lazy;
 
 import jakarta.annotation.PostConstruct;
 
@@ -48,30 +51,33 @@ import jakarta.annotation.PostConstruct;
  * is recreated so new connections use the updated certificates.
  * <p>
  * <b>Activation:</b> Enabled when property {@code camel.component.http.ssl-bundle} is configured.
+ * The application does not start when there is no bundle with that name.
  * <p>
  * <b>Hot-Reload:</b> Opt-in feature controlled by {@code camel.component.http.ssl-bundle-hot-reload}.
  *
  * @see HttpComponentSslBundleConfigurationProperties
  * @see org.springframework.boot.ssl.SslBundles
  */
-@AutoConfiguration(after = {CamelAutoConfiguration.class, HttpComponentAutoConfiguration.class})
+@AutoConfiguration(after = {CamelAutoConfiguration.class, HttpComponentAutoConfiguration.class, SslAutoConfiguration.class})
 @ConditionalOnClass({SslBundles.class, HttpComponent.class})
-@ConditionalOnBean({SslBundles.class, CamelContext.class})
+@ConditionalOnBean(CamelContext.class)
 @ConditionalOnProperty(prefix = "camel.component.http", name = "ssl-bundle")
 @EnableConfigurationProperties(HttpComponentSslBundleConfigurationProperties.class)
+// no other bean needs this one: with spring.main.lazy-initialization the bundle would never be applied
+@Lazy(false)
 public class HttpComponentSslBundleAutoConfiguration {
 
     private static final Logger LOG = LoggerFactory.getLogger(HttpComponentSslBundleAutoConfiguration.class);
 
-    private final SslBundles sslBundles;
+    private final ObjectProvider<SslBundles> sslBundlesProvider;
     private final CamelContext camelContext;
     private final HttpComponentSslBundleConfigurationProperties configuration;
 
     public HttpComponentSslBundleAutoConfiguration(
-            SslBundles sslBundles,
+            ObjectProvider<SslBundles> sslBundlesProvider,
             CamelContext camelContext,
             HttpComponentSslBundleConfigurationProperties configuration) {
-        this.sslBundles = sslBundles;
+        this.sslBundlesProvider = sslBundlesProvider;
         this.camelContext = camelContext;
         this.configuration = configuration;
     }
@@ -82,6 +88,15 @@ public class HttpComponentSslBundleAutoConfiguration {
     @PostConstruct
     public void configureSslBundle() {
         String bundleName = configuration.getSslBundle();
+        if (bundleName == null || bundleName.isBlank()) {
+            return;
+        }
+        // not a condition of this class: the option would be ignored without a word
+        SslBundles sslBundles = sslBundlesProvider.getIfAvailable();
+        if (sslBundles == null) {
+            throw new IllegalStateException(
+                    "camel.component.http.ssl-bundle=" + bundleName + " but there are no SSL bundles (spring.ssl.bundle)");
+        }
         SslBundle bundle = sslBundles.getBundle(bundleName);
 
         configureComponent("http", bundleName, bundle);
@@ -103,6 +118,10 @@ public class HttpComponentSslBundleAutoConfiguration {
     private void configureComponent(String name, String bundleName, SslBundle bundle) {
         HttpComponent component = camelContext.getComponent(name, HttpComponent.class);
         if (component != null) {
+            if (component.getClientConnectionManager() != null) {
+                LOG.warn("camel.component.http.ssl-bundle={} is not used by the {} component: its clientConnectionManager has"
+                         + " a TLS configuration of its own", bundleName, name);
+            }
             LOG.info("Configuring {} component with SSL bundle: {}", name, bundleName);
             applySslBundle(component, bundle);
         }
