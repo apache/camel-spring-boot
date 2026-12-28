@@ -35,6 +35,7 @@ import org.springframework.security.web.SecurityFilterChain;
 import static io.restassured.RestAssured.given;
 import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.emptyString;
+import static org.hamcrest.Matchers.equalTo;
 import static org.hamcrest.Matchers.not;
 
 @EnableAutoConfiguration
@@ -78,6 +79,15 @@ public class SpringBootPlatformHttpCorsTest {
 
                     from("platform-http:/cors?httpMethodRestrict=GET,POST")
                             .transform().constant("cors");
+
+                    from("rest:options:/rest-options")
+                            .transform().constant("rest-options");
+
+                    from("platform-http:/options-only?httpMethodRestrict=OPTIONS")
+                            .transform().constant("options-only");
+
+                    from("platform-http:/cors-all?httpMethodRestrict=all")
+                            .transform().constant("cors-all");
                 }
             };
         }
@@ -141,6 +151,54 @@ public class SpringBootPlatformHttpCorsTest {
             .header("Access-Control-Allow-Methods", containsString(method))
             .header("Access-Control-Allow-Headers", containsString(headers))
             .header("Access-Control-Max-Age", RestConfiguration.CORS_ACCESS_CONTROL_MAX_AGE)
+            .body(emptyString());
+    }
+
+    @Test
+    public void restVerbIsTheOnlyMethod() {
+        given()
+            .when()
+            .get("/rest")
+            .then()
+            .statusCode(405);
+    }
+
+    @Test
+    public void optionsAsTheOnlyMethodIsServedByTheRoute() {
+        // with CORS the verbs of this consumer are OPTIONS,OPTIONS
+        given()
+            .when()
+            .options("/rest-options")
+            .then()
+            .statusCode(200)
+            .body(equalTo("rest-options"));
+
+        given()
+            .when()
+            .options("/options-only")
+            .then()
+            .statusCode(200)
+            .body(equalTo("options-only"));
+    }
+
+    @Test
+    public void allMethods() {
+        given()
+            .when()
+            .delete("/cors-all")
+            .then()
+            .statusCode(200)
+            .body(equalTo("cors-all"));
+
+        given()
+            .header("Origin", "http://custom.origin.springboot")
+            .header("Access-Control-Request-Method", "DELETE")
+            .when()
+            .options("/cors-all")
+            .then()
+            .statusCode(200)
+            .header("Access-Control-Allow-Origin", "*")
+            .header("Access-Control-Allow-Methods", containsString("DELETE"))
             .body(emptyString());
     }
 
