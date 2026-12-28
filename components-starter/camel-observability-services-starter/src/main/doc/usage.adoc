@@ -22,7 +22,7 @@ configuration:
 | `management.endpoints.web.base-path` | `/observe` | Replaces the `/actuator` base path.
 | `management.endpoints.web.path-mapping.prometheus` | `metrics` | Serves the Prometheus endpoint at `/observe/metrics`.
 | `camel.metrics.log-metrics-on-shutdown` | `true` | Dumps a metrics summary to the log when the application stops.
-| `camel.metrics.log-metrics-on-shutdown-filters` | `app.info,camel.exchanges.*,process.cpu.usage,jvm.memory.max,jvm.memory.used` | Which metrics that summary contains.
+| `camel.metrics.log-metrics-on-shutdown-filters` | `app.info,camel.exchanges.*,process.cpu.usage,jvm.memory.max,jvm.memory.used` | Which metrics that summary contains. See <<Shutdown summary with OpenTelemetry conventions>>.
 | `camel.metrics.log-metrics-on-shutdown-format` | `prometheus` | Format of that summary.
 | `camel.opentelemetry2.enabled` | `true` | Enables the OpenTelemetry tracing instrumentation.
 | `management.endpoint.health.probes.enabled` | `true` | Enables the liveness and readiness health groups.
@@ -34,6 +34,19 @@ configuration:
 | `management.endpoint.health.group.ready.include` | `readinessState,camelReadinessState` | Contents of `/observe/health/ready`.
 | `management.endpoint.health.group.ready.show-details` | `always` | See <<Health detail exposure>>.
 |===
+
+=== Shutdown summary with OpenTelemetry conventions
+
+The default filter of the summary is shared with the other Camel runtimes, and has the Micrometer names of the metrics.
+With `management.observations.conventions=open-telemetry`, Spring Boot registers `jvm.cpu.recent_utilization` instead of
+`process.cpu.usage`, and `jvm.memory.limit` instead of `jvm.memory.max`, so the summary has neither the CPU load nor the
+memory limit. Set the filter together with the conventions to have them:
+
+[source,properties]
+----
+management.observations.conventions=open-telemetry
+camel.metrics.log-metrics-on-shutdown-filters=app.info,camel.exchanges.*,jvm.cpu.recent_utilization,jvm.memory.limit,jvm.memory.used
+----
 
 === Health detail exposure
 
