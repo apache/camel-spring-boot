@@ -24,6 +24,7 @@ import org.apache.camel.component.platform.http.PlatformHttpEndpoint;
 import org.apache.camel.component.platform.http.PlatformHttpListener;
 import org.apache.camel.component.platform.http.spi.PlatformHttpEngine;
 import org.apache.camel.spi.RestConfiguration;
+import org.apache.camel.support.http.HttpMethodRestrictHelper;
 import org.apache.camel.util.ReflectionHelper;
 import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.cors.CorsConfiguration;
@@ -150,28 +151,35 @@ public class CamelRequestHandlerMapping extends RequestMappingHandlerMapping imp
 
         // allowed methods from model or endpoint
         List<RequestMethod> methods = new ArrayList<>();
-        String verbs = model.getVerbs();
-        if (verbs == null && model.getConsumer() != null) {
+        String restrict = model.getVerbs();
+        if (restrict == null && model.getConsumer() != null) {
             PlatformHttpEndpoint endpoint = (PlatformHttpEndpoint) model.getConsumer().getEndpoint();
-            verbs = endpoint.getHttpMethodRestrict();
-            if (verbs == null) {
-                Collections.addAll(methods, RequestMethod.values());
-            }
+            restrict = endpoint.getHttpMethodRestrict();
         }
-        if (verbs != null) {
-            for (String v : model.getVerbs().split(",")) {
+        List<String> verbs = HttpMethodRestrictHelper.parse(restrict);
+        if (verbs == null) {
+            // not restricted, or the value all
+            Collections.addAll(methods, RequestMethod.values());
+        } else {
+            for (String v : verbs) {
                 RequestMethod rm = RequestMethod.resolve(v);
+                if (rm == null) {
+                    // an unknown method is a configuration error: the endpoint is not registered
+                    throw new IllegalArgumentException(
+                            "Unsupported HTTP method '" + v + "' in verbs '" + restrict + "' for uri: " + model.getUri());
+                }
                 methods.add(rm);
             }
         }
 
-        if (component.getCamelContext().getRestConfiguration().isEnableCORS()) {
+        if (component.getCamelContext().getRestConfiguration().isEnableCORS() && methods.size() > 1) {
             // when CORS is enabled Camel adds OPTIONS by default in httpMethodsRestrict
             // which causes multiple registration of OPTIONS endpoints in spring.
             // this causes issues when unregistering endpoints because others share
             // the same handler (the consumer) so they get unregistered as well.
             // removing the OPTIONS mappings maintains the intended behavior
             // of this verb while avoiding this issue.
+            // OPTIONS as the only method is the verb of the consumer itself, and stays.
             methods.remove(RequestMethod.OPTIONS);
         }
 
