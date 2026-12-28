@@ -703,6 +703,14 @@ Finally, http://localhost:8080/actuator/health/liveness will show the updated pr
 
 == Actuator endpoints
 
+When the `health` endpoint is exposed over HTTP, Camel logs at startup the port and the path where it is served, for
+example `Health service enabled on port 8080 with path /actuator/health`. Tools can rely on this message. The path
+follows the Spring Boot configuration: the management base path (`management.server.base-path`) on a separate
+management port, or the application context path (`server.servlet.context-path`, `spring.mvc.servlet.path` or
+`spring.webflux.base-path`) on the same port, then `management.endpoints.web.base-path` and the path mapping of the
+endpoint. Nothing is logged when the endpoint is not exposed over HTTP, for example when it is exposed only over JMX, or
+when `management.server.port=-1` disables the management server.
+
 With `spring-boot-starter-actuator` on the classpath, Camel adds the following actuator endpoints:
 
 [width="100%",cols="1m,3",options="header"]

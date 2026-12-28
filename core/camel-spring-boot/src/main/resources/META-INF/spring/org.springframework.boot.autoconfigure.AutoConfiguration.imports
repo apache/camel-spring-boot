@@ -23,6 +23,7 @@ org.apache.camel.spring.boot.actuate.endpoint.CamelRoutesEndpointAutoConfigurati
 org.apache.camel.spring.boot.actuate.health.AsyncHealthIndicatorAutoConfiguration
 org.apache.camel.spring.boot.actuate.health.CamelHealthCheckAutoConfiguration
 org.apache.camel.spring.boot.actuate.health.CamelAvailabilityCheckAutoConfiguration
+org.apache.camel.spring.boot.actuate.health.CamelHealthStartupLogAutoConfiguration
 org.apache.camel.spring.boot.actuate.info.CamelInfoAutoConfiguration
 org.apache.camel.spring.boot.cluster.ClusteredRouteControllerAutoConfiguration
 org.apache.camel.spring.boot.errorregistry.CamelErrorRegistryAutoConfiguration
