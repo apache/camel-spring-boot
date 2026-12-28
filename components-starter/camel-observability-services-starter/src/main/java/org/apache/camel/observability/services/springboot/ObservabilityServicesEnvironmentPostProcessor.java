@@ -47,7 +47,11 @@ public class ObservabilityServicesEnvironmentPostProcessor implements Environmen
         defaults.put("management.endpoints.web.path-mapping.prometheus", "metrics");
         // Metrics
         defaults.put("camel.metrics.log-metrics-on-shutdown", "true");
-        defaults.put("camel.metrics.log-metrics-on-shutdown-filters", "app.info,camel.exchanges.*,process.cpu.usage,jvm.memory.max,jvm.memory.used");
+        // both names of the CPU load and of the memory limit: the first one is registered by default, the second one with
+        // management.observations.conventions=open-telemetry
+        defaults.put("camel.metrics.log-metrics-on-shutdown-filters",
+                "app.info,camel.exchanges.*,process.cpu.usage,jvm.cpu.recent_utilization,"
+                        + "jvm.memory.max,jvm.memory.limit,jvm.memory.used");
         defaults.put("camel.metrics.log-metrics-on-shutdown-format", "prometheus");
         // Opentelemetry
         defaults.put("camel.opentelemetry2.enabled", "true");
