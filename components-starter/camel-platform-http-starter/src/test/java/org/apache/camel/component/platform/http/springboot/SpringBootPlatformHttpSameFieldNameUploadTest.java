@@ -36,6 +36,7 @@ import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
 import org.springframework.security.web.SecurityFilterChain;
 
+import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
 import java.util.Map;
@@ -90,6 +91,19 @@ public class SpringBootPlatformHttpSameFieldNameUploadTest {
                         .multiPart("files", "c.txt", "C".getBytes())));
     }
 
+    @Test
+    void bodyIsNotSetWhenOnlyOneOfTheFilesIsAccepted() {
+        assertEquals("size=1 files=a.txt:A body=false",
+                upload("/text", given().multiPart("files", "a.txt", "A".getBytes())
+                        .multiPart("files", "b.exe", "B".getBytes())));
+    }
+
+    @Test
+    void contentTypeIsNotTakenFromTheFileName() {
+        assertEquals("application/octet-stream",
+                upload("/contentType", given().multiPart("files", "a.txt", "A".getBytes(), "text/plain")));
+    }
+
     private static String upload(String path, RequestSpecification form) {
         return form.post(path).then().statusCode(200).extract().asString();
     }
@@ -99,8 +113,10 @@ public class SpringBootPlatformHttpSameFieldNameUploadTest {
         StringBuilder reply = new StringBuilder("size=" + message.getHeader(Exchange.ATTACHMENTS_SIZE));
         for (Map.Entry<String, DataHandler> entry : message.getAttachments().entrySet()) {
             DataHandler data = entry.getValue();
-            String content = new String(data.getInputStream().readAllBytes(), StandardCharsets.UTF_8);
-            reply.append(' ').append(entry.getKey()).append('=').append(data.getName()).append(':').append(content);
+            try (InputStream in = data.getInputStream()) {
+                String content = new String(in.readAllBytes(), StandardCharsets.UTF_8);
+                reply.append(' ').append(entry.getKey()).append('=').append(data.getName()).append(':').append(content);
+            }
         }
         message.setBody(reply.append(" body=").append(message.getBody() instanceof Path).toString());
     }
@@ -124,6 +140,9 @@ public class SpringBootPlatformHttpSameFieldNameUploadTest {
                             .process(SpringBootPlatformHttpSameFieldNameUploadTest::replyWithAttachments);
                     from("platform-http:/text?fileNameExtWhitelist=txt")
                             .process(SpringBootPlatformHttpSameFieldNameUploadTest::replyWithAttachments);
+                    from("platform-http:/contentType")
+                            .process(e -> e.getMessage().setBody(e.getMessage(AttachmentMessage.class)
+                                    .getAttachment("files").getContentType()));
                 }
             };
         }

@@ -182,8 +182,15 @@ public class SpringBootPlatformHttpBinding extends DefaultHttpBinding {
                     File uploadedFile = uploadedTmpFile.toFile();
                     // a file input with no file chosen has an empty file name
                     String dataName = fileName != null && !fileName.isEmpty() ? fileName : name;
-                    am.addAttachment(AttachmentHelper.uniqueAttachmentName(am, name),
-                            new DataHandler(new CamelFileDataSource(uploadedFile, dataName)));
+                    // the content type is detected from the field name, as the one of the file name can make
+                    // DataHandler.getContent() decode the content
+                    CamelFileDataSource dataSource = new CamelFileDataSource(uploadedFile, name) {
+                        @Override
+                        public String getName() {
+                            return dataName;
+                        }
+                    };
+                    am.addAttachment(AttachmentHelper.uniqueAttachmentName(am, name), new DataHandler(dataSource));
                     size++;
 
                     // populate body in case there is only one attachment

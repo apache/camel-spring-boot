@@ -56,12 +56,15 @@ The attachments are keyed by the form field name. When several files have the sa
 `<input type="file" name="files" multiple>`, the first one is the attachment `files`, and the next ones are `files[1]`,
 `files[2]` and so on. The `CamelAttachmentsSize` header is the number of attachments. `DataHandler.getName()` is the file
 name that the client sent, or the field name when the client sends an empty file name. As the client chooses this name, do
-not use it as a file path without a check.
+not use it as a file path without a check. The content type of an attachment is not taken from this file name or from the
+request, so it is normally `application/octet-stream`.
 
 Every accepted multipart file upload is copied out of the servlet container into the servlet temporary directory
 (`jakarta.servlet.ServletContext#TEMPDIR`), so that it can still be read after the HTTP request has completed. The
 copy is what the route sees: it is the `jakarta.activation.DataSource` of the attachment and, when the request carries
-a single file, also the `java.nio.file.Path` message body and the value of the `CamelFilePath` header.
+a single file, also the `java.nio.file.Path` message body and the value of the `CamelFilePath` header. The body and the
+`CamelFile*` headers are set only when the request itself has one file. They are not set when it has more files, and
+`fileNameExtWhitelist` accepts only one of them.
 
 Because Camel owns that copy, it is deleted again once the exchange is done being routed, that is after the response
 has been written. A route that consumes the upload during routing - saving it with the file producer, streaming it to
