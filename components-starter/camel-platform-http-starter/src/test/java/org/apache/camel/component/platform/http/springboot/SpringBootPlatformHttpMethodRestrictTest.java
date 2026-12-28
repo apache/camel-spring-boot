@@ -22,6 +22,8 @@ import org.apache.camel.spring.boot.CamelAutoConfiguration;
 import org.apache.camel.test.spring.junit6.CamelSpringBootTest;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.autoconfigure.EnableAutoConfiguration;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -30,9 +32,15 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.core.env.Environment;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.web.bind.annotation.RequestMethod;
+
+import java.util.Set;
+import java.util.stream.Collectors;
 
 import static io.restassured.RestAssured.given;
 import static org.hamcrest.Matchers.equalTo;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 
 @EnableAutoConfiguration
 @CamelSpringBootTest
@@ -44,6 +52,9 @@ public class SpringBootPlatformHttpMethodRestrictTest {
 
     @Autowired
     private Environment env;
+
+    @Autowired
+    private CamelRequestHandlerMapping handlerMapping;
 
     @BeforeEach
     void setUp() {
@@ -92,6 +103,62 @@ public class SpringBootPlatformHttpMethodRestrictTest {
                 .statusCode(405);
     }
 
+    @ParameterizedTest
+    @ValueSource(strings = { "GET", "POST", "PUT", "PATCH", "DELETE" })
+    void allServesEveryMethod(String method) {
+        given()
+                .request(method, "/all")
+                .then()
+                .statusCode(200)
+                .body(equalTo("all"));
+
+        // the same as in the other HTTP components: one entry with the value all is enough
+        given()
+                .request(method, "/listed-all")
+                .then()
+                .statusCode(200)
+                .body(equalTo("listed-all"));
+    }
+
+    @Test
+    void allRegistersTheSameMethodsAsNoRestriction() {
+        Set<RequestMethod> unrestricted = registeredMethods("/unrestricted");
+        assertFalse(unrestricted.isEmpty());
+        assertEquals(unrestricted, registeredMethods("/all"));
+        assertEquals(unrestricted, registeredMethods("/listed-all"));
+    }
+
+    private Set<RequestMethod> registeredMethods(String path) {
+        return handlerMapping.getHandlerMethods().keySet().stream()
+                .filter(info -> info.getPatternValues().contains(path))
+                .flatMap(info -> info.getMethodsCondition().getMethods().stream())
+                .collect(Collectors.toSet());
+    }
+
+    @Test
+    void emptyEntryIsIgnored() {
+        given()
+                .post("/restricted-empty-entry")
+                .then()
+                .statusCode(200)
+                .body(equalTo("empty-entry"));
+
+        given()
+                .delete("/restricted-empty-entry")
+                .then()
+                .statusCode(405);
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = { "GET", "POST", "DELETE" })
+    void unknownMethodDoesNotRegisterTheEndpoint(String method) {
+        // neither for all methods, nor for the known one (GET)
+        given()
+                .request(method, "/unknown")
+                .then()
+                .statusCode(404);
+    }
+
     @Configuration
     public static class TestConfiguration {
 
@@ -112,6 +179,21 @@ public class SpringBootPlatformHttpMethodRestrictTest {
 
                     from("platform-http:/restricted-spaced?httpMethodRestrict=GET, POST")
                             .setBody().constant("spaced");
+
+                    from("platform-http:/unrestricted")
+                            .setBody().constant("unrestricted");
+
+                    from("platform-http:/all?httpMethodRestrict=all")
+                            .setBody().constant("all");
+
+                    from("platform-http:/listed-all?httpMethodRestrict=GET, All")
+                            .setBody().constant("listed-all");
+
+                    from("platform-http:/restricted-empty-entry?httpMethodRestrict=GET,,POST")
+                            .setBody().constant("empty-entry");
+
+                    from("platform-http:/unknown?httpMethodRestrict=GET,FOO")
+                            .setBody().constant("unknown");
                 }
             };
         }
