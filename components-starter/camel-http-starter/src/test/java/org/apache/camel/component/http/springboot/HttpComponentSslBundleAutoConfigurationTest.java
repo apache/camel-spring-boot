@@ -35,6 +35,7 @@ import org.springframework.boot.autoconfigure.EnableAutoConfiguration;
 import org.springframework.boot.ssl.SslBundle;
 import org.springframework.boot.ssl.SslBundles;
 import org.springframework.boot.ssl.SslManagerBundle;
+import org.springframework.boot.ssl.SslOptions;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -226,6 +227,7 @@ class HttpComponentSslBundleAutoConfigurationTest {
             when(managers.getTrustManagers()).thenReturn(null);
             when(bundle.getManagers()).thenReturn(managers);
             when(bundle.getProtocol()).thenReturn("TLS");
+            when(bundle.getOptions()).thenReturn(SslOptions.NONE);
             return bundle;
         }
 

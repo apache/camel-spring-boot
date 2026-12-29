@@ -18,6 +18,7 @@ package org.apache.camel.component.http.springboot;
 
 import java.security.GeneralSecurityException;
 import java.security.SecureRandom;
+import java.util.Arrays;
 
 import javax.net.ssl.SSLContext;
 
@@ -26,6 +27,7 @@ import org.apache.camel.component.http.HttpComponent;
 import org.apache.camel.spring.boot.CamelAutoConfiguration;
 import org.apache.camel.support.jsse.SSLContextParameters;
 import org.apache.hc.client5.http.io.HttpClientConnectionManager;
+import org.apache.hc.core5.http.ssl.TLS;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.ObjectProvider;
@@ -38,6 +40,7 @@ import org.springframework.boot.context.properties.EnableConfigurationProperties
 import org.springframework.boot.ssl.SslBundle;
 import org.springframework.boot.ssl.SslBundles;
 import org.springframework.context.annotation.Lazy;
+import org.springframework.core.NestedExceptionUtils;
 
 import jakarta.annotation.PostConstruct;
 
@@ -46,6 +49,8 @@ import jakarta.annotation.PostConstruct;
  * <p>
  * This configuration bridges Spring Boot SSL Bundles to Camel's HTTP component,
  * enabling centralized SSL configuration and optional certificate hot-reload.
+ * The key material, the trust material, the protocol and the options (ciphers and
+ * enabled protocols) of the bundle are used.
  * <p>
  * When hot-reload is enabled and certificates are rotated, the connection manager
  * is recreated so new connections use the updated certificates.
@@ -97,10 +102,10 @@ public class HttpComponentSslBundleAutoConfiguration {
             throw new IllegalStateException(
                     "camel.component.http.ssl-bundle=" + bundleName + " but there are no SSL bundles (spring.ssl.bundle)");
         }
-        SslBundle bundle = sslBundles.getBundle(bundleName);
+        SSLContextParameters parameters = createSslContextParameters(bundleName, sslBundles.getBundle(bundleName));
 
-        configureComponent("http", bundleName, bundle);
-        configureComponent("https", bundleName, bundle);
+        configureComponent("http", bundleName, parameters);
+        configureComponent("https", bundleName, parameters);
 
         if (configuration.isSslBundleHotReload()) {
             sslBundles.addBundleUpdateHandler(bundleName, updatedBundle -> onBundleUpdate(bundleName, updatedBundle));
@@ -113,9 +118,9 @@ public class HttpComponentSslBundleAutoConfiguration {
      *
      * @param name       the component name (http or https)
      * @param bundleName the SSL bundle name for logging
-     * @param bundle     the SSL bundle to apply
+     * @param parameters the SSL context parameters of the bundle
      */
-    private void configureComponent(String name, String bundleName, SslBundle bundle) {
+    private void configureComponent(String name, String bundleName, SSLContextParameters parameters) {
         HttpComponent component = camelContext.getComponent(name, HttpComponent.class);
         if (component != null) {
             if (component.getClientConnectionManager() != null) {
@@ -123,18 +128,29 @@ public class HttpComponentSslBundleAutoConfiguration {
                          + " a TLS configuration of its own", bundleName, name);
             }
             LOG.info("Configuring {} component with SSL bundle: {}", name, bundleName);
-            applySslBundle(component, bundle);
+            component.setSslContextParameters(parameters);
         }
     }
 
     /**
      * Handles SSL bundle update notifications by recreating connection managers.
-     * This ensures new connections use the updated certificates.
+     * This ensures new connections use the updated certificates and options.
+     * When the options of the updated bundle cannot be applied, the components keep the previous bundle. This only logs
+     * an error, as an exception would keep the other update handlers of the bundle from being called.
      *
      * @param bundleName    the name of the updated bundle
      * @param updatedBundle the newly updated SSL bundle
      */
     private void onBundleUpdate(String bundleName, SslBundle updatedBundle) {
+        SSLContextParameters parameters;
+        try {
+            parameters = createSslContextParameters(bundleName, updatedBundle);
+        } catch (RuntimeException e) {
+            // not the whole exception: Spring Boot has the location of a store in it, and that of a base64: one is its content
+            LOG.error("The updated SSL bundle '{}' cannot be applied, the HTTP components keep the previous one: {} (cause: {})",
+                    bundleName, e.getMessage(), NestedExceptionUtils.getMostSpecificCause(e).toString());
+            return;
+        }
         LOG.info("SSL bundle '{}' updated, recreating connection managers", bundleName);
 
         for (String name : new String[]{"http", "https"}) {
@@ -152,28 +168,48 @@ public class HttpComponentSslBundleAutoConfiguration {
                 }
             }
             component.setClientConnectionManager(null);
-            applySslBundle(component, updatedBundle);
+            component.setSslContextParameters(parameters);
         }
     }
 
     /**
-     * Applies SSL bundle to an HTTP component by creating SSLContextParameters
-     * from the bundle's key and trust managers.
+     * Creates SSLContextParameters from the bundle's key and trust managers, protocol and options.
      *
-     * @param component the HTTP component to configure
-     * @param bundle    the SSL bundle containing key and trust managers
+     * @param  bundleName               the SSL bundle name for the error messages
+     * @param  bundle                   the SSL bundle
+     * @return                          the parameters for the HTTP components
+     * @throws IllegalArgumentException if the options of the bundle cannot be applied
      */
-    private void applySslBundle(HttpComponent component, SslBundle bundle) {
-        component.setSslContextParameters(new SSLContextParameters() {
+    private SSLContextParameters createSslContextParameters(String bundleName, SslBundle bundle) {
+        checkHttpClientProtocols(bundleName, bundle);
+        // now, and not on the first connection
+        SslBundleOptions options = SslBundleOptions.of(bundleName, bundle, () -> createSslContext(bundle));
+        return new SSLContextParameters() {
             @Override
             public SSLContext createSSLContext(CamelContext ctx) throws GeneralSecurityException {
-                SSLContext sslContext = SSLContext.getInstance(bundle.getProtocol());
-                sslContext.init(
-                    bundle.getManagers().getKeyManagers(),
-                    bundle.getManagers().getTrustManagers(),
-                    new SecureRandom());
-                return sslContext;
+                return options.apply(createSslContext(bundle));
             }
-        });
+        };
+    }
+
+    private static SSLContext createSslContext(SslBundle bundle) throws GeneralSecurityException {
+        SSLContext sslContext = SSLContext.getInstance(bundle.getProtocol());
+        sslContext.init(
+            bundle.getManagers().getKeyManagers(),
+            bundle.getManagers().getTrustManagers(),
+            new SecureRandom());
+        return sslContext;
+    }
+
+    /**
+     * HttpClient removes the protocols before TLSv1.2, and uses TLSv1.2 when none is left.
+     */
+    private static void checkHttpClientProtocols(String bundleName, SslBundle bundle) {
+        String[] protocols = bundle.getOptions().getEnabledProtocols();
+        if (protocols != null && protocols.length > 0 && Arrays.stream(protocols).noneMatch(TLS::isSecure)) {
+            throw new IllegalArgumentException(
+                    "The options of the SSL bundle " + bundleName + " cannot be applied: HttpClient supports none of the"
+                                               + " enabled protocols " + Arrays.toString(protocols));
+        }
     }
 }

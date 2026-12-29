@@ -108,7 +108,7 @@ public class CliConnectorConfiguration {
         private String client = "auto";
         /**
          * The name of an SSL bundle (spring.ssl.bundle) to trust the tool with wss:// when using the Spring WebSocket
-         * client.
+         * client. The options of the bundle (ciphers and enabled-protocols) are applied to the connection.
          */
         private String sslBundle;
 

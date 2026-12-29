@@ -30,3 +30,13 @@ camel.cli.websocket.url = wss://tool.example.com/connect
 camel.cli.websocket.token = ${TOOL_TOKEN}
 camel.cli.websocket.ssl-bundle = tool
 ----
+
+The options of the bundle are applied to the connection, for example to only use TLS 1.3. The application does not start when the JDK does not know one of the names, or when none of the ciphers can be used with the enabled protocols. A cipher that is disabled in the JDK is left out, with a warning in the log:
+
+[source,properties]
+----
+spring.ssl.bundle.pem.tool.options.enabled-protocols = TLSv1.3
+spring.ssl.bundle.pem.tool.options.ciphers = TLS_AES_256_GCM_SHA384,TLS_AES_128_GCM_SHA256
+----
+
+The bundle is used with the WebSocket client of Tomcat. The one of Jetty connects with its own TLS configuration, so neither the bundle nor its options have an effect: the starter logs a warning at startup. The same applies to the JDK client.
