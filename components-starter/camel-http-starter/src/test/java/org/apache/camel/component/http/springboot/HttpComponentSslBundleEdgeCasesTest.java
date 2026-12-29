@@ -30,6 +30,7 @@ import org.springframework.boot.ssl.NoSuchSslBundleException;
 import org.springframework.boot.ssl.SslBundle;
 import org.springframework.boot.ssl.SslBundles;
 import org.springframework.boot.ssl.SslManagerBundle;
+import org.springframework.boot.ssl.SslOptions;
 import org.springframework.boot.test.context.runner.ApplicationContextRunner;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -187,6 +188,7 @@ class HttpComponentSslBundleEdgeCasesTest {
         when(managers.getTrustManagers()).thenReturn(null);
         when(bundle.getManagers()).thenReturn(managers);
         when(bundle.getProtocol()).thenReturn("TLS");
+        when(bundle.getOptions()).thenReturn(SslOptions.NONE);
         when(bundles.getBundle(bundleName)).thenReturn(bundle);
 
         return bundles;
