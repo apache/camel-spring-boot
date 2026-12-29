@@ -59,7 +59,7 @@
     {
       "name": "camel.component.spring-ai-image.model",
       "type": "java.lang.String",
-      "description": "The name of the model of the provider that generates the images, such as dall-e-3. When not set, the model of the default options of the ImageModel is used.",
+      "description": "The name of the model of the provider that generates the images, such as gpt-image-2.6-flare for OpenAI. When not set, the model of the default options of the ImageModel is used.",
       "sourceType": "org.apache.camel.component.springai.image.springboot.SpringAiImageComponentConfiguration"
     },
     {
@@ -77,7 +77,7 @@
     {
       "name": "camel.component.spring-ai-image.style",
       "type": "java.lang.String",
-      "description": "The style of the generated image, such as vivid or natural for the OpenAI dall-e-3 model. The accepted values depend on the provider and the model.",
+      "description": "The style of the generated image, such as vivid or natural. The accepted values depend on the provider and the model. The OpenAI GPT image models do not support it.",
       "sourceType": "org.apache.camel.component.springai.image.springboot.SpringAiImageComponentConfiguration"
     },
     {

@@ -16,6 +16,7 @@
  */
 package org.apache.camel.component.spring.ws.springboot;
 
+import io.micrometer.observation.ObservationRegistry;
 import org.apache.camel.spring.boot.ComponentConfigurationPropertiesCommon;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 
@@ -61,6 +62,17 @@ public class SpringWebserviceComponentConfiguration
      */
     private Boolean lazyStartProducer = false;
     /**
+     * The io.micrometer.observation.ObservationRegistry for the requests that
+     * the producers send, for the endpoints that have no observationRegistry of
+     * their own. Spring-WS records each request as a soap.client.requests
+     * observation, from which Micrometer makes metrics and spans. If not set,
+     * nothing is recorded, also when there is an ObservationRegistry in the
+     * registry. Not used for an endpoint with the webServiceTemplate option, as
+     * that template has an ObservationRegistry of its own. The option is a
+     * io.micrometer.observation.ObservationRegistry type.
+     */
+    private ObservationRegistry observationRegistry;
+    /**
      * Whether autowiring is enabled. This is used for automatic autowiring
      * options (the option must be marked as autowired) by looking up in the
      * registry to find if there is a single instance of matching type, which
@@ -92,6 +104,14 @@ public class SpringWebserviceComponentConfiguration
 
     public void setLazyStartProducer(Boolean lazyStartProducer) {
         this.lazyStartProducer = lazyStartProducer;
+    }
+
+    public ObservationRegistry getObservationRegistry() {
+        return observationRegistry;
+    }
+
+    public void setObservationRegistry(ObservationRegistry observationRegistry) {
+        this.observationRegistry = observationRegistry;
     }
 
     public Boolean getAutowiredEnabled() {
