@@ -36,7 +36,8 @@ public class HttpComponentSslBundleConfigurationProperties {
     /**
      * The name of the Spring Boot SSL bundle to use for configuring SSL on the HTTP component.
      * When set, the SSL bundle's trust material and key material will be used to create the
-     * SSLContext for HTTPS connections.
+     * SSLContext for HTTPS connections. The options of the bundle (ciphers and enabled-protocols)
+     * are applied to these connections.
      */
     private String sslBundle;
 
