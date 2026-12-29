@@ -44,6 +44,20 @@
       "sourceType": "org.apache.camel.component.aws2.kms.springboot.KMS2ComponentConfiguration"
     },
     {
+      "name": "camel.component.aws2-kms.health-check-consumer-enabled",
+      "type": "java.lang.Boolean",
+      "description": "Used for enabling or disabling all consumer based health checks from this component",
+      "sourceType": "org.apache.camel.component.aws2.kms.springboot.KMS2ComponentConfiguration",
+      "defaultValue": true
+    },
+    {
+      "name": "camel.component.aws2-kms.health-check-producer-enabled",
+      "type": "java.lang.Boolean",
+      "description": "Used for enabling or disabling all producer based health checks from this component. Notice: Camel has by default disabled all producer based health-checks. You can turn on producer checks globally by setting camel.health.producersEnabled=true.",
+      "sourceType": "org.apache.camel.component.aws2.kms.springboot.KMS2ComponentConfiguration",
+      "defaultValue": true
+    },
+    {
       "name": "camel.component.aws2-kms.kms-client",
       "type": "software.amazon.awssdk.services.kms.KmsClient",
       "description": "To use a custom software.amazon.awssdk.services.kms.KmsClient. When this option is set or autowired, the credentials, region, proxy, endpoint override and trustAllCertificates options are not used to build a client. The Camel endpoint does not close a client that is set or autowired. The option is a software.amazon.awssdk.services.kms.KmsClient type.",

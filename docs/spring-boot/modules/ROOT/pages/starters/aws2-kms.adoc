@@ -3,7 +3,7 @@
 = AWS Key Management Service (KMS)
 :artifactid: camel-aws2-kms-starter
 
-Create, describe, list, enable, disable and schedule the deletion of keys in AWS Key Management Service (KMS).
+Create, describe, list, enable, disable and schedule the deletion of keys, and encrypt, decrypt and generate data keys, in AWS Key Management Service (KMS).
 
 == What's inside
 
@@ -23,7 +23,7 @@ Please refer to the above links for usage and configuration details.
 
 == Spring Boot Auto-Configuration
 
-The starter supports 21 options, which are listed below.
+The starter supports 23 options, which are listed below.
 
 [width="100%",cols="2,5,^1,2",options="header"]
 |===
@@ -32,6 +32,8 @@ The starter supports 21 options, which are listed below.
 | camel.component.aws2-kms.autowired-enabled | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | Boolean
 | camel.component.aws2-kms.configuration | The configuration that the endpoints of the component start from. Each endpoint uses a copy of it, in which its own URI options replace the values. The option is a org.apache.camel.component.aws2.kms.KMS2Configuration type. |  | KMS2Configuration
 | camel.component.aws2-kms.enabled | Whether to enable auto configuration of the aws2-kms component. This is enabled by default. |  | Boolean
+| camel.component.aws2-kms.health-check-consumer-enabled | Used for enabling or disabling all consumer based health checks from this component | true | Boolean
+| camel.component.aws2-kms.health-check-producer-enabled | Used for enabling or disabling all producer based health checks from this component. Notice: Camel has by default disabled all producer based health-checks. You can turn on producer checks globally by setting camel.health.producersEnabled=true. | true | Boolean
 | camel.component.aws2-kms.kms-client | To use a custom software.amazon.awssdk.services.kms.KmsClient. When this option is set or autowired, the credentials, region, proxy, endpoint override and trustAllCertificates options are not used to build a client. The Camel endpoint does not close a client that is set or autowired. The option is a software.amazon.awssdk.services.kms.KmsClient type. |  | KmsClient
 | camel.component.aws2-kms.lazy-start-producer | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel's routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | Boolean
 | camel.component.aws2-kms.operation | The operation that the producer performs. The CamelAwsKMSOperation header replaces this option. If neither is set, the exchange fails. |  | KMS2Operations

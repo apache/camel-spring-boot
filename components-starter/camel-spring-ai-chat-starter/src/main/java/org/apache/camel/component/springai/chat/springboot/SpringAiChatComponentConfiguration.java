@@ -57,8 +57,8 @@ public class SpringAiChatComponentConfiguration
      */
     private Boolean autowiredEnabled = true;
     /**
-     * The Spring AI ChatModel for every endpoint of this component. When set,
-     * it replaces the chatModel option of each endpoint. The option is a
+     * The Spring AI ChatModel for every endpoint of this component that does
+     * not set the chatModel option. The option is a
      * org.springframework.ai.chat.model.ChatModel type.
      */
     private ChatModel chatModel;
