@@ -26,7 +26,12 @@ import javax.net.ssl.SSLHandshakeException;
 import com.sun.net.httpserver.HttpsConfigurator;
 import com.sun.net.httpserver.HttpsServer;
 import org.apache.camel.CamelContext;
+import org.apache.camel.Endpoint;
+import org.apache.camel.EndpointInject;
+import org.apache.camel.ProducerTemplate;
 import org.apache.camel.component.http.HttpComponent;
+import org.apache.camel.spi.CamelContextCustomizer;
+import org.apache.camel.support.jsse.SSLContextParameters;
 import org.apache.hc.client5.http.impl.io.PoolingHttpClientConnectionManager;
 import org.apache.hc.client5.http.io.HttpClientConnectionManager;
 import org.junit.jupiter.api.AfterEach;
@@ -39,12 +44,14 @@ import org.springframework.boot.autoconfigure.condition.ConditionEvaluationRepor
 import org.springframework.boot.autoconfigure.ssl.SslAutoConfiguration;
 import org.springframework.boot.ssl.NoSuchSslBundleException;
 import org.springframework.boot.ssl.SslBundle;
+import org.springframework.boot.ssl.SslBundleRegistry;
 import org.springframework.boot.ssl.jks.JksSslStoreBundle;
 import org.springframework.boot.ssl.jks.JksSslStoreDetails;
 import org.springframework.boot.test.context.runner.ApplicationContextRunner;
 import org.springframework.boot.test.system.CapturedOutput;
 import org.springframework.boot.test.system.OutputCaptureExtension;
 import org.springframework.context.ApplicationContext;
+import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -103,6 +110,44 @@ class HttpComponentSslBundlePropertiesTest {
             // an endpoint of a component that has SSLContextParameters uses https
             assertThat(request(context, "http")).isEqualTo("Hello");
         });
+    }
+
+    @Test
+    void theBundleIsUsedByAnEndpointThatIsInjectedIntoABean() {
+        ApplicationContextRunner injectedContextRunner = bundleContextRunner.withBean(Client.class)
+                .withPropertyValues("test.url=" + url("https"));
+
+        injectedContextRunner.withPropertyValues("camel.component.http.ssl-bundle=client").run(context -> {
+            assertThat(context.getBean(Client.class).call()).isEqualTo("Hello");
+            assertThat(request(context, "https")).isEqualTo("Hello");
+        });
+        // the endpoint is created before the configuration of the bundle, which is still checked
+        injectedContextRunner.withPropertyValues("camel.component.http.ssl-bundle=other")
+                .run(context -> assertThat(context).hasFailed().getFailure().rootCause()
+                        .isInstanceOf(NoSuchSslBundleException.class).hasMessageContaining("other"));
+    }
+
+    @Test
+    void theBundleReplacesTheSslContextParametersForAnInjectedEndpoint() {
+        bundleContextRunner.withBean(Client.class).withBean("empty", SSLContextParameters.class, SSLContextParameters::new)
+                .withPropertyValues(
+                        "test.url=" + url("https"),
+                        "camel.component.http.ssl-context-parameters=#bean:empty",
+                        "camel.component.http.ssl-bundle=client")
+                .run(context -> assertThat(context.getBean(Client.class).call()).isEqualTo("Hello"));
+    }
+
+    @Test
+    void theBundleIsUsedByAnEndpointThatIsCreatedWithTheCamelContext() {
+        bundleContextRunner.withBean(CamelContextCustomizer.class, () -> camelContext -> camelContext.getEndpoint(url("https")))
+                .withPropertyValues("camel.component.http.ssl-bundle=client")
+                .run(context -> assertThat(request(context, "https")).isEqualTo("Hello"));
+    }
+
+    @Test
+    void aBeanCanRegisterTheBundleAfterItUsesAnotherComponent() {
+        contextRunner.withUserConfiguration(LateBundle.class).withPropertyValues("camel.component.http.ssl-bundle=late")
+                .run(context -> assertThat(request(context, "https")).isEqualTo("Hello"));
     }
 
     @Test
@@ -173,12 +218,36 @@ class HttpComponentSslBundlePropertiesTest {
 
     private String request(ApplicationContext context, String scheme) {
         // not localhost: after a failed handshake HttpClient tries the next address of the host, and reports that failure
-        return context.getBean(CamelContext.class).createProducerTemplate().requestBody(
-                scheme + "://127.0.0.1:" + server.getAddress().getPort() + "/", null, String.class);
+        return context.getBean(CamelContext.class).createProducerTemplate().requestBody(url(scheme), null, String.class);
+    }
+
+    private String url(String scheme) {
+        return scheme + "://127.0.0.1:" + server.getAddress().getPort() + "/";
     }
 
     private static HttpComponent component(ApplicationContext context, String name) {
         return context.getBean(CamelContext.class).getComponent(name, HttpComponent.class);
+    }
+
+    @Configuration(proxyBeanMethods = false)
+    static class LateBundle {
+
+        @Bean
+        Endpoint endpoint(CamelContext camelContext, SslBundleRegistry registry) {
+            Endpoint endpoint = camelContext.getEndpoint("direct:init");
+            registry.registerBundle("late", SslBundle.of(new JksSslStoreBundle(
+                    null, JksSslStoreDetails.forLocation(STORE).withPassword(PASSWORD))));
+            return endpoint;
+        }
+    }
+
+    static class Client {
+        @EndpointInject("{{test.url}}")
+        ProducerTemplate template;
+
+        String call() {
+            return template.requestBody((Object) null, String.class);
+        }
     }
 
     @Configuration(proxyBeanMethods = false)
