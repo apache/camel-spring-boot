@@ -488,6 +488,18 @@
       "sourceType": "org.apache.camel.model.rest.springboot.RestConfigurationDefinitionProperties"
     },
     {
+      "name": "camel.rest.client-error",
+      "type": "java.util.List<org.apache.camel.model.rest.RestClientErrorDefinition>",
+      "description": "The answers to the requests that Rest DSL refuses itself, as a Simple template for each HTTP status code, instead of the default answers.",
+      "sourceType": "org.apache.camel.model.rest.springboot.RestConfigurationDefinitionProperties"
+    },
+    {
+      "name": "camel.rest.client-error-content-type",
+      "type": "java.lang.String",
+      "description": "The Content-Type of the answers that are configured with clientError, such as application\/problem+json. When not set, it is application\/json, application\/xml or text\/plain, depending on what the answer looks like.",
+      "sourceType": "org.apache.camel.model.rest.springboot.RestConfigurationDefinitionProperties"
+    },
+    {
       "name": "camel.rest.client-request-validation",
       "type": "java.lang.Boolean",
       "description": "Whether to enable validation of the client request to check whether Content-Type\/Accept headers, required parameters, and message body are valid. A validation error returns HTTP status 415 (Content-Type), 406 (Accept) or 400 (missing required data or an invalid body).",

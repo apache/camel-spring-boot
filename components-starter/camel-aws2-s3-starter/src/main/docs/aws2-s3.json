@@ -216,7 +216,7 @@
     {
       "name": "camel.component.aws2-s3.include-folders",
       "type": "java.lang.Boolean",
-      "description": "Whether the consumer consumes the folder objects, the objects whose Content-Type is application\/x-directory (such as the S3 console creates for a folder). When false, they are skipped and stay in the bucket.",
+      "description": "Whether the consumer consumes the folder objects: the zero-byte objects whose key ends with \/ and the objects whose Content-Type starts with application\/x-directory (such as the S3 console creates for a folder). When false, they are skipped and stay in the bucket; zero-byte objects whose key ends with \/ are skipped before getting or heading them.",
       "sourceType": "org.apache.camel.component.aws2.s3.springboot.AWS2S3ComponentConfiguration",
       "defaultValue": true
     },

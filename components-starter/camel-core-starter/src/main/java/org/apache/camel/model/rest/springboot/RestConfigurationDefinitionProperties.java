@@ -16,8 +16,10 @@
  */
 package org.apache.camel.model.rest.springboot;
 
+import java.util.List;
 import java.util.Map;
 import org.apache.camel.model.rest.RestBindingMode;
+import org.apache.camel.model.rest.RestClientErrorDefinition;
 import org.apache.camel.model.rest.RestConfigurationDefinition;
 import org.apache.camel.model.rest.RestHostNameResolver;
 import org.springframework.boot.context.properties.ConfigurationProperties;
@@ -205,6 +207,17 @@ public class RestConfigurationDefinitionProperties {
      * camel-openapi-validator with client request/response validator.
      */
     private Map<String, Object> validationLevels;
+    /**
+     * The answers to the requests that Rest DSL refuses itself, as a Simple
+     * template for each HTTP status code, instead of the default answers.
+     */
+    private List<RestClientErrorDefinition> clientError;
+    /**
+     * The Content-Type of the answers that are configured with clientError,
+     * such as application/problem+json. When not set, it is application/json,
+     * application/xml or text/plain, depending on what the answer looks like.
+     */
+    private String clientErrorContentType;
 
     public String getComponent() {
         return component;
@@ -452,5 +465,21 @@ public class RestConfigurationDefinitionProperties {
 
     public void setValidationLevels(Map<String, Object> validationLevels) {
         this.validationLevels = validationLevels;
+    }
+
+    public List<RestClientErrorDefinition> getClientError() {
+        return clientError;
+    }
+
+    public void setClientError(List<RestClientErrorDefinition> clientError) {
+        this.clientError = clientError;
+    }
+
+    public String getClientErrorContentType() {
+        return clientErrorContentType;
+    }
+
+    public void setClientErrorContentType(String clientErrorContentType) {
+        this.clientErrorContentType = clientErrorContentType;
     }
 }
