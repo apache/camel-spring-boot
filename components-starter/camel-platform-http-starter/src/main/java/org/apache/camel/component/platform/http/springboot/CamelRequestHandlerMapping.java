@@ -39,10 +39,14 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CopyOnWriteArrayList;
 
 public class CamelRequestHandlerMapping extends RequestMappingHandlerMapping implements PlatformHttpListener {
+
+    // the methods with a request body that consumes applies to, by name as RequestMethod has QUERY since Spring Framework 7.1
+    private static final Set<String> CONSUMES_METHODS = Set.of("POST", "PUT", "PATCH", "QUERY");
 
     private final PlatformHttpComponent component;
     private final PlatformHttpEngine engine;
@@ -223,8 +227,7 @@ public class CamelRequestHandlerMapping extends RequestMappingHandlerMapping imp
                 .options(this.getBuilderConfiguration());
 
         if (component.isServerRequestValidation()) {
-            if (model.getConsumes() != null && rm != null
-                && (RequestMethod.POST.name().equals(rm.name()) || RequestMethod.PUT.name().equals(rm.name()) || RequestMethod.PATCH.name().equals(rm.name()))) {
+            if (model.getConsumes() != null && rm != null && CONSUMES_METHODS.contains(rm.name())) {
                 info.consumes(model.getConsumes().split(","));
             }
             if (model.getProduces() != null) {
