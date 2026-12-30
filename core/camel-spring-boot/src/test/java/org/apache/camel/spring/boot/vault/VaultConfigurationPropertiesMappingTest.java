@@ -33,6 +33,7 @@ import org.apache.camel.vault.HashicorpVaultConfiguration;
 import org.apache.camel.vault.IBMSecretsManagerVaultConfiguration;
 import org.apache.camel.vault.KubernetesConfigMapVaultConfiguration;
 import org.apache.camel.vault.KubernetesVaultConfiguration;
+import org.apache.camel.vault.SpringCloudConfigConfiguration;
 import org.apache.camel.vault.VaultConfiguration;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
@@ -62,7 +63,9 @@ public class VaultConfigurationPropertiesMappingTest {
                 arguments(KubernetesConfigMapVaultConfiguration.class,
                         KubernetesConfigMapVaultConfigurationProperties.class),
                 arguments(IBMSecretsManagerVaultConfiguration.class, IBMVaultConfigurationProperties.class),
-                arguments(CyberArkVaultConfiguration.class, CyberArkVaultConfigurationProperties.class));
+                arguments(CyberArkVaultConfiguration.class, CyberArkVaultConfigurationProperties.class),
+                arguments(SpringCloudConfigConfiguration.class,
+                        SpringCloudConfigVaultConfigurationProperties.class));
     }
 
     @ParameterizedTest

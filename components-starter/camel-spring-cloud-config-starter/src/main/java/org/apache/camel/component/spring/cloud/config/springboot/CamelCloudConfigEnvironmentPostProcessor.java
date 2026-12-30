@@ -42,8 +42,14 @@ public class CamelCloudConfigEnvironmentPostProcessor implements EnvironmentPost
                 && !environment.containsProperty("spring.config.import")) {
             LOG.debug("Converting Camel property \"{}\" to Spring Boot \"{}\"", "camel.vault.spring-config.uris",
                     "spring.config.import");
-            properties.put("spring.config.import",
-                    "optional:configserver:" + environment.getProperty("camel.vault.spring-config.uris"));
+            String uris = environment.getProperty("camel.vault.spring-config.uris");
+            if (uris.contains(",")) {
+                // a comma in spring.config.import separates the imports, and not the URIs of one import
+                properties.put("spring.config.import", "optional:configserver:");
+                properties.put("spring.cloud.config.uri", uris);
+            } else {
+                properties.put("spring.config.import", "optional:configserver:" + uris);
+            }
         }
         convertPropertyIfExists(environment, "spring.cloud.config.username", "camel.vault.spring-config.username",
                 properties);
