@@ -464,7 +464,7 @@ public class DebeziumMySqlComponentConfiguration
     /**
      * When set to true, only produce DML events for transactions that were
      * written on the server with matching GTIDs defined by the
-     * gtid.source.includes or gtid.source.excludes, if they were specified.
+     * `gtid.source.includes` or `gtid.source.excludes`, if they were specified.
      */
     private Boolean gtidSourceFilterDmlEvents = true;
     /**
@@ -963,9 +963,9 @@ public class DebeziumMySqlComponentConfiguration
     private String snapshotSelectStatementOverrides;
     /**
      * Controls the order in which tables are processed in the initial snapshot.
-     * A descending value will order the tables by row count descending. A
-     * ascending value will order the tables by row count ascending. A value of
-     * disabled (the default) will disable ordering by row count.
+     * A `descending` value will order the tables by row count descending. A
+     * `ascending` value will order the tables by row count ascending. A value
+     * of `disabled` (the default) will disable ordering by row count.
      */
     private String snapshotTablesOrderByRowCount = "disabled";
     /**
@@ -1053,8 +1053,8 @@ public class DebeziumMySqlComponentConfiguration
      */
     private String unavailableValuePlaceholder = "__debezium_unavailable_value";
     /**
-     * Whether to use socket.setSoLinger(true, 0) when BinaryLogClient keepalive
-     * thread triggers a disconnect for a stale connection.
+     * Whether to use `socket.setSoLinger(true, 0)` when BinaryLogClient
+     * keepalive thread triggers a disconnect for a stale connection.
      */
     private Boolean useNongracefulDisconnect = false;
 

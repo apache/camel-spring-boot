@@ -119,17 +119,17 @@
       <dependency>
         <groupId>eu.maveniverse.maven.mima.runtime</groupId>
         <artifactId>embedded-maven</artifactId>
-        <version>3.0.4</version>
+        <version>3.0.5</version>
       </dependency>
       <dependency>
         <groupId>eu.maveniverse.maven.mima.runtime</groupId>
         <artifactId>standalone-static</artifactId>
-        <version>3.0.4</version>
+        <version>3.0.5</version>
       </dependency>
       <dependency>
         <groupId>eu.maveniverse.maven.mima</groupId>
         <artifactId>context</artifactId>
-        <version>3.0.4</version>
+        <version>3.0.5</version>
       </dependency>
       <dependency>
         <groupId>io.apicurio</groupId>

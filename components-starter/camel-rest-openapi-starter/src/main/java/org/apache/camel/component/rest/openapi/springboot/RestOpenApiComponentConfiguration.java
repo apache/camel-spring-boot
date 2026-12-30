@@ -39,15 +39,15 @@ public class RestOpenApiComponentConfiguration
      */
     private Boolean enabled;
     /**
-     * The base path of the API, for example /v3: the producer puts it before
+     * The base path of the API, for example `/v3`: the producer puts it before
      * the path of the operation, and the consumer serves the operations under
      * it. When not set: the context path of the REST configuration, then the
-     * path of the servers URL in the specification, then /.
+     * path of the servers URL in the specification, then `/`.
      */
     private String basePath;
     /**
      * The OpenAPI 3.x specification document, JSON or YAML, by default
-     * openapi.json on the classpath. Use the prefix classpath: (the default),
+     * `openapi.json` on the classpath. Use the prefix classpath: (the default),
      * file:, http: or https:, or another scheme of the Camel resource loader
      * such as ref:. The consumer and the producer load and parse the document
      * (with the swagger-parser) when they are created. A document over https is
@@ -59,8 +59,8 @@ public class RestOpenApiComponentConfiguration
     /**
      * The path, under the base path, where the consumer serves the
      * specification document as it is (Content-Type application/json, or
-     * text/yaml for a .yaml or .yml file), for example api-doc. The document is
-     * not served when not set.
+     * text/yaml for a .yaml or .yml file), for example `api-doc`. The document
+     * is not served when not set.
      */
     private String apiContextPath;
     /**
@@ -97,7 +97,7 @@ public class RestOpenApiComponentConfiguration
     private Boolean clientResponseValidation = false;
     /**
      * What the consumer does with the operations of the specification that have
-     * no route (with the default strategy, a route from direct: and the
+     * no route (with the default strategy, a route from `direct:` and the
      * operationId), checked at startup: fail fails the start, ignore logs a
      * WARN and answers their requests without a route (the response is the
      * request message), and mock answers them with mock data (see
@@ -127,19 +127,19 @@ public class RestOpenApiComponentConfiguration
     private String consumerComponentName;
     /**
      * Ant-style patterns, separated by comma, of the mock data files for
-     * missingOperation=mock, such as classpath:camel-mock/** or file:mocks/**.
-     * For a request of an operation without a route, the first file whose path
-     * without extension ends with the request path is the response, with HTTP
-     * 200; when the request has a JSON or XML Content-Type, only a .json or
-     * .xml file matches.
+     * missingOperation=mock, such as `classpath:camel-mock/**` or
+     * `file:mocks/**`. For a request of an operation without a route, the first
+     * file whose path without extension ends with the request path is the
+     * response, with HTTP 200; when the request has a JSON or XML Content-Type,
+     * only a .json or .xml file matches.
      */
     private String mockIncludePattern = "classpath:camel-mock/**";
     /**
      * A custom RestOpenapiProcessorStrategy, which checks the operations of the
      * specification against the routes at startup and processes the requests of
-     * each operation. The default strategy routes each operation to direct: and
-     * its operationId, and applies missingOperation and mockIncludePattern. Set
-     * on the component, the one strategy is used by all its endpoints. The
+     * each operation. The default strategy routes each operation to `direct:`
+     * and its operationId, and applies missingOperation and mockIncludePattern.
+     * Set on the component, the one strategy is used by all its endpoints. The
      * option is a
      * org.apache.camel.component.rest.openapi.RestOpenapiProcessorStrategy
      * type.
@@ -153,10 +153,10 @@ public class RestOpenApiComponentConfiguration
     private String unmatchedRequestHandling = "platform";
     /**
      * The scheme, host and optional port of the server the producer calls, in
-     * the form http[s]://hostname[:port]. When not set: an absolute URL of the
-     * servers of the operation or of the specification (with the default values
-     * of the server variables), then the scheme, host and port of the REST
-     * configuration, then the scheme, host and port of an http or https
+     * the form `http[s]://hostname[:port]`. When not set: an absolute URL of
+     * the servers of the operation or of the specification (with the default
+     * values of the server variables), then the scheme, host and port of the
+     * REST configuration, then the scheme, host and port of an http or https
      * specificationUri. The producer fails to start when none of them gives a
      * host.
      */
@@ -195,16 +195,16 @@ public class RestOpenApiComponentConfiguration
     private String componentName;
     /**
      * The media types the producer accepts in the response, which it sets as
-     * the Accept header when the message has none, such as application/json or
-     * application/json, application/xml;q=0.5 (RFC 7231). When not set: the
-     * content types of the responses of the operation in the specification. The
-     * consumer does not use it.
+     * the Accept header when the message has none, such as `application/json`
+     * or `application/json, application/xml;q=0.5` (RFC 7231). When not set:
+     * the content types of the responses of the operation in the specification.
+     * The consumer does not use it.
      */
     private String consumes;
     /**
      * The media type of the request body the producer sends, which it sets as
      * the Content-Type header when the message has none, such as
-     * application/json. When not set: the content types of the requestBody of
+     * `application/json`. When not set: the content types of the requestBody of
      * the operation in the specification. The consumer does not use it.
      */
     private String produces;

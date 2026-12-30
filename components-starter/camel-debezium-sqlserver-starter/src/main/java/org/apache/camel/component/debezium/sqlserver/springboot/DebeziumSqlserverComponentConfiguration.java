@@ -663,18 +663,19 @@ public class DebeziumSqlserverComponentConfiguration
      * connector locks the captured tables. The default is 'repeatable_read',
      * which means that repeatable read isolation level is used. In addition,
      * type of acquired lock during schema snapshot depends on
-     * snapshot.locking.mode property. Using a value of 'exclusive' ensures that
-     * the connector holds the type of lock specified with snapshot.locking.mode
-     * property (and thus prevents any reads and updates) for all captured
-     * tables during the entire snapshot duration. When 'snapshot' is specified,
-     * connector runs the initial snapshot in SNAPSHOT isolation level, which
-     * guarantees snapshot consistency. In addition, neither table nor row-level
-     * locks are held. When 'read_committed' is specified, connector runs the
-     * initial snapshot in READ COMMITTED isolation level. No long-running locks
-     * are taken, so that initial snapshot does not prevent other transactions
-     * from updating table rows. Snapshot consistency is not guaranteed.In
-     * 'read_uncommitted' mode neither table nor row-level locks are acquired,
-     * but connector does not guarantee snapshot consistency.
+     * `snapshot.locking.mode` property. Using a value of 'exclusive' ensures
+     * that the connector holds the type of lock specified with
+     * `snapshot.locking.mode` property (and thus prevents any reads and
+     * updates) for all captured tables during the entire snapshot duration.
+     * When 'snapshot' is specified, connector runs the initial snapshot in
+     * SNAPSHOT isolation level, which guarantees snapshot consistency. In
+     * addition, neither table nor row-level locks are held. When
+     * 'read_committed' is specified, connector runs the initial snapshot in
+     * READ COMMITTED isolation level. No long-running locks are taken, so that
+     * initial snapshot does not prevent other transactions from updating table
+     * rows. Snapshot consistency is not guaranteed.In 'read_uncommitted' mode
+     * neither table nor row-level locks are acquired, but connector does not
+     * guarantee snapshot consistency.
      */
     private String snapshotIsolationMode = "repeatable_read";
     /**
@@ -764,9 +765,9 @@ public class DebeziumSqlserverComponentConfiguration
     private String snapshotSelectStatementOverrides;
     /**
      * Controls the order in which tables are processed in the initial snapshot.
-     * A descending value will order the tables by row count descending. A
-     * ascending value will order the tables by row count ascending. A value of
-     * disabled (the default) will disable ordering by row count.
+     * A `descending` value will order the tables by row count descending. A
+     * `ascending` value will order the tables by row count ascending. A value
+     * of `disabled` (the default) will disable ordering by row count.
      */
     private String snapshotTablesOrderByRowCount = "disabled";
     /**

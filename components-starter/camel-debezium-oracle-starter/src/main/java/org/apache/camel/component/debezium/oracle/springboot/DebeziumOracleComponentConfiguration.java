@@ -1107,9 +1107,9 @@ public class DebeziumOracleComponentConfiguration
     private String snapshotSelectStatementOverrides;
     /**
      * Controls the order in which tables are processed in the initial snapshot.
-     * A descending value will order the tables by row count descending. A
-     * ascending value will order the tables by row count ascending. A value of
-     * disabled (the default) will disable ordering by row count.
+     * A `descending` value will order the tables by row count descending. A
+     * `ascending` value will order the tables by row count ascending. A value
+     * of `disabled` (the default) will disable ordering by row count.
      */
     private String snapshotTablesOrderByRowCount = "disabled";
     /**

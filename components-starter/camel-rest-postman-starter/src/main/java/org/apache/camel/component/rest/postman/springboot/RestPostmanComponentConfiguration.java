@@ -40,7 +40,7 @@ public class RestPostmanComponentConfiguration
      */
     private Boolean enabled;
     /**
-     * The base path of the API, for example "/v2", in front of the path of
+     * The base path of the API, for example "`/v2`", in front of the path of
      * every request, and the path the consumer serves the requests under. If
      * not set, the context path of the REST configuration is used, or else the
      * path that the host of the request URL carries, such as /v1 when
@@ -68,11 +68,11 @@ public class RestPostmanComponentConfiguration
      */
     private Map<String, Object> variables;
     /**
-     * The media type accepted in the response, sent as the Accept HTTP header.
-     * If not set, the Accept header of the request in the collection is used,
-     * when it has one. A Postman collection does not describe responses, so
-     * there is nothing else to infer it from. The consumer registers it as the
-     * media type that the served request produces.
+     * The media type accepted in the response, sent as the `Accept` HTTP
+     * header. If not set, the Accept header of the request in the collection is
+     * used, when it has one. A Postman collection does not describe responses,
+     * so there is nothing else to infer it from. The consumer registers it as
+     * the media type that the served request produces.
      */
     private String consumes;
     /**
@@ -83,9 +83,9 @@ public class RestPostmanComponentConfiguration
      */
     private Boolean failOnUnresolvedVariable = false;
     /**
-     * The media type of the request body, sent as the Content-Type HTTP header.
-     * If not set, the Content-Type header of the request in the collection is
-     * used, or else a type inferred from its body mode, such as
+     * The media type of the request body, sent as the `Content-Type` HTTP
+     * header. If not set, the Content-Type header of the request in the
+     * collection is used, or else a type inferred from its body mode, such as
      * application/json for a raw JSON body. The consumer accepts requests with
      * this Content-Type.
      */
@@ -168,10 +168,10 @@ public class RestPostmanComponentConfiguration
     private RestPostmanProcessorStrategy restPostmanProcessorStrategy;
     /**
      * The scheme, host name and port to send the requests to, in the form
-     * http[s]://hostname[:port]. If set, it replaces the host of every request
-     * URL in the collection. If not set, the host comes from the request URL,
-     * then from the REST configuration, and for a collection loaded over HTTP
-     * from the address it was loaded from.
+     * `http[s]://hostname[:port]`. If set, it replaces the host of every
+     * request URL in the collection. If not set, the host comes from the
+     * request URL, then from the REST configuration, and for a collection
+     * loaded over HTTP from the address it was loaded from.
      */
     private String host;
     /**

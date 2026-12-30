@@ -77,9 +77,16 @@
     {
       "name": "camel.component.kafka.break-on-first-error",
       "type": "java.lang.Boolean",
-      "description": "Whether the consumer stops at the first exchange that fails (an exception that the error handler did not handle) and consumes that record again. If false, the consumer logs the failure with the exceptionHandler and goes on with the next record. If true, Camel commits the offsets of the records before the failed record (with allowManualCommit, only when kafkaManualCommitFactory is DefaultKafkaManualCommitFactory or DefaultKafkaManualAsyncCommitFactory; without it, only with offsetRepository; otherwise nothing is committed), closes the Kafka consumer and creates a new one, which polls again from the committed offset: the failed record is consumed again, and so are the records after the last commit. A record that always fails is consumed again and again, so handle such errors with the Camel error handler. In batching mode, nothing is committed with allowManualCommit; without it the offset of the first record of the failed batch is committed, so the whole batch is consumed again.",
+      "description": "Whether the consumer stops at the first exchange that fails (an exception that the error handler did not handle) and consumes that record again. If false, the consumer logs the failure with the exceptionHandler and goes on with the next record. If true, Camel commits the offsets of the records before the failed record (with allowManualCommit, only when kafkaManualCommitFactory is DefaultKafkaManualCommitFactory or DefaultKafkaManualAsyncCommitFactory; without it, only with offsetRepository; otherwise nothing is committed), seeks the same Kafka consumer back to the last committed offset, waits breakOnFirstErrorDelayMs, and polls again: the failed record is consumed again, and so are the records after the last commit. A record that always fails is consumed again and again, so handle such errors with the Camel error handler. In batching mode, nothing is committed with allowManualCommit; without it the offset of the first record of the failed batch is committed, so the whole batch is consumed again.",
       "sourceType": "org.apache.camel.component.kafka.springboot.KafkaComponentConfiguration",
       "defaultValue": false
+    },
+    {
+      "name": "camel.component.kafka.break-on-first-error-delay-ms",
+      "type": "java.lang.Long",
+      "description": "The time in milliseconds that the consumer waits after a breakOnFirstError failure, before it polls again. The same Kafka consumer seeks back to the last committed offset and retries the failed record, without closing the consumer or rebalancing the group. 0 polls again at once. A record that always fails is retried after every delay, so handle such errors with the Camel error handler. The delay must stay below max.poll.interval.ms, otherwise the consumer leaves the group.",
+      "sourceType": "org.apache.camel.component.kafka.springboot.KafkaComponentConfiguration",
+      "defaultValue": 1000
     },
     {
       "name": "camel.component.kafka.bridge-error-handler",
@@ -711,7 +718,7 @@
     {
       "name": "camel.component.kafka.seek-to",
       "type": "org.apache.camel.component.kafka.SeekPolicy",
-      "description": "Seeks the consumer to the beginning (BEGINNING) or to the end (END) of each partition that is assigned to it, regardless of the committed offset: BEGINNING reads all the records of the partition again, END skips the records that are already there. The seek is done on every partition assignment: when the consumer starts, after a rebalance, and when the consumer reconnects (for example after breakOnFirstError or with pollOnError RECONNECT). Not used when offsetRepository is set.",
+      "description": "Seeks the consumer to the beginning (BEGINNING) or to the end (END) of each partition that is assigned to it, regardless of the committed offset: BEGINNING reads all the records of the partition again, END skips the records that are already there. The seek is done only the first time a partition is assigned after the route starts. A later assignment of the same partition, after a rebalance or a reconnect, keeps the committed offset. Not used when offsetRepository is set.",
       "sourceType": "org.apache.camel.component.kafka.springboot.KafkaComponentConfiguration"
     },
     {
