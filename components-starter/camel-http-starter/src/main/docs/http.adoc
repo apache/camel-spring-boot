@@ -10,6 +10,8 @@ The HTTP starter provides Spring Boot auto-configuration for the Camel HTTP comp
 
 This starter supports Spring Boot SSL Bundles (3.1+) for configuring SSL/TLS on HTTP connections by using the configured Bundle.
 
+The bundle is set on the `http` and `https` components, for all their endpoints that have no `sslContextParameters` of their own. These endpoints use HTTPS, also when the URI starts with `http`. A `clientConnectionManager` that is set on the component has a TLS configuration of its own, so the bundle is not used then: the starter logs a warning. The application does not start when there is no bundle with the configured name.
+
 === Configuration
 
 [source,yaml]
@@ -32,6 +34,24 @@ camel:
       ssl-bundle-hot-reload: true
 ----
 
+The options of the bundle are applied to the HTTPS connections:
+
+[source,yaml]
+----
+spring:
+  ssl:
+    bundle:
+      pem:
+        my-bundle:
+          options:
+            enabled-protocols: TLSv1.3
+            ciphers: TLS_AES_256_GCM_SHA384,TLS_AES_128_GCM_SHA256
+----
+
+Without `options`, the defaults of the JDK and of HttpClient are used. The application does not start when the JDK does not know one of the names, or when none of the ciphers can be used with the enabled protocols. A cipher that is disabled in the JDK is left out, with a warning in the log.
+
+HttpClient has its own filter too. It never uses a protocol before TLSv1.2: such a protocol is left out, and the application does not start when `enabled-protocols` has no other one. It also leaves out the ciphers that it considers weak, unless there are no others.
+
 === Example Route
 
 [source,java]
@@ -41,4 +61,4 @@ from("timer:tick?period=5000")
     .log("${body}");
 ----
 
-When `ssl-bundle-hot-reload` is enabled, certificate updates are automatically applied without restart.
+When `ssl-bundle-hot-reload` is enabled, certificate updates are automatically applied without restart. The options of the updated bundle are applied as well. When they cannot be applied, an error is logged and the previous bundle stays in use. The updated bundle is used by the endpoints that are created after the update: an endpoint that already exists keeps the certificates and options it was created with.
