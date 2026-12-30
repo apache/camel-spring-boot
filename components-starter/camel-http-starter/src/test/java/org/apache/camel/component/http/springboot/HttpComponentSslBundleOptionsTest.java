@@ -37,10 +37,12 @@ import com.sun.net.httpserver.HttpsParameters;
 import com.sun.net.httpserver.HttpsServer;
 import org.apache.camel.CamelContext;
 import org.apache.camel.component.http.HttpComponent;
+import org.apache.camel.spi.ComponentCustomizer;
 import org.apache.camel.spring.boot.CamelAutoConfiguration;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.AutoConfigurations;
 import org.springframework.boot.autoconfigure.ssl.SslAutoConfiguration;
 import org.springframework.boot.ssl.SslBundle;
@@ -53,6 +55,8 @@ import org.springframework.boot.test.context.runner.ApplicationContextRunner;
 import org.springframework.boot.test.system.CapturedOutput;
 import org.springframework.boot.test.system.OutputCaptureExtension;
 import org.springframework.context.ApplicationContext;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
 import org.springframework.core.io.ClassPathResource;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -305,6 +309,31 @@ class HttpComponentSslBundleOptionsTest {
     }
 
     @Test
+    void anUpdateWhileTheApplicationStartsIsApplied() throws Exception {
+        startServer("TLSv1.2", "TLSv1.3");
+
+        contextRunner.withBean(UpdateAtStartup.class).withPropertyValues(
+                "test.url=https://127.0.0.1:" + server.getAddress().getPort(),
+                "camel.component.http.ssl-bundle-hot-reload=true",
+                "spring.ssl.bundle.jks.client.options.enabled-protocols=TLSv1.3")
+                .run(context -> {
+                    assertThat(request(context, "/before")).startsWith("TLSv1.3 ");
+                    assertThat(request(context, "/after")).startsWith("TLSv1.2 ");
+                    assertThat(request(context, "/started")).startsWith("TLSv1.2 ");
+                });
+    }
+
+    @Test
+    void anUpdateWhileTheComponentIsCreatedIsApplied() throws Exception {
+        startServer("TLSv1.2", "TLSv1.3");
+
+        contextRunner.withUserConfiguration(UpdateWithTheComponent.class).withPropertyValues(
+                "camel.component.http.ssl-bundle-hot-reload=true",
+                "spring.ssl.bundle.jks.client.options.enabled-protocols=TLSv1.3")
+                .run(context -> assertThat(request(context, "/")).startsWith("TLSv1.2 "));
+    }
+
+    @Test
     void hotReloadKeepsTheBundleInUseWhenTheChangedOptionsCannotBeApplied(CapturedOutput output) throws Exception {
         startServer("TLSv1.2", "TLSv1.3");
 
@@ -348,6 +377,34 @@ class HttpComponentSslBundleOptionsTest {
                     UnrecoverableKeyException.class.getName());
             assertThat(output).doesNotContain(content.substring(0, 40));
         });
+    }
+
+    /**
+     * A bean that updates the bundle between two endpoints. It is created before the auto-configuration of the bundle.
+     */
+    static class UpdateAtStartup {
+
+        UpdateAtStartup(CamelContext camelContext, SslBundleRegistry registry, @Value("${test.url}") String url) {
+            camelContext.getEndpoint(url + "/before");
+            registry.updateBundle("client", clientBundle(SslOptions.of(null, new String[] { "TLSv1.2" })));
+            camelContext.getEndpoint(url + "/after");
+        }
+    }
+
+    /**
+     * Updates the bundle while the http component is created, which must not get this component again.
+     */
+    @Configuration(proxyBeanMethods = false)
+    static class UpdateWithTheComponent {
+
+        @Bean
+        ComponentCustomizer updatingCustomizer(SslBundleRegistry registry) {
+            return (name, component) -> {
+                if ("http".equals(name)) {
+                    registry.updateBundle("client", clientBundle(SslOptions.of(null, new String[] { "TLSv1.2" })));
+                }
+            };
+        }
     }
 
     private static void assertUpdateIsLogged(

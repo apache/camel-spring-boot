@@ -16,14 +16,21 @@
  */
 package org.apache.camel.component.http.springboot;
 
+import java.io.IOException;
 import java.security.GeneralSecurityException;
 import java.security.SecureRandom;
 import java.util.Arrays;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.atomic.AtomicReference;
 
 import javax.net.ssl.SSLContext;
 
 import org.apache.camel.CamelContext;
+import org.apache.camel.Component;
+import org.apache.camel.Ordered;
 import org.apache.camel.component.http.HttpComponent;
+import org.apache.camel.spi.ComponentCustomizer;
 import org.apache.camel.spring.boot.CamelAutoConfiguration;
 import org.apache.camel.support.jsse.SSLContextParameters;
 import org.apache.hc.client5.http.io.HttpClientConnectionManager;
@@ -31,6 +38,7 @@ import org.apache.hc.core5.http.ssl.TLS;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.ObjectProvider;
+import org.springframework.beans.factory.SmartInitializingSingleton;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnBean;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnClass;
@@ -39,6 +47,7 @@ import org.springframework.boot.autoconfigure.ssl.SslAutoConfiguration;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.boot.ssl.SslBundle;
 import org.springframework.boot.ssl.SslBundles;
+import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Lazy;
 import org.springframework.core.NestedExceptionUtils;
 
@@ -70,25 +79,68 @@ import jakarta.annotation.PostConstruct;
 @EnableConfigurationProperties(HttpComponentSslBundleConfigurationProperties.class)
 // no other bean needs this one: with spring.main.lazy-initialization the bundle would never be applied
 @Lazy(false)
-public class HttpComponentSslBundleAutoConfiguration {
+public class HttpComponentSslBundleAutoConfiguration implements SmartInitializingSingleton {
 
     private static final Logger LOG = LoggerFactory.getLogger(HttpComponentSslBundleAutoConfiguration.class);
 
     private final ObjectProvider<SslBundles> sslBundlesProvider;
-    private final CamelContext camelContext;
+    private final ObjectProvider<CamelContext> camelContextProvider;
     private final HttpComponentSslBundleConfigurationProperties configuration;
+
+    // the parameters of the bundle in use, null when no bundle is set
+    private final AtomicReference<SSLContextParameters> bundleParameters = new AtomicReference<>();
+    // the components always have this object: an endpoint gets the bundle that is in use when it is created
+    private final SSLContextParameters componentParameters = new SSLContextParameters() {
+        @Override
+        public SSLContext createSSLContext(CamelContext ctx) throws GeneralSecurityException, IOException {
+            return bundleParameters.get().createSSLContext(ctx);
+        }
+    };
+    private final Map<String, HttpComponent> components = new ConcurrentHashMap<>();
 
     public HttpComponentSslBundleAutoConfiguration(
             ObjectProvider<SslBundles> sslBundlesProvider,
-            CamelContext camelContext,
+            // not the context: a component can be created while the context is still being created
+            ObjectProvider<CamelContext> camelContextProvider,
             HttpComponentSslBundleConfigurationProperties configuration) {
         this.sslBundlesProvider = sslBundlesProvider;
-        this.camelContext = camelContext;
+        this.camelContextProvider = camelContextProvider;
         this.configuration = configuration;
     }
 
     /**
-     * Configures SSL bundle on HTTP components and optionally registers hot-reload handler.
+     * Applies the SSL bundle when the HTTP components are created. The beans of the application are created before this
+     * configuration, and one of them can already get an endpoint, such as with {@code @EndpointInject}. An endpoint keeps
+     * the connection manager that it is created with, so the component must have the bundle before that.
+     * <p>
+     * Camel gets all the customizers when it creates any component. The method is static, and the configuration is only
+     * looked up for the HTTP components, as this checks the bundle, which a bean may still have to register.
+     */
+    @Bean
+    static ComponentCustomizer configureHttpComponentSslBundle(
+            ObjectProvider<HttpComponentSslBundleAutoConfiguration> autoConfiguration) {
+        return new ComponentCustomizer() {
+            @Override
+            public void configure(String name, Component target) {
+                autoConfiguration.getObject().applySslBundle(name, (HttpComponent) target);
+            }
+
+            @Override
+            public boolean isEnabled(String name, Component target) {
+                return ("http".equals(name) || "https".equals(name)) && target instanceof HttpComponent;
+            }
+
+            @Override
+            public int getOrder() {
+                // after the one with the camel.component.http options, as the bundle replaces the ssl-context-parameters
+                return Ordered.LOWEST;
+            }
+        };
+    }
+
+    /**
+     * Checks the SSL bundle and optionally registers the hot-reload handler. This must not get the components, as it can be
+     * called while one of them is created.
      */
     @PostConstruct
     public void configureSslBundle() {
@@ -102,33 +154,47 @@ public class HttpComponentSslBundleAutoConfiguration {
             throw new IllegalStateException(
                     "camel.component.http.ssl-bundle=" + bundleName + " but there are no SSL bundles (spring.ssl.bundle)");
         }
-        SSLContextParameters parameters = createSslContextParameters(bundleName, sslBundles.getBundle(bundleName));
-
-        configureComponent("http", bundleName, parameters);
-        configureComponent("https", bundleName, parameters);
-
+        // the handler first, and then the bundle only if there was no update yet, so that none is lost
         if (configuration.isSslBundleHotReload()) {
             sslBundles.addBundleUpdateHandler(bundleName, updatedBundle -> onBundleUpdate(bundleName, updatedBundle));
             LOG.info("SSL bundle hot-reload enabled for bundle: {}", bundleName);
+        }
+        bundleParameters.compareAndSet(null, createSslContextParameters(bundleName, sslBundles.getBundle(bundleName)));
+    }
+
+    /**
+     * Configures the SSL bundle on the HTTP components. They are created if no bean has used them before.
+     */
+    @Override
+    public void afterSingletonsInstantiated() {
+        if (bundleParameters.get() != null) {
+            configureComponent("http");
+            configureComponent("https");
         }
     }
 
     /**
      * Applies SSL bundle configuration to a named HTTP component.
      *
-     * @param name       the component name (http or https)
-     * @param bundleName the SSL bundle name for logging
-     * @param parameters the SSL context parameters of the bundle
+     * @param name the component name (http or https)
      */
-    private void configureComponent(String name, String bundleName, SSLContextParameters parameters) {
-        HttpComponent component = camelContext.getComponent(name, HttpComponent.class);
+    private void configureComponent(String name) {
+        HttpComponent component = camelContextProvider.getObject().getComponent(name, HttpComponent.class);
         if (component != null) {
+            String bundleName = configuration.getSslBundle();
             if (component.getClientConnectionManager() != null) {
                 LOG.warn("camel.component.http.ssl-bundle={} is not used by the {} component: its clientConnectionManager has"
                          + " a TLS configuration of its own", bundleName, name);
             }
             LOG.info("Configuring {} component with SSL bundle: {}", name, bundleName);
-            component.setSslContextParameters(parameters);
+            applySslBundle(name, component);
+        }
+    }
+
+    private void applySslBundle(String name, HttpComponent component) {
+        if (bundleParameters.get() != null) {
+            component.setSslContextParameters(componentParameters);
+            components.put(name, component);
         }
     }
 
@@ -142,9 +208,8 @@ public class HttpComponentSslBundleAutoConfiguration {
      * @param updatedBundle the newly updated SSL bundle
      */
     private void onBundleUpdate(String bundleName, SslBundle updatedBundle) {
-        SSLContextParameters parameters;
         try {
-            parameters = createSslContextParameters(bundleName, updatedBundle);
+            bundleParameters.set(createSslContextParameters(bundleName, updatedBundle));
         } catch (RuntimeException e) {
             // not the whole exception: Spring Boot has the location of a store in it, and that of a base64: one is its content
             LOG.error("The updated SSL bundle '{}' cannot be applied, the HTTP components keep the previous one: {} (cause: {})",
@@ -153,12 +218,7 @@ public class HttpComponentSslBundleAutoConfiguration {
         }
         LOG.info("SSL bundle '{}' updated, recreating connection managers", bundleName);
 
-        for (String name : new String[]{"http", "https"}) {
-            HttpComponent component = camelContext.getComponent(name, HttpComponent.class);
-            if (component == null) {
-                continue;
-            }
-
+        components.forEach((name, component) -> {
             HttpClientConnectionManager mgr = component.getClientConnectionManager();
             if (mgr != null) {
                 try {
@@ -168,8 +228,8 @@ public class HttpComponentSslBundleAutoConfiguration {
                 }
             }
             component.setClientConnectionManager(null);
-            component.setSslContextParameters(parameters);
-        }
+            component.setSslContextParameters(componentParameters);
+        });
     }
 
     /**
