@@ -159,8 +159,9 @@ public class Resilience4jConfigurationDefinitionCommon {
      */
     private Boolean timeoutEnabled = false;
     /**
-     * References to a custom thread pool to use when timeout is enabled (uses
-     * ForkJoinPool.commonPool() by default).
+     * References to a custom thread pool to use when timeout is enabled. By
+     * default, a thread pool is created from the default thread pool profile.
+     * When asynchronous is enabled, this must be a ScheduledExecutorService.
      */
     private ExecutorService timeoutExecutorService;
     /**

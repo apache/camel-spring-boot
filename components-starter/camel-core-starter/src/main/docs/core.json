@@ -420,7 +420,7 @@
     {
       "name": "camel.resilience4j.timeout-executor-service",
       "type": "java.util.concurrent.ExecutorService",
-      "description": "References to a custom thread pool to use when timeout is enabled (uses ForkJoinPool.commonPool() by default).",
+      "description": "References to a custom thread pool to use when timeout is enabled. By default, a thread pool is created from the default thread pool profile. When asynchronous is enabled, this must be a ScheduledExecutorService.",
       "sourceType": "org.apache.camel.model.springboot.Resilience4jConfigurationDefinitionProperties"
     },
     {

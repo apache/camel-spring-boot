@@ -64,7 +64,7 @@ The starter supports 78 options, which are listed below.
 | camel.resilience4j.timeout-cancel-running-future | Configures whether cancel is called on the running future. Defaults to true. | true | Boolean
 | camel.resilience4j.timeout-duration | Configures the thread execution timeout. Default value is 1 second. | 1000 | String
 | camel.resilience4j.timeout-enabled | Whether timeout is enabled or not on the circuit breaker. | false | Boolean
-| camel.resilience4j.timeout-executor-service | References to a custom thread pool to use when timeout is enabled (uses ForkJoinPool.commonPool() by default). |  | ExecutorService
+| camel.resilience4j.timeout-executor-service | References to a custom thread pool to use when timeout is enabled. By default, a thread pool is created from the default thread pool profile. When asynchronous is enabled, this must be a ScheduledExecutorService. |  | ExecutorService
 | camel.resilience4j.wait-duration-in-open-state | Configures the wait duration which specifies how long the CircuitBreaker should stay open, before it switches to half open. The default is 60 seconds. | 60000 | String
 | camel.resilience4j.writable-stack-trace-enabled | Enables writable stack traces. When set to false, Exception.getStackTrace returns a zero length array. This may be used to reduce log spam when the circuit breaker is open. | true | Boolean
 | camel.rest.api-component | The name of the Camel component to use as the REST API (such as OpenApi). |  | String
