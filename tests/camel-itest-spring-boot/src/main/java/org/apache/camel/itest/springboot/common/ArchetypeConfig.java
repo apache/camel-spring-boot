@@ -36,7 +36,6 @@ public class ArchetypeConfig {
     final String mainClassName;
     private final List<String> dependencies;
     private final List<String> properties;
-    private final boolean registerClusterServices;
     private final boolean webRequired;
     private final Map<String, String> sourceFiles;
 
@@ -48,7 +47,6 @@ public class ArchetypeConfig {
         this.mainClassName = builder.mainClassName;
         this.dependencies = List.copyOf(builder.dependencies);
         this.properties = List.copyOf(builder.properties);
-        this.registerClusterServices = builder.registerClusterServices;
         this.webRequired = builder.webRequired;
         this.sourceFiles = Map.copyOf(builder.sourceFiles);
     }
@@ -85,10 +83,6 @@ public class ArchetypeConfig {
         return properties;
     }
 
-    public boolean isRegisterClusterServices() {
-        return registerClusterServices;
-    }
-
     public boolean isWebRequired() {
         return webRequired;
     }
@@ -110,7 +104,6 @@ public class ArchetypeConfig {
         private String mainClassName = DEFAULT_MAIN_CLASS_NAME;
         private final List<String> dependencies = new ArrayList<>();
         private final List<String> properties = new ArrayList<>();
-        private boolean registerClusterServices;
         private boolean webRequired;
         private final Map<String, String> sourceFiles = new LinkedHashMap<>();
 
@@ -146,11 +139,6 @@ public class ArchetypeConfig {
 
         public Builder property(String entry) {
             this.properties.add(entry);
-            return this;
-        }
-
-        public Builder registerClusterServices(boolean register) {
-            this.registerClusterServices = register;
             return this;
         }
 

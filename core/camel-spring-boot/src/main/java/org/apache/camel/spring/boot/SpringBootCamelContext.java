@@ -16,22 +16,26 @@
  */
 package org.apache.camel.spring.boot;
 
+import org.apache.camel.RuntimeCamelException;
+import org.apache.camel.cluster.CamelClusterService;
 import org.apache.camel.main.MainListener;
 import org.apache.camel.spring.SpringCamelContext;
 import org.apache.camel.util.StopWatch;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.SmartInitializingSingleton;
 import org.springframework.context.ApplicationContext;
 import org.springframework.context.ConfigurableApplicationContext;
 
 import java.util.List;
+import java.util.Set;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.locks.ReentrantLock;
 
 /**
  * The {@link org.apache.camel.CamelContext} created by Spring Boot.
  */
-public class SpringBootCamelContext extends SpringCamelContext {
+public class SpringBootCamelContext extends SpringCamelContext implements SmartInitializingSingleton {
 
     private static final Logger LOG = LoggerFactory.getLogger(SpringBootCamelContext.class);
 
@@ -46,6 +50,25 @@ public class SpringBootCamelContext extends SpringCamelContext {
         super(applicationContext);
         this.warnOnEarlyShutdown = warnOnEarlyShutdown;
         this.controller = controller;
+    }
+
+    /**
+     * Adds the cluster services that were not found when this CamelContext was configured. A cluster service is
+     * CamelContextAware, so when Spring creates it first, this CamelContext is created and configured while the cluster
+     * service is still in creation, and a lookup by type leaves out such a bean.
+     */
+    @Override
+    public void afterSingletonsInstantiated() {
+        Set<CamelClusterService> present = hasServices(CamelClusterService.class);
+        for (CamelClusterService service : getRegistry().findByType(CamelClusterService.class)) {
+            if (!present.contains(service)) {
+                try {
+                    addService(service);
+                } catch (Exception e) {
+                    throw RuntimeCamelException.wrapRuntimeCamelException(e);
+                }
+            }
+        }
     }
 
     @Override

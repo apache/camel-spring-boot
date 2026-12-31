@@ -28,7 +28,6 @@ public class CamelInfinispanClusterServiceIT extends AbstractSpringBootBaseTestS
                 .dependency("org.apache.camel.springboot:camel-master-starter")
                 .property("camel.cluster.infinispan.remote.enabled=true")
                 .property("camel.cluster.infinispan.remote.hosts=localhost:11222")
-                .registerClusterServices(true)
                 .build();
     }
 

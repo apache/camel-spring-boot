@@ -27,7 +27,6 @@ public class CamelKubernetesClusterServiceIT extends AbstractSpringBootBaseTestS
         return baseArchetypeConfig()
                 .dependency("org.apache.camel.springboot:camel-master-starter")
                 .property("camel.cluster.kubernetes.enabled=true")
-                .registerClusterServices(true)
                 .build();
     }
 

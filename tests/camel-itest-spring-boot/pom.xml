@@ -107,6 +107,20 @@
             <artifactId>camel-archetype-spring-boot</artifactId>
             <version>${project.version}</version>
         </dependency>
+        <!-- to build camel-spring-boot before the tests, whose applications take it from the local maven repository.
+             It is the pom without its dependencies, so nothing is added to the parent classloader -->
+        <dependency>
+            <groupId>org.apache.camel.springboot</groupId>
+            <artifactId>camel-spring-boot</artifactId>
+            <version>${project.version}</version>
+            <type>pom</type>
+            <exclusions>
+                <exclusion>
+                    <groupId>*</groupId>
+                    <artifactId>*</artifactId>
+                </exclusion>
+            </exclusions>
+        </dependency>
     </dependencies>
 
     <build>

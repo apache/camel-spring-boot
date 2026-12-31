@@ -18,7 +18,6 @@ package org.apache.camel.itest.springboot.common;
 
 import org.apache.camel.CamelContext;
 import org.apache.camel.Component;
-import org.apache.camel.cluster.CamelClusterService;
 import org.apache.camel.spi.DataFormat;
 import org.apache.camel.spi.Language;
 import org.junit.jupiter.api.AfterAll;
@@ -128,17 +127,6 @@ public abstract class AbstractSpringBootBaseTestSupport {
         applicationContext = (ConfigurableApplicationContext) springAppClass
                 .getMethod("run", String[].class)
                 .invoke(springApp, (Object) new String[0]);
-
-        // Bridge CamelClusterService beans from Spring to the CamelContext service registry.
-        // The child classloader prevents DefaultConfigurationConfigurer.afterConfigure()
-        // from discovering these beans via the Camel registry.
-        if (config.isRegisterClusterServices()) {
-            Map<String, CamelClusterService> clusterServices
-                    = applicationContext.getBeansOfType(CamelClusterService.class);
-            for (CamelClusterService css : clusterServices.values()) {
-                getCamelContext().addService(css);
-            }
-        }
     }
 
     @Test

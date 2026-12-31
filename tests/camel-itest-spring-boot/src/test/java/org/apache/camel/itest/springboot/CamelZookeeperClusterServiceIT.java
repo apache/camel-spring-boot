@@ -29,7 +29,6 @@ public class CamelZookeeperClusterServiceIT extends AbstractSpringBootBaseTestSu
                 .property("camel.cluster.zookeeper.enabled=true")
                 .property("camel.cluster.zookeeper.nodes=localhost:2181")
                 .property("camel.cluster.zookeeper.base-path=/camel/cluster")
-                .registerClusterServices(true)
                 .build();
     }
 

@@ -28,7 +28,6 @@ public class CamelConsulClusterServiceIT extends AbstractSpringBootBaseTestSuppo
                 .dependency("org.apache.camel.springboot:camel-master-starter")
                 .property("camel.cluster.consul.enabled=true")
                 .property("camel.cluster.consul.url=http://localhost:8500")
-                .registerClusterServices(true)
                 .build();
     }
 
