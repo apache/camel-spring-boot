@@ -28,7 +28,6 @@ public class CamelMasterIT extends AbstractSpringBootBaseTestSupport {
                 .dependency("org.apache.camel.springboot:camel-file-cluster-service-starter")
                 .property("camel.cluster.file.enabled=true")
                 .property("camel.cluster.file.root=${java.io.tmpdir}/camel-master-test")
-                .registerClusterServices(true)
                 .build();
     }
 

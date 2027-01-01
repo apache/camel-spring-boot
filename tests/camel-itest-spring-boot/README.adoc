@@ -23,7 +23,7 @@ AbstractSpringBootBaseTestSupport        archetype generation via @RegisterExten
   ├── CamelActivemq6IT                   typical starter test (empty body)
   ├── CamelKubernetesIT                  starter test with multiple sub-components
   ├── CamelCxfRestIT                     starter test with custom config override
-  ├── CamelFileClusterServiceIT          cluster service test with registerClusterServices
+  ├── CamelFileClusterServiceIT          cluster service test
   └── ...                                (~370 test classes)
 ----
 
@@ -37,7 +37,7 @@ AbstractSpringBootBaseTestSupport        archetype generation via @RegisterExten
 | JUnit 6 extension (`BeforeAllCallback`, `ParameterResolver`) that generates an archetype project, strips it to the `@SpringBootApplication` main class, customizes the POM (adds dependencies, removes test-scoped and stream starters), appends `application.properties` entries, and manages temp directory cleanup via `delete-after-test`
 
 | `AbstractSpringBootBaseTestSupport`
-| Registers the extension and provides naming convention utilities (`inferModuleName`, `inferStarterDependency`, `inferComponentName`). Orchestrates compilation and Spring Boot startup in `@BeforeAll`, exposes `assertComponent()` / `assertDataFormat()` / `assertLanguage()` / `assertNoVersionMismatch()`, bridges `CamelClusterService` beans when `registerClusterServices` is set, tears down context and classloader in `@AfterAll`
+| Registers the extension and provides naming convention utilities (`inferModuleName`, `inferStarterDependency`, `inferComponentName`). Orchestrates compilation and Spring Boot startup in `@BeforeAll`, exposes `assertComponent()` / `assertDataFormat()` / `assertLanguage()` / `assertNoVersionMismatch()`, tears down context and classloader in `@AfterAll`
 |===
 
 == Inherited tests
@@ -63,7 +63,6 @@ protected ArchetypeConfig getArchetypeConfig() {
     return baseArchetypeConfig()
             .dependency("com.h2database:h2:2.3.232")
             .property("spring.autoconfigure.exclude=...")
-            .registerClusterServices(true)
             .build();
 }
 ----
@@ -79,9 +78,6 @@ protected ArchetypeConfig getArchetypeConfig() {
 
 | `.property(String entry)`
 | Append a line to `application.properties` (e.g. `"camel.cluster.file.enabled=true"`).
-
-| `.registerClusterServices(boolean)`
-| Bridge `CamelClusterService` Spring beans into the CamelContext service registry after startup. Required for cluster service tests because the child classloader prevents the normal auto-discovery.
 
 | `.webRequired(boolean)`
 | When `false` (default), all archetype dependencies except `camel-spring-boot-starter` are removed (e.g. `spring-boot-starter-web`, `spring-boot-starter-actuator`). Set to `true` for starters that need the web stack.

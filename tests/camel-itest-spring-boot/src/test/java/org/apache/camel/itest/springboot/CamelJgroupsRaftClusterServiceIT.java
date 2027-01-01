@@ -28,7 +28,6 @@ public class CamelJgroupsRaftClusterServiceIT extends AbstractSpringBootBaseTest
                 .dependency("org.apache.camel.springboot:camel-master-starter")
                 .property("camel.cluster.jgroups-raft.enabled=true")
                 .property("camel.cluster.jgroups-raft.raft-id=node1")
-                .registerClusterServices(true)
                 .build();
     }
 
