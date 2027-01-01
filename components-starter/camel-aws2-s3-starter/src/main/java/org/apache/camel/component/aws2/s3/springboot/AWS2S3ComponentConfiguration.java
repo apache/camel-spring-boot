@@ -338,10 +338,10 @@ public class AWS2S3ComponentConfiguration
      */
     private AWSS3RestartingPolicyEnum restartingPolicy = AWSS3RestartingPolicyEnum.override;
     /**
-     * The storage class of the uploaded objects, a value of the S3 StorageClass
-     * such as STANDARD_IA, INTELLIGENT_TIERING or GLACIER. The
-     * CamelAwsS3StorageClass header replaces it. It applies to PutObject and
-     * multipart uploads, also in streaming upload mode, not to copyObject.
+     * The storage class of the uploaded or copied objects, a value of the S3
+     * StorageClass such as STANDARD_IA, INTELLIGENT_TIERING or GLACIER. The
+     * CamelAwsS3StorageClass header replaces it. It applies to PutObject,
+     * multipart uploads (including streaming upload mode), and copyObject.
      */
     private String storageClass;
     /**

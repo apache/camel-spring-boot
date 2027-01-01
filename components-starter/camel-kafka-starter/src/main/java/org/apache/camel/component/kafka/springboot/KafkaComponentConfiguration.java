@@ -1006,6 +1006,16 @@ public class KafkaComponentConfiguration
      */
     private String kerberosInitCmd = "/usr/bin/kinit";
     /**
+     * Path to the Kerberos keytab file used when saslAuthType is set to
+     * KERBEROS.
+     */
+    private String kerberosKeytab;
+    /**
+     * Kerberos principal used when saslAuthType is set to KERBEROS. Optional
+     * when using an external JAAS configuration.
+     */
+    private String kerberosPrincipal;
+    /**
      * A list of rules for mapping from principal names to short names
      * (typically operating system usernames). The rules are evaluated in order,
      * and the first rule that matches a principal name is used to map it to a
@@ -2073,6 +2083,22 @@ public class KafkaComponentConfiguration
 
     public void setKerberosInitCmd(String kerberosInitCmd) {
         this.kerberosInitCmd = kerberosInitCmd;
+    }
+
+    public String getKerberosKeytab() {
+        return kerberosKeytab;
+    }
+
+    public void setKerberosKeytab(String kerberosKeytab) {
+        this.kerberosKeytab = kerberosKeytab;
+    }
+
+    public String getKerberosPrincipal() {
+        return kerberosPrincipal;
+    }
+
+    public void setKerberosPrincipal(String kerberosPrincipal) {
+        this.kerberosPrincipal = kerberosPrincipal;
     }
 
     public String getKerberosPrincipalToLocalRules() {

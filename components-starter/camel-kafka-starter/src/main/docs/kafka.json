@@ -338,6 +338,18 @@
       "defaultValue": "\/usr\/bin\/kinit"
     },
     {
+      "name": "camel.component.kafka.kerberos-keytab",
+      "type": "java.lang.String",
+      "description": "Path to the Kerberos keytab file used when saslAuthType is set to KERBEROS.",
+      "sourceType": "org.apache.camel.component.kafka.springboot.KafkaComponentConfiguration"
+    },
+    {
+      "name": "camel.component.kafka.kerberos-principal",
+      "type": "java.lang.String",
+      "description": "Kerberos principal used when saslAuthType is set to KERBEROS. Optional when using an external JAAS configuration.",
+      "sourceType": "org.apache.camel.component.kafka.springboot.KafkaComponentConfiguration"
+    },
+    {
       "name": "camel.component.kafka.kerberos-principal-to-local-rules",
       "type": "java.lang.String",
       "description": "A list of rules for mapping from principal names to short names (typically operating system usernames). The rules are evaluated in order, and the first rule that matches a principal name is used to map it to a short name. Any later rules in the list are ignored. By default, principal names made of a username, a hostname and a Kerberos realm are mapped to the username. For more details on the format, please see the Security Authorization and ACLs documentation (at the Apache Kafka project website). Multiple values can be separated by comma",

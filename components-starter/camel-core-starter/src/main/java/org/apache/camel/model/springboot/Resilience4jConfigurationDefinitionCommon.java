@@ -61,7 +61,9 @@ public class Resilience4jConfigurationDefinitionCommon {
     /**
      * Whether to throw
      * io.github.resilience4j.circuitbreaker.CallNotPermittedException when the
-     * call is rejected because the circuit breaker is half open or open.
+     * call is rejected because the circuit breaker is half open or open, and
+     * there is no fallback. This is always the case when inheritErrorHandler is
+     * enabled, unless this option is set to false.
      */
     private Boolean throwExceptionWhenHalfOpenOrOpenState = false;
     /**
