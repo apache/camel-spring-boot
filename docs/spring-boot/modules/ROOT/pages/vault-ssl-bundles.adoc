@@ -104,8 +104,8 @@ https://docs.spring.io/spring-boot/reference/features/ssl.html[Spring Boot SSL d
 
 Spring Boot SSL Bundles can be updated through `SslBundleRegistry`. Camel connects the existing Vault refresh and
 context-reload mechanism to this registry for bundles whose material is configured with Camel Vault placeholders.
-When a tracked secret changes, Camel re-resolves the Vault placeholders in `spring.ssl.bundle.jks.*` and
-`spring.ssl.bundle.pem.*`, rebuilds only the affected bundles, and publishes the updates through Spring Boot.
+When a tracked secret changes, Camel re-resolves the Vault placeholders in `+spring.ssl.bundle.jks.*+` and
+`+spring.ssl.bundle.pem.*+`, rebuilds only the affected bundles, and publishes the updates through Spring Boot.
 
 Enable the relevant Vault provider refresh and Camel context reload. For example, with AWS Secrets Manager:
 
@@ -152,7 +152,7 @@ bundle must support Spring
 SSL bundle update notifications to replace their own TLS resources. For Camel HTTP, enable
 `camel.component.http.ssl-bundle-hot-reload` so its connection managers are recreated after the bundle update.
 
-Only properties under `spring.ssl.bundle.jks.*` or `spring.ssl.bundle.pem.*` that contain one of the supported Camel
+Only properties under `+spring.ssl.bundle.jks.*+` or `+spring.ssl.bundle.pem.*+` that contain one of the supported Camel
 Vault placeholders are re-resolved. The integration avoids logging resolved secret values and sanitizes provider
 failures before logging them; logging performed by provider SDKs or application code is outside this guarantee.
 

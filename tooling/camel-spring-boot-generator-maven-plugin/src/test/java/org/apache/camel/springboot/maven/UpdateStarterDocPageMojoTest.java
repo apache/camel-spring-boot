@@ -58,6 +58,16 @@ class UpdateStarterDocPageMojoTest {
     }
 
     @Test
+    @DisplayName("Code with a star or a hash sign is a literal, so the page shows the signs")
+    void signsInCodeAreLiterals() {
+        String row = generateRow(new SBProperty("camel.component.rest-openapi.mock-include-pattern",
+                "Patterns such as `classpath:camel-mock/**` or `file:mocks/**`, or `#bean`, and not `mock` * `${name}*`.",
+                "java.lang.String", null));
+
+        assertThat(row).contains("`+classpath:camel-mock/**+` or `+file:mocks/**+`, or `+#bean+`, and not `mock` * `$\\{name}*`.");
+    }
+
+    @Test
     @DisplayName("Non-string and missing default values are rendered unchanged")
     void nonStringAndNullDefaultValues() {
         String booleanRow = generateRow(new SBProperty("camel.component.jms.enabled", "Whether to enable.",

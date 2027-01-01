@@ -55,6 +55,8 @@ import org.apache.maven.plugins.annotations.ResolutionScope;
       defaultPhase = LifecyclePhase.PACKAGE)
 public class UpdateStarterDocPageMojo extends AbstractSpringBootGenerator {
 
+    private static final Pattern CODE = Pattern.compile("`([^`]*)`");
+
     private static final String[] IGNORE_MODULES = { "camel-spring-boot-xml", "camel-spring-boot-engine" };
 
     @Parameter(defaultValue = "${maven.multiModuleProjectDirectory}")
@@ -396,7 +398,7 @@ public class UpdateStarterDocPageMojo extends AbstractSpringBootGenerator {
             sb.append("| Name | Description | Default | Type\n");
             for (SBProperty prop : properties) {
                 sb.append("| ").append(prop.name);
-                sb.append(" | ").append(escapeCell(prop.description));
+                sb.append(" | ").append(escapeCell(escapeCode(prop.description)));
                 sb.append(" | ").append(escapeCell(prop.defaultValue != null ? prop.defaultValue.toString() : null));
                 sb.append(" | ").append(javaSimpleName(prop.type));
                 sb.append("\n");
@@ -425,6 +427,21 @@ public class UpdateStarterDocPageMojo extends AbstractSpringBootGenerator {
             return text;
         }
         return text.replace("{", "\\{");
+    }
+
+    /**
+     * Writes code with a star or a hash sign as a literal, as AsciiDoc makes the text between two of them bold or
+     * highlighted, also when they are in different pieces of code, and then the page does not show the signs.
+     */
+    private static String escapeCode(String text) {
+        if (text == null || text.isEmpty()) {
+            return text;
+        }
+        return CODE.matcher(text).replaceAll(m -> {
+            String code = m.group(1);
+            boolean escape = (code.contains("*") || code.contains("#")) && !code.matches(".*[+{|].*");
+            return Matcher.quoteReplacement(escape ? "`+" + code + "+`" : m.group());
+        });
     }
 
     private static String escapeCell(String text) {

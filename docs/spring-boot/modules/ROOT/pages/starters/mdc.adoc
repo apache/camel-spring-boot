@@ -33,7 +33,7 @@ The starter supports 3 options, which are listed below.
 [width="100%",cols="2,5,^1,2",options="header"]
 |===
 | Name | Description | Default | Type
-| camel.mdc.custom-exchange-headers | Provide the headers you would like to use in the logging. Use `*` value to include all available headers. |  | String
-| camel.mdc.custom-exchange-properties | Provide the properties you would like to use in the logging. Use `*` value to include all available properties. |  | String
+| camel.mdc.custom-exchange-headers | Provide the headers you would like to use in the logging. Use `+*+` value to include all available headers. |  | String
+| camel.mdc.custom-exchange-properties | Provide the properties you would like to use in the logging. Use `+*+` value to include all available properties. |  | String
 | camel.mdc.enabled | Enable the MDC service. | false | Boolean
 |===
