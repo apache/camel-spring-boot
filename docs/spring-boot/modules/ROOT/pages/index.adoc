@@ -2,7 +2,151 @@
 
 Camel support for Spring Boot provides auto-configuration of the Camel and starters for many Camel xref:components::index.adoc[components]. Our opinionated auto-configuration of the Camel context auto-detects Camel routes available in the Spring context and registers the key Camel utilities (like producer template, consumer template and the type converter) as beans.
 
-Get started by adding the Camel and Spring Boot BOMs to your Maven `pom.xml` file.
+== Your first application
+
+This is a complete application with one route, which logs a message every second. You need Java 21 or later, and Maven. Make a new folder with these four files.
+
+The `pom.xml` imports the BOMs of Camel and Spring Boot, so the dependencies need no version. Each Camel component has a starter, here the one of the xref:components::timer-component.adoc[Timer].
+
+.pom.xml
+[source,xml]
+----
+<project xmlns="http://maven.apache.org/POM/4.0.0">
+    <modelVersion>4.0.0</modelVersion>
+
+    <groupId>com.example</groupId>
+    <artifactId>hello</artifactId>
+    <version>1.0</version>
+
+    <properties>
+        <maven.compiler.release>21</maven.compiler.release>
+        <camel.version>4.24.0</camel.version>
+        <spring-boot.version>4.2.1</spring-boot.version>
+    </properties>
+
+    <dependencyManagement>
+        <dependencies>
+            <dependency>
+                <groupId>org.apache.camel.springboot</groupId>
+                <artifactId>camel-spring-boot-bom</artifactId>
+                <version>${camel.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+            <dependency>
+                <groupId>org.springframework.boot</groupId>
+                <artifactId>spring-boot-dependencies</artifactId>
+                <version>${spring-boot.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+        </dependencies>
+    </dependencyManagement>
+
+    <dependencies>
+        <dependency>
+            <groupId>org.apache.camel.springboot</groupId>
+            <artifactId>camel-spring-boot-starter</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.apache.camel.springboot</groupId>
+            <artifactId>camel-timer-starter</artifactId>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <plugins>
+            <plugin>
+                <groupId>org.springframework.boot</groupId>
+                <artifactId>spring-boot-maven-plugin</artifactId>
+                <version>${spring-boot.version}</version>
+                <executions>
+                    <execution>
+                        <goals>
+                            <goal>repackage</goal>
+                        </goals>
+                    </execution>
+                </executions>
+            </plugin>
+        </plugins>
+    </build>
+</project>
+----
+
+The application is the same as any other Spring Boot application.
+
+.src/main/java/com/example/HelloApplication.java
+[source,java]
+----
+package com.example;
+
+import org.springframework.boot.SpringApplication;
+import org.springframework.boot.autoconfigure.SpringBootApplication;
+
+@SpringBootApplication
+public class HelloApplication {
+
+    public static void main(String[] args) {
+        SpringApplication.run(HelloApplication.class, args);
+    }
+}
+----
+
+The route is a Spring bean. Camel finds it, and starts it with the application.
+
+.src/main/java/com/example/HelloRoute.java
+[source,java]
+----
+package com.example;
+
+import org.apache.camel.builder.RouteBuilder;
+import org.springframework.stereotype.Component;
+
+@Component
+public class HelloRoute extends RouteBuilder {
+
+    @Override
+    public void configure() {
+        from("timer:hello?period=1000").routeId("hello")
+            .setBody(constant("Hello Camel"))
+            .log("${body}");
+    }
+}
+----
+
+This application has no web server, so this setting keeps it running.
+
+.src/main/resources/application.properties
+[source,properties]
+----
+camel.main.run-controller = true
+----
+
+Run it:
+
+[source,bash]
+----
+mvn spring-boot:run
+----
+
+The log has the message of the route (shortened):
+
+[source,text]
+----
+INFO ... Started hello (timer://hello)
+INFO ... Apache Camel 4.24.0 (camel-1) started in 3ms
+INFO ... Started HelloApplication in 0.676 seconds
+INFO ... hello : Hello Camel
+INFO ... hello : Hello Camel
+----
+
+Press `Ctrl+C` to stop it. Next, add the starter of a xref:list.adoc[component] you need, and use the component in the route.
+
+TIP: The xref:manual::camel-jbang.adoc[Camel CLI] can make a project like this from a route that you have tried: `camel export --runtime=spring-boot --gav=com.example:hello:1.0 hello.yaml`.
+
+== Add Camel to an application
+
+Add the Camel and Spring Boot BOMs to your Maven `pom.xml` file.
 
 [source,xml]
 ----
