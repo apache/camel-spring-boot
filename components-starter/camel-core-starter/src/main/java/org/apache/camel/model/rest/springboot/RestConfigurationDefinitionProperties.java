@@ -35,7 +35,7 @@ public class RestConfigurationDefinitionProperties {
 
     /**
      * The Camel Rest component to use for the REST transport (consumer), such
-     * as platform-http, netty-http, jetty, servlet, undertow.
+     * as platform-http, servlet, jetty, undertow.
      */
     private String component;
     /**

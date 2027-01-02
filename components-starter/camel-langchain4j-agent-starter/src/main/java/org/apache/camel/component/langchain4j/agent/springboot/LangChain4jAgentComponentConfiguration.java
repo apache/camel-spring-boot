@@ -226,7 +226,7 @@ public class LangChain4jAgentComponentConfiguration
      */
     private String baseUrl;
     /**
-     * The name of the model at the provider (qwen2.5, gpt-4o-mini, ...), when
+     * The name of the model at the provider (qwen2.5, gpt-6-luna, ...), when
      * the model is created from the provider.
      */
     private String modelName;

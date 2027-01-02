@@ -137,12 +137,6 @@
       "sourceType": "org.apache.camel.component.azure.servicebus.springboot.ServiceBusComponentConfiguration"
     },
     {
-      "name": "camel.component.azure-servicebus.processor-client",
-      "type": "com.azure.messaging.servicebus.ServiceBusProcessorClient",
-      "description": "A ServiceBusProcessorClient to use instead of one that the consumer builds. The consumer only starts it, and stops it (without closing it) when the consumer stops: the client hands its messages to the processMessage callback it was built with, not to the route, and the consumer options (such as serviceBusReceiveMode, maxAutoLockRenewDuration or enableDeadLettering) do not apply to it. The option is a com.azure.messaging.servicebus.ServiceBusProcessorClient type.",
-      "sourceType": "org.apache.camel.component.azure.servicebus.springboot.ServiceBusComponentConfiguration"
-    },
-    {
       "name": "camel.component.azure-servicebus.producer-operation",
       "type": "org.apache.camel.component.azure.servicebus.ServiceBusProducerOperationDefinition",
       "description": "The operation of the producer: sendMessages sends the message (or each element of a List body) at once, scheduleMessages schedules it to be enqueued at scheduledEnqueueTime. The CamelAzureServiceBusProducerOperation header overrides it.",
@@ -197,7 +191,7 @@
     {
       "name": "camel.component.azure-servicebus.session-id",
       "type": "java.lang.String",
-      "description": "The session id that the producer sets on every message it sends, as a session-enabled queue or topic needs one. The CamelAzureServiceBusSessionId header is not used.",
+      "description": "The session id that the producer sets on every message it sends, as a session-enabled queue or topic needs one. The CamelAzureServiceBusSessionId header overrides it.",
       "sourceType": "org.apache.camel.component.azure.servicebus.springboot.ServiceBusComponentConfiguration"
     },
     {
@@ -224,6 +218,14 @@
       "type": "com.azure.core.credential.TokenCredential",
       "description": "The com.azure.core.credential.TokenCredential to authenticate with Microsoft Entra ID, for credentialType TOKEN_CREDENTIAL or AZURE_IDENTITY. A DefaultAzureCredential built with a managed identity client id or a tenant id is used as it is. The option is a com.azure.core.credential.TokenCredential type.",
       "sourceType": "org.apache.camel.component.azure.servicebus.springboot.ServiceBusComponentConfiguration"
+    },
+    {
+      "name": "camel.component.azure-servicebus.processor-client",
+      "type": "com.azure.messaging.servicebus.ServiceBusProcessorClient",
+      "description": "A ServiceBusProcessorClient to use instead of one that the consumer builds. The consumer only starts it, and stops it (without closing it) when the consumer stops: the client hands its messages to the processMessage callback it was built with, not to the route, and the consumer options (such as serviceBusReceiveMode, maxAutoLockRenewDuration or enableDeadLettering) do not apply to it. Deprecation note: The route gets no message from this client. Remove the option and set the connection options on the endpoint: the consumer then builds a client that hands its messages to the route. The option is a com.azure.messaging.servicebus.ServiceBusProcessorClient type.",
+      "sourceType": "org.apache.camel.component.azure.servicebus.springboot.ServiceBusComponentConfiguration",
+      "deprecated": true,
+      "deprecation": {}
     }
   ],
   "hints": [],

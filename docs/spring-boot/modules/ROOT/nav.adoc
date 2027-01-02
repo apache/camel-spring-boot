@@ -424,7 +424,7 @@
 ** xref:starters/vertx.adoc[Vert.x]
 ** xref:starters/wasm.adoc[Wasm]
 ** xref:starters/weather.adoc[Weather]
-** xref:starters/weaviate.adoc[weaviate]
+** xref:starters/weaviate.adoc[Weaviate]
 ** xref:starters/web3j.adoc[Web3j Ethereum Blockchain]
 ** xref:starters/webhook.adoc[Webhook]
 ** xref:starters/whatsapp.adoc[WhatsApp]

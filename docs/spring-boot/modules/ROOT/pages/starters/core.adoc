@@ -79,7 +79,7 @@ The starter supports 78 options, which are listed below.
 | camel.rest.client-error-content-type | The Content-Type of the answers that are configured with clientError, such as application/problem+json. When not set, it is application/json, application/xml or text/plain, depending on what the answer looks like. |  | String
 | camel.rest.client-request-validation | Whether to enable validation of the client request to check whether Content-Type/Accept headers, required parameters, and message body are valid. A validation error returns HTTP status 415 (Content-Type), 406 (Accept) or 400 (missing required data or an invalid body). | false | Boolean
 | camel.rest.client-response-validation | Whether to validate what Camel is returning as response to the client, such as checking status-code, Content-Type, and headers match the Rest DSL response definition. A validation error returns HTTP status 500. | false | Boolean
-| camel.rest.component | The Camel Rest component to use for the REST transport (consumer), such as platform-http, netty-http, jetty, servlet, undertow. |  | String
+| camel.rest.component | The Camel Rest component to use for the REST transport (consumer), such as platform-http, servlet, jetty, undertow. |  | String
 | camel.rest.component-property | Allows to configure as many additional properties for the rest component in use. |  | Object>
 | camel.rest.consumer-property | Allows to configure as many additional properties for the rest consumer in use. |  | Object>
 | camel.rest.context-path | Sets a leading context-path the REST services will be using. This can be used when using components such as camel-servlet where the deployed web application is deployed using a context-path. |  | String

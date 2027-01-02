@@ -132,7 +132,7 @@
     {
       "name": "camel.component.langchain4j-agent.model-name",
       "type": "java.lang.String",
-      "description": "The name of the model at the provider (qwen2.5, gpt-4o-mini, ...), when the model is created from the provider.",
+      "description": "The name of the model at the provider (qwen2.5, gpt-6-luna, ...), when the model is created from the provider.",
       "sourceType": "org.apache.camel.component.langchain4j.agent.springboot.LangChain4jAgentComponentConfiguration"
     },
     {

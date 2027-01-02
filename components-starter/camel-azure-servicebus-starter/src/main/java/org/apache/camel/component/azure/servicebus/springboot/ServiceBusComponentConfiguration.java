@@ -35,6 +35,7 @@ import org.apache.camel.component.azure.servicebus.ServiceBusType;
 import org.apache.camel.spi.HeaderFilterStrategy;
 import org.apache.camel.spring.boot.ComponentConfigurationPropertiesCommon;
 import org.springframework.boot.context.properties.ConfigurationProperties;
+import org.springframework.boot.context.properties.DeprecatedConfigurationProperty;
 
 /**
  * Send and receive messages to/from Azure Service Bus.
@@ -168,9 +169,13 @@ public class ServiceBusComponentConfiguration
      * when the consumer stops: the client hands its messages to the
      * processMessage callback it was built with, not to the route, and the
      * consumer options (such as serviceBusReceiveMode, maxAutoLockRenewDuration
-     * or enableDeadLettering) do not apply to it. The option is a
+     * or enableDeadLettering) do not apply to it. Deprecation note: The route
+     * gets no message from this client. Remove the option and set the
+     * connection options on the endpoint: the consumer then builds a client
+     * that hands its messages to the route. The option is a
      * com.azure.messaging.servicebus.ServiceBusProcessorClient type.
      */
+    @Deprecated
     private ServiceBusProcessorClient processorClient;
     /**
      * How the consumer receives messages. PEEK_LOCK: Service Bus locks each
@@ -266,7 +271,7 @@ public class ServiceBusComponentConfiguration
     /**
      * The session id that the producer sets on every message it sends, as a
      * session-enabled queue or topic needs one. The
-     * CamelAzureServiceBusSessionId header is not used.
+     * CamelAzureServiceBusSessionId header overrides it.
      */
     private String sessionId;
     /**
@@ -417,10 +422,13 @@ public class ServiceBusComponentConfiguration
         this.prefetchCount = prefetchCount;
     }
 
+    @Deprecated
+    @DeprecatedConfigurationProperty
     public ServiceBusProcessorClient getProcessorClient() {
         return processorClient;
     }
 
+    @Deprecated
     public void setProcessorClient(ServiceBusProcessorClient processorClient) {
         this.processorClient = processorClient;
     }
